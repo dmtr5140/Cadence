@@ -108,17 +108,17 @@ struct SearchMusicIntent: ShowInAppSearchResultsIntent {
 
 struct PlayYourWaveIntent: AudioPlaybackIntent {
     static var title: LocalizedStringResource = "Your Wave"
-    static var description = IntentDescription("Запускает станцию на основе понравившихся треков.")
+    static var description = IntentDescription("Starts a station from the tracks you liked.")
     static var openAppWhenRun = true
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         await AuthService.shared.loadPersistedSession()
         switch await YourWave.play() {
-        case .started: return .result(dialog: "Включаю Свою волну.")
-        case .noLikes: return .result(dialog: "Пока нет понравившихся треков для Своей волны.")
-        case .libraryUnavailable: return .result(dialog: "Не удалось открыть медиатеку.")
-        case .cancelled: return .result(dialog: "Запуск Своей волны отменён.")
+        case .started: return .result(dialog: "Starting Your Wave.")
+        case .noLikes: return .result(dialog: "No liked tracks for Your Wave yet.")
+        case .libraryUnavailable: return .result(dialog: "Could not open the media library.")
+        case .cancelled: return .result(dialog: "Your Wave start cancelled.")
         }
     }
 }

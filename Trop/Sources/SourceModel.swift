@@ -34,13 +34,13 @@ enum SourceID: String, CaseIterable, Codable, Sendable, Identifiable {
     var note: String? {
         switch self {
         case .yandex:
-            return "Нужен Яндекс Плюс: без подписки сервис отдаёт только каталог и 30-секундные превью."
+            return String(localized: "Yandex Plus is required: without a subscription the service gives only the catalogue and 30-second previews.")
         case .spotify:
-            return "Spotify не отдаёт аудиопоток сторонним клиентам. Каталог, импорт и поиск — да, звук — с YouTube."
+            return String(localized: "Spotify does not give its audio stream to third-party clients. Catalogue, import and search — yes; the sound comes from YouTube.")
         case .vk:
-            return "VK закрыл audio.* для сторонних приложений. Доступен импорт списков треков, не воспроизведение."
+            return String(localized: "VK closed audio.* to third-party apps. Playlist import works, playback does not.")
         case .appleMusic:
-            return "Нужна подписка Apple Music. Играет системный плеер MusicKit, а не наш mpv."
+            return String(localized: "An Apple Music subscription is required. The system MusicKit player does the playing, not our mpv.")
         case .soundcloud, .youtube:
             return nil
         }
@@ -128,11 +128,11 @@ enum SourceError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConfigured(let id): return "\(id.title) не настроен"
-        case .needsPlus: return "Нужен Яндекс Плюс"
-        case .unknownTrack(let key): return "Поток не найден: \(key)"
-        case .badResponse: return "Сервис ответил не тем, что ожидалось"
-        case .http(let code): return "Сервис ответил \(code)"
+        case .notConfigured(let id): return String(localized: "\(id.title) is not set up")
+        case .needsPlus: return String(localized: "Yandex Plus is required")
+        case .unknownTrack(let key): return String(localized: "Stream not found: \(key)")
+        case .badResponse: return String(localized: "The service answered with something unexpected")
+        case .http(let code): return String(localized: "The service answered \(code)")
         }
     }
 }

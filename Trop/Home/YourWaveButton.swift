@@ -10,8 +10,8 @@ struct YourWaveButton: View {
         var id: Self { self }
         var message: LocalizedStringKey {
             switch self {
-            case .noLikes: return "Отметь несколько треков как понравившиеся."
-            case .libraryUnavailable: return "Не удалось открыть медиатеку. Попробуй ещё раз."
+            case .noLikes: return "Mark a few tracks as liked."
+            case .libraryUnavailable: return "Could not open the media library. Try again."
             }
         }
     }

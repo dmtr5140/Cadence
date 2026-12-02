@@ -68,7 +68,7 @@ struct SourcesSearchView: View {
             }
         }
         .navigationTitle("Sources")
-        .searchable(text: $query, prompt: "Трек, артист, альбом")
+        .searchable(text: $query, prompt: "Track, artist, album")
         .autocorrectionDisabled()
         .onChange(of: query) { _, value in
             schedule(value)

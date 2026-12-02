@@ -33,12 +33,12 @@ enum ServiceAccount: String, CaseIterable, Identifiable {
     /// The honest line under the title: what a login actually buys here.
     var detail: String {
         switch self {
-        case .youtube: return "Своё воспроизведение. Google не пускает вход во встроенный браузер — импортируй cookies.txt из обычного."
-        case .soundcloud: return "Своё воспроизведение публичных треков. Вход нужен для лайков и своих плейлистов."
-        case .yandex: return "Каталог читается всегда, звук — только с Яндекс Плюсом."
-        case .spotify: return "Каталог и импорт. Звука нет: Spotify не отдаёт поток никому, кроме своих плееров."
-        case .vk: return "Каталог и свои списки. Сторонним приложениям VK закрыл audio API."
-        case .appleMusic: return "ЭКСПЕРИМЕНТАЛЬНО. Полное воспроизведение через MusicKit, но играет системный плеер, а не наш."
+        case .youtube: return String(localized: "Plays on its own. Google blocks sign-in inside an embedded browser — import cookies.txt from a regular one.")
+        case .soundcloud: return String(localized: "Plays public tracks on its own. Sign-in is needed for likes and your own playlists.")
+        case .yandex: return String(localized: "The catalogue always works; the sound needs Yandex Plus.")
+        case .spotify: return String(localized: "Catalogue and import. No sound: Spotify streams only to its own players.")
+        case .vk: return String(localized: "Catalogue and your playlists. VK closed the audio API to third-party apps.")
+        case .appleMusic: return String(localized: "EXPERIMENTAL. Full playback through MusicKit, but the system player does the playing, not ours.")
         }
     }
 }

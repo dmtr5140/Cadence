@@ -90,11 +90,11 @@ private final class LoginNavigationDelegate: NSObject, WKNavigationDelegate {
         Task { @MainActor [weak self, weak webView] in
             guard let self, let presenter = self.presenter, let webView else { return }
             let alert = UIAlertController(
-                title: "Google не пускает этот браузер",
-                message: "Страница «браузер или приложение может быть небезопасным». Попробуем ещё раз, притворившись другим браузером: \(next.title).",
+                title: String(localized: "Google won't let this browser in"),
+                message: String(localized: "The page says “this browser or app may not be secure”. Let's try again pretending to be another browser: \(next.title)."),
                 preferredStyle: .alert
             )
-            alert.addAction(UIAlertAction(title: "Попробовать: \(next.title)", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: String(localized: "Try: \(next.title)"), style: .default) { _ in
                 LoginBrowserProfile.current = next
                 webView.customUserAgent = next.userAgent
                 if let url = webView.url {
