@@ -678,7 +678,33 @@ struct LyricsView: View {
 
             gaps.append(InstrumentalGap(afterIndex: afterIndex, start: gapStart, end: gapEnd))
         }
-        return gaps
+
+        // Second pass: no marker at all, the words simply stop. A break longer
+        // than `autoGapThreshold` gets the same ring, so an ordinary rip with
+        // bare silences reads as waiting instead of a stalled screen.
+        var taken = Set(gaps.map(\.afterIndex))
+        var previous: (index: Int, end: TimeInterval)?
+        for (i, line) in all.enumerated() {
+            guard !Self.isInstrumentalMarker(line), let start = line.startTime else { continue }
+            if let previous, !taken.contains(previous.index), start - previous.end > Self.autoGapThreshold {
+                gaps.append(InstrumentalGap(afterIndex: previous.index, start: previous.end, end: start))
+                taken.insert(previous.index)
+            }
+            previous = (displayIndices[i] ?? 0, Self.endOfSinging(line))
+        }
+        return gaps.sorted { $0.afterIndex < $1.afterIndex }
+    }
+
+    /// A break long enough to be felt as waiting, not as one line's tail.
+    private static let autoGapThreshold: TimeInterval = 5.5
+
+    /// When the line stops being sung. Word timings are exact; without them
+    /// the estimate leans long on purpose, so the ring never lands on a voice.
+    private static func endOfSinging(_ line: LyricLine) -> TimeInterval {
+        guard let start = line.startTime else { return 0 }
+        if let last = line.words?.last?.endTime { return max(start, last) }
+        let characters = Double(line.text.count)
+        return start + min(7, max(1.6, characters * 0.09))
     }
 
     // MARK: - Romanization
@@ -850,15 +876,18 @@ private struct IntervalIndicatorView: View {
     }
 
     var body: some View {
-        ZStack {
-            Circle()
-                .stroke(color.opacity(0.2), lineWidth: 3.5)
-            Circle()
-                .trim(from: 0, to: CGFloat(max(0.02, min(1, displayedProgress))))
-                .stroke(color, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+        VStack(spacing: 9) {
+            ZStack {
+                Circle()
+                    .stroke(color.opacity(0.2), lineWidth: 3.5)
+                Circle()
+                    .trim(from: 0, to: CGFloat(max(0.02, min(1, displayedProgress))))
+                    .stroke(color, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            .frame(width: 36, height: 36)
+            WaitingDots(color: color)
         }
-        .frame(width: 36, height: 36)
         .frame(maxWidth: .infinity)
         .padding(.top, 16)
         .padding(.bottom, 4)
@@ -887,6 +916,36 @@ private struct IntervalIndicatorView: View {
         withAnimation(.linear(duration: remaining).delay(0)) {
             displayedProgress = 1
         }
+    }
+}
+
+/// Three breathing dots under the ring: the screen keeps saying the music is
+/// still going between lines instead of looking frozen. Staggered by phase so
+/// it reads as a wave rather than a blinking "loading".
+private struct WaitingDots: View {
+    let color: Color
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var breathing = false
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ForEach(0..<3, id: \.self) { index in
+                Circle()
+                    .fill(color.opacity(breathing ? 0.9 : 0.3))
+                    .frame(width: 5, height: 5)
+                    .scaleEffect(breathing ? 1 : 0.6)
+                    .animation(
+                        reduceMotion
+                            ? nil
+                            : .easeInOut(duration: 0.85)
+                                .repeatForever(autoreverses: true)
+                                .delay(Double(index) * 0.16),
+                        value: breathing
+                    )
+            }
+        }
+        .onAppear { breathing = true }
     }
 }
 
