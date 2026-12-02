@@ -607,7 +607,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.WoofMusicPlus;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.cadence;
 				PRODUCT_NAME = Music;
 				PRODUCT_MODULE_NAME = Trop;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -642,7 +642,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.WoofMusicPlus;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.cadence;
 				PRODUCT_NAME = Music;
 				PRODUCT_MODULE_NAME = Trop;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -676,7 +676,7 @@
 					"$(inherited)",
 					"-Wl,-dead_strip_dylibs",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.WoofMusicPlus.WoofWidgets;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.cadence.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG WIDGET_EXTENSION $(inherited)";
@@ -708,7 +708,7 @@
 					"$(inherited)",
 					"-Wl,-dead_strip_dylibs",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.WoofMusicPlus.WoofWidgets;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.cadence.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "WIDGET_EXTENSION $(inherited)";
@@ -735,7 +735,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.WoofMusicPlus.WoofShare;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.cadence.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
@@ -760,7 +760,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.WoofMusicPlus.WoofShare;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.cadence.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
