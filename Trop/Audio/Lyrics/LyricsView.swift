@@ -17,6 +17,9 @@ struct LyricsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Binding var showLyrics: Bool
+    /// Drawn inside the player, not as a sheet on top of it: then the
+    /// player owns the header and this view is only the words.
+    var embedded = false
     @AppStorage(LyricsState.karaokeEnabledKey) private var karaokeEnabled = false
 
     @State private var lines: [LyricLine] = []
@@ -29,6 +32,8 @@ struct LyricsView: View {
     @State private var translationConfig: TranslationSession.Configuration?
     @State private var isTranslating = false
     @State private var translationFailed = false
+    /// The search-for-lyrics sheet opened by the magnifier.
+    @State private var searchSheet = false
 
     struct InstrumentalGap {
         let afterIndex: Int
@@ -61,7 +66,7 @@ struct LyricsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            headerBar
+            if !embedded { headerBar }
 
             lyricsBody
                 .layoutPriority(1)
@@ -105,6 +110,14 @@ struct LyricsView: View {
         .onChange(of: LyricsState.shared.refreshToken) { _, _ in
             Task { await loadLyrics() }
         }
+        .sheet(isPresented: $searchSheet) {
+            SearchLyricsSheet(
+                videoId: np.videoId ?? "",
+                defaultTitle: np.title,
+                defaultArtist: np.displayArtist,
+                duration: np.duration
+            )
+        }
         .sheet(item: $shareCardLine) { line in
             LyricShareComposer(videoId: np.videoId ?? "", lines: lines, initialLineID: line.id)
         }
@@ -132,21 +145,27 @@ struct LyricsView: View {
     /// hides the translation, and 文A for translating the song on the phone.
     private var translationButtons: some View {
         HStack {
+            // Left: look the words up elsewhere. The translation toggle moved
+            // into the single button on the right.
             Button {
-                settings.showLyricsTranslation.toggle()
+                searchSheet = true
             } label: {
-                Image(systemName: "globe")
+                Image(systemName: "magnifyingglass")
                     .font(.system(size: 17, weight: .semibold))
                     .frame(width: 44, height: 44)
                     .background(.ultraThinMaterial, in: Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Show or hide the translation")
+            .accessibilityLabel("Search the lyrics")
 
             Spacer()
 
             Button {
-                startTranslation()
+                if settings.showLyricsTranslation {
+                    settings.showLyricsTranslation = false
+                } else {
+                    startTranslation()
+                }
             } label: {
                 Group {
                     if isTranslating {
@@ -157,9 +176,12 @@ struct LyricsView: View {
                 }
                 .frame(width: 44, height: 44)
                 .background(.ultraThinMaterial, in: Circle())
+                .background(
+                    Circle().fill(.white.opacity(settings.showLyricsTranslation ? 0.22 : 0))
+                )
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Translate the lyrics")
+            .accessibilityLabel(settings.showLyricsTranslation ? "Hide the translation" : "Translate the lyrics")
         }
         .foregroundStyle(translationFailed ? Color.orange : Color.white)
         .padding(.horizontal, 24)
@@ -534,6 +556,11 @@ struct LyricsView: View {
                     }
                 }
             )
+            // A line becoming the current one eases into place instead of
+            // snapping: the words around it dim and shrink at the same pace.
+            .animation(.smooth(duration: 0.42), value: index == activeIndex)
+            .blur(radius: min(CGFloat(abs(index - activeIndex)) * 0.45, 2.2))
+            .animation(.smooth(duration: 0.42), value: activeIndex)
             .contextMenu {
                 Button("Share Card", systemImage: "quote.bubble") { shareCardLine = line }
                 Button("Copy Line", systemImage: "doc.on.doc") { UIPasteboard.general.string = line.text }
