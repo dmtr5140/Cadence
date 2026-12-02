@@ -20,11 +20,11 @@ enum ShareCardBackground: String, ShareCardOption {
 
     var title: String {
         switch self {
-        case .glow: "Cover Glow"
-        case .equalizer: "Equalizer"
-        case .paws: "Paws"
-        case .halftone: "Halftone"
-        case .confetti: "Confetti"
+        case .glow: String(localized: "Cover Glow")
+        case .equalizer: String(localized: "Equalizer")
+        case .paws: String(localized: "Streak")
+        case .halftone: String(localized: "Halftone")
+        case .confetti: String(localized: "Confetti")
         }
     }
 }
@@ -50,10 +50,10 @@ enum ShareCardText: String, ShareCardOption {
 
     var title: String {
         switch self {
-        case .paper: "Paper"
-        case .marker: "Marker"
-        case .typewriter: "Typewriter"
-        case .chat: "Chat"
+        case .paper: String(localized: "Paper")
+        case .marker: String(localized: "Marker")
+        case .typewriter: String(localized: "Typewriter")
+        case .chat: String(localized: "Chat")
         }
     }
 }

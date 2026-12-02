@@ -137,7 +137,7 @@ struct YandexSource: MusicSource {
             source: .yandex,
             id: identifierString,
             title: title,
-            artist: artists.isEmpty ? "Яндекс Музыка" : artists,
+            artist: artists.isEmpty ? "Yandex Music" : artists,
             album: album?["title"] as? String,
             duration: SourceHTTP.seconds(dictionary["durationMs"]),
             artwork: artwork,

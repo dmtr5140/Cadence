@@ -17,10 +17,10 @@ enum SearchSort: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .relevant: return "Most Relevant"
-        case .date: return "Date Released"
-        case .recent: return "Recently Played"
-        case .rating: return "Rating"
+        case .relevant: return String(localized: "Most Relevant")
+        case .date: return String(localized: "Date Released")
+        case .recent: return String(localized: "Recently Played")
+        case .rating: return String(localized: "Rating")
         }
     }
 }

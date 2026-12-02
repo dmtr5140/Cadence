@@ -62,12 +62,12 @@ struct RecapHomeCard<Fallback: View>: View {
         return Button { showsRecap = true } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("New · Woof Recap")
+                    Text("New · Your Month")
                         .font(.caption2.weight(.bold))
                         .tracking(1.3)
                         .textCase(.uppercase)
                         .foregroundStyle(RecapPalette.gold)
-                    Text("Your \(month) in Woof is ready ✨")
+                    Text("Your \(month) in Cadence is ready ✨")
                         .font(.title3.weight(.bold))
                         .lineLimit(2)
                     Text("Minutes, top song and badges")

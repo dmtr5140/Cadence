@@ -19,7 +19,7 @@ struct YourWaveButton: View {
     var body: some View {
         Button(action: start) {
             HStack(spacing: 12) {
-                Label("Своя волна", systemImage: "waveform")
+                Label("Your Wave", systemImage: "waveform")
                     .font(.headline)
                 Spacer()
                 Group {
@@ -36,7 +36,7 @@ struct YourWaveButton: View {
         .disabled(isStarting)
         .onDisappear { request?.cancel() }
         .alert(item: $feedback) { item in
-            Alert(title: Text("Своя волна"), message: Text(item.message))
+            Alert(title: Text("Your Wave"), message: Text(item.message))
         }
     }
 

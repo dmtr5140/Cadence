@@ -19,9 +19,9 @@ enum LoginBrowserProfile: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .desktopSafari: return "Safari, компьютер"
-        case .desktopChrome: return "Chrome, компьютер"
-        case .mobileSafari: return "Safari, iPhone"
+        case .desktopSafari: return String(localized: "Safari, desktop")
+        case .desktopChrome: return String(localized: "Chrome, desktop")
+        case .mobileSafari: return String(localized: "Safari, iPhone")
         }
     }
 

@@ -21,7 +21,7 @@ struct SourcesSearchView: View {
 
         List {
             Section {
-                Picker("Режим", selection: $registry.mode) {
+                Picker("Mode", selection: $registry.mode) {
                     ForEach(SourceRegistry.Mode.allCases) { mode in
                         Text(mode.title).tag(mode)
                     }
@@ -29,7 +29,7 @@ struct SourcesSearchView: View {
                 .pickerStyle(.segmented)
 
                 if registry.mode == .only {
-                    Picker("Сервис", selection: $registry.only) {
+                    Picker("Service", selection: $registry.only) {
                         ForEach(SourceID.allCases.filter { $0.isAvailable && $0 != .youtube }) { id in
                             Text(id.title).tag(id)
                         }
@@ -51,7 +51,7 @@ struct SourcesSearchView: View {
             }
 
             if !failures.isEmpty {
-                Section("Не ответили") {
+                Section("No response") {
                     ForEach(Array(failures.keys), id: \.rawValue) { id in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(id.title).font(.subheadline.weight(.semibold))
@@ -63,11 +63,11 @@ struct SourcesSearchView: View {
 
             if tracks.isEmpty && !isSearching && !query.isEmpty {
                 Section {
-                    Text("Ничего не нашлось").foregroundStyle(.secondary)
+                    Text("Nothing found").foregroundStyle(.secondary)
                 }
             }
         }
-        .navigationTitle("Источники")
+        .navigationTitle("Sources")
         .searchable(text: $query, prompt: "Трек, артист, альбом")
         .autocorrectionDisabled()
         .onChange(of: query) { _, value in

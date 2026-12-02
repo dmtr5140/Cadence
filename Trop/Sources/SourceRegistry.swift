@@ -18,7 +18,7 @@ final class SourceRegistry {
         case only
 
         var id: String { rawValue }
-        var title: String { self == .mixed ? "Вперемешку" : "Только один" }
+        var title: String { self == .mixed ? String(localized: "Mixed") : String(localized: "Only One") }
     }
 
     private static let enabledKey = "sources.enabled.v1"

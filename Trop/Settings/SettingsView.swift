@@ -33,7 +33,7 @@ struct SettingsView: View {
             } header: {
                 Text("Music Services")
             } footer: {
-                Text("SoundCloud и Яндекс Музыка играют напрямую. Spotify, VK и Apple Music пока только как каталог или импорт.")
+                Text("SoundCloud and Yandex Music play directly. Spotify, VK and Apple Music are catalogues or imports for now.")
             }
 
             Section {
@@ -62,6 +62,8 @@ struct SettingsView: View {
             } header: {
                 Text("Integrations")
             }
+
+            LanguageSection()
         }
         .listSectionSpacing(.compact)
         .scrollBounceBehavior(.basedOnSize)

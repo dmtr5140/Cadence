@@ -40,10 +40,10 @@ struct ServiceAccountsView: View {
                         }
                         Spacer()
                         if session(for: account)?.isConnected == true {
-                            Button("Выйти", role: .destructive) { signOut(account) }
+                            Button("Sign Out", role: .destructive) { signOut(account) }
                                 .buttonStyle(.bordered)
                         } else if account != .appleMusic {
-                            Button("Войти") { signIn(account) }
+                            Button("Sign In") { signIn(account) }
                                 .buttonStyle(.borderedProminent)
                         }
                     }
@@ -53,12 +53,12 @@ struct ServiceAccountsView: View {
                             AccountState.shared.loginModel.isAddingAccount = true
                             showsYouTubeLogin = true
                         } label: {
-                            Label("Войти в YouTube", systemImage: "person.crop.circle.badge.checkmark")
+                            Label("Sign In to YouTube", systemImage: "person.crop.circle.badge.checkmark")
                         }
                         Button {
                             showsCookiesImporter = true
                         } label: {
-                            Label("Импортировать cookies.txt", systemImage: "doc.badge.arrow.up")
+                            Label("Import cookies.txt", systemImage: "doc.badge.arrow.up")
                         }
                         .disabled(isImporting)
                     }
@@ -72,16 +72,16 @@ struct ServiceAccountsView: View {
             }
 
             Section {
-                Text("Сначала попробуй «Войти в YouTube»: приложение подставляет десктопный Safari и, если Google всё равно отвечает «браузер небезопасен», предлагает другой браузер в один тап.")
+                Text("Try Sign In to YouTube first: the app presents desktop Safari and, if Google still says the browser is unsafe, offers another browser in one tap.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Text("Если Google упирается во всех трёх профилях, остаётся cookies.txt. Его выгружают расширением «Get cookies.txt» в Chrome или Firefox на компьютере: на iPhone расширений с удобной выгрузкой cookie нет, так что это единственный путь, где ПК пока нужен.")
+                Text("If Google blocks all three profiles, cookies.txt is left. Export it with the “Get cookies.txt” extension in Chrome or Firefox on a computer: iPhone browsers cannot export cookies conveniently, so this is the only path that still needs a PC.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } header: {
-                Text("Почему через файл")
+                Text("Why a file")
             }
         }
         .sheet(isPresented: $showsYouTubeLogin) {
@@ -90,12 +90,12 @@ struct ServiceAccountsView: View {
                     .ignoresSafeArea()
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Закрыть") { showsYouTubeLogin = false }
+                            Button("Close") { showsYouTubeLogin = false }
                         }
                     }
             }
         }
-        .navigationTitle("Аккаунты сервисов")
+        .navigationTitle("Service Accounts")
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(
             isPresented: $showsCookiesImporter,
@@ -162,7 +162,7 @@ struct ServiceAccountsView: View {
             // fragment, which the webview delegate catches before it vanishes.
             let url = URL(string: "https://oauth.yandex.ru/authorize?response_type=token&client_id=23cabbbdc6cd418abb4b39c32c41195d")!
             return ServiceLoginRequest(
-                title: "Яндекс Музыка",
+                title: "Yandex Music",
                 startURL: url,
                 tokenKeys: ["access_token"],
                 cookieHosts: ["yandex"]
@@ -170,7 +170,7 @@ struct ServiceAccountsView: View {
         case .vk:
             let url = URL(string: "https://oauth.vk.com/authorize?client_id=2685278&scope=audio,offline&redirect_uri=https%3A%2F%2Foauth.vk.com%2Fblank.html&display=mobile&response_type=token&v=5.199")!
             return ServiceLoginRequest(
-                title: "VK Музыка",
+                title: "VK Music",
                 startURL: url,
                 tokenKeys: ["access_token"]
             )

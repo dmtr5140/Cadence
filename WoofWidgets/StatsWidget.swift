@@ -17,8 +17,8 @@ struct StatsWidget: Widget {
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
                 }
         }
-        .configurationDisplayName("Woof Stats")
-        .description("Your listening this month, from Woof Recap.")
+        .configurationDisplayName("Cadence Stats")
+        .description("Your listening this month, from Your Month.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
@@ -45,7 +45,7 @@ private struct StatsView: View {
     }
 
     private func heading(_ stats: StatsSnapshot) -> some View {
-        Text("\(stats.monthName) · Woof")
+        Text("\(stats.monthName) · Cadence")
             .font(.system(size: 9, weight: .heavy))
             .tracking(0.8)
             .textCase(.uppercase)

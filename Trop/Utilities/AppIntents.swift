@@ -107,7 +107,7 @@ struct SearchMusicIntent: ShowInAppSearchResultsIntent {
 // the widget extension compiles them too.
 
 struct PlayYourWaveIntent: AudioPlaybackIntent {
-    static var title: LocalizedStringResource = "Своя волна"
+    static var title: LocalizedStringResource = "Your Wave"
     static var description = IntentDescription("Запускает станцию на основе понравившихся треков.")
     static var openAppWhenRun = true
 
@@ -128,7 +128,7 @@ struct WoofMusicShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: PlayYourWaveIntent(),
             phrases: ["Включи Свою волну в \(.applicationName)", "Play Your Wave in \(.applicationName)"],
-            shortTitle: "Своя волна",
+            shortTitle: "Your Wave",
             systemImageName: "waveform"
         )
         AppShortcut(
