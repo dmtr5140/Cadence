@@ -381,8 +381,14 @@ struct LyricsView: View {
 
                             Spacer().frame(height: geo.size.height * 0.42)
                         }
+                        // The rows must take the scroll view's width, not
+                        // their ideal one: a long line otherwise spills past
+                        // the right edge instead of wrapping.
+                        .frame(width: geo.size.width)
                         .padding(.vertical, 8)
                     }
+                    .frame(width: geo.size.width)
+                    .clipped()
                     .scrollIndicators(.hidden)
                     .mask {
                         VStack(spacing: 0) {
@@ -443,7 +449,9 @@ struct LyricsView: View {
             .background(Capsule().fill(.white.opacity(0.15)))
         }
         .transition(.move(edge: .bottom).combined(with: .opacity))
+        .padding(.horizontal, 24)
         .padding(.bottom, 16)
+        .frame(maxWidth: .infinity, alignment: .center)
     }
 
     // MARK: - Scrolling

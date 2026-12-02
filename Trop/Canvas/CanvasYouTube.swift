@@ -161,18 +161,36 @@ enum CanvasYouTube {
 private final class LinkMemo: @unchecked Sendable {
     private let lock = NSLock()
     private var items: [String: (url: URL, at: Date)] = [:]
-    private let ttl: TimeInterval = 240
+    /// Links stay usable for hours, so they survive a relaunch: the stage then
+    /// opens on the first frame instead of resolving the stream again.
+    private let ttl: TimeInterval = 2 * 60 * 60
+    private let defaultsKey = "canvas.stream.links.v1"
 
     func value(for key: String) -> URL? {
         lock.lock()
         defer { lock.unlock() }
-        guard let hit = items[key], Date().timeIntervalSince(hit.at) < ttl else { return nil }
-        return hit.url
+        if let hit = items[key], Date().timeIntervalSince(hit.at) < ttl {
+            return hit.url
+        }
+        guard let stored = UserDefaults.standard.dictionary(forKey: defaultsKey) as? [String: [String: Any]],
+              let entry = stored[key],
+              let stamp = entry["at"] as? Double,
+              let raw = entry["url"] as? String,
+              Date().timeIntervalSince1970 - stamp < ttl,
+              let url = URL(string: raw) else { return nil }
+        items[key] = (url, Date(timeIntervalSince1970: stamp))
+        return url
     }
 
     func store(_ url: URL, for key: String) {
         lock.lock()
         defer { lock.unlock() }
         items[key] = (url, Date())
+        var stored = (UserDefaults.standard.dictionary(forKey: defaultsKey) as? [String: [String: Any]]) ?? [:]
+        // Keep the table small: stale entries are dropped as it is rewritten.
+        let now = Date().timeIntervalSince1970
+        stored = stored.filter { (($0.value["at"] as? Double) ?? 0) > now - ttl }
+        stored[key] = ["url": url.absoluteString, "at": now]
+        UserDefaults.standard.set(stored, forKey: defaultsKey)
     }
 }

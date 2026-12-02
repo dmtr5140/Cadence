@@ -61,6 +61,21 @@ enum CanvasStore {
         return picks()[videoId]?.autoYouTube
     }
 
+    /// Drops the automatic moment: the track turned out to be an
+    /// auto-generated art track, so there is no video to play.
+    static func clearAutoYouTube(for videoId: String) {
+        guard !videoId.isEmpty else { return }
+        var map = picks()
+        guard var entry = map[videoId], entry.autoYouTube != nil else { return }
+        entry.autoYouTube = nil
+        if entry.remote == nil, entry.localFile == nil, entry.youTube == nil {
+            map.removeValue(forKey: videoId)
+        } else {
+            map[videoId] = entry
+        }
+        save(map)
+    }
+
     static func setAutoYouTube(_ pick: YouTubePick, for videoId: String) {
         guard !videoId.isEmpty else { return }
         var map = picks()
