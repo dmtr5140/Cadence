@@ -65,6 +65,11 @@ struct AppearanceSettingsView: View {
                 Toggle(isOn: $settings.showCanvas) {
                     Label("Canvas", systemImage: "play.rectangle.on.rectangle")
                 }
+
+                Toggle(isOn: $settings.canvasAutoFullscreen) {
+                    Label("Canvas Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
+                }
+                .disabled(!settings.showCanvas)
             } header: {
                 Text("Player")
             } footer: {

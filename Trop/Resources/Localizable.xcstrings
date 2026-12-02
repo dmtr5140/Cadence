@@ -6323,6 +6323,17 @@
           }
         }
       }
+    },
+    "Canvas Fullscreen": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvas во весь экран"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

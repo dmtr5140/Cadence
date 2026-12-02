@@ -177,7 +177,19 @@ struct YouTubeCanvasPicker: View {
     private func search() async {
         isSearching = true
         defer { isSearching = false }
-        let found = await CanvasYouTube.search(query)
+        var found = await CanvasYouTube.search(query)
+        // An empty answer is not a dead end: the track came from YouTube, so its
+        // own video is a clip the moment picker can work with.
+        if found.isEmpty, trackId.count == 11 {
+            found = [CanvasYouTube.Clip(
+                id: trackId,
+                title: NowPlaying.shared.title,
+                channel: NowPlaying.shared.displayArtist,
+                duration: "",
+                seconds: NowPlaying.shared.duration,
+                thumbnail: nil
+            )]
+        }
         clips = found
         errorText = found.isEmpty ? "Nothing found. Try the artist name." : nil
     }

@@ -241,6 +241,12 @@ final class SettingsStore {
         didSet { Self.defaults.set(showCanvas, forKey: Keys.showCanvas) }
     }
 
+    /// Lets the clip take the whole screen on its own: five seconds after the
+    /// track starts, and ten seconds after a tap folds it back.
+    var canvasAutoFullscreen: Bool {
+        didSet { Self.defaults.set(canvasAutoFullscreen, forKey: Keys.canvasAutoFullscreen) }
+    }
+
     // MARK: - Playback
 
     var equalizerEnabled: Bool {
@@ -438,6 +444,7 @@ final class SettingsStore {
         static let romanizeCurrentTrack = "settings.romanizeCurrentTrack"
         static let showLyricsTranslation = "settings.showLyricsTranslation"
         static let showCanvas = "settings.showCanvas"
+        static let canvasAutoFullscreen = "settings.canvasAutoFullscreen"
         static let equalizerEnabled = "settings.equalizerEnabled"
         static let equalizerPresetID = "settings.equalizerPresetID"
         static let equalizerGains = "settings.equalizerGains"
@@ -510,6 +517,7 @@ final class SettingsStore {
         romanizeCurrentTrack = Self.load(Keys.romanizeCurrentTrack, default: true)
         showLyricsTranslation = Self.load(Keys.showLyricsTranslation, default: true)
         showCanvas = Self.load(Keys.showCanvas, default: true)
+        canvasAutoFullscreen = Self.load(Keys.canvasAutoFullscreen, default: true)
         equalizerEnabled = Self.load(Keys.equalizerEnabled, default: false)
         equalizerPresetID = Self.loadString(Keys.equalizerPresetID, default: "flat")
         if let saved = d.array(forKey: Keys.equalizerGains) as? [Double], saved.count == equalizerFrequencies.count {

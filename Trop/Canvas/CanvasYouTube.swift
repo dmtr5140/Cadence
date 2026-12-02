@@ -30,10 +30,10 @@ enum CanvasYouTube {
     static func search(_ query: String, limit: Int = 24) async -> [Clip] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count >= 2 else { return [] }
-        guard let json = try? await SearchService.shared.search(
-            query: trimmed,
-            params: YouTubeSearchFilter.video.rawValue
-        ) else { return [] }
+        // No video-only filter: the service answered with an empty page when it
+        // was asked for it, and the parser below keeps only nodes that carry a
+        // video id anyway, so songs and channels drop out by themselves.
+        guard let json = try? await SearchService.shared.search(query: trimmed) else { return [] }
 
         var seen = Set<String>()
         var clips: [Clip] = []
