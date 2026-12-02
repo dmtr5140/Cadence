@@ -24,16 +24,27 @@ enum CanvasYouTube {
 
     // MARK: - Search
 
-    /// Music-video search. The service answers with deeply nested JSON, so the
-    /// parser walks the tree instead of naming every wrapper: any node that
-    /// carries a `videoId` and a title is a hit.
+    /// Music-video search. The service answers with deeply nested JSON and
+    /// changes its shape between builds: older pages wrap every hit in a
+    /// `videoRenderer`, current ones in a `lockupViewModel` whose id sits in
+    /// `contentId`. Both are read, and the parser walks the tree instead of
+    /// naming every wrapper, so an unknown layer costs nothing.
     static func search(_ query: String, limit: Int = 24) async -> [Clip] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.count >= 2 else { return [] }
-        // No video-only filter: the service answered with an empty page when it
-        // was asked for it, and the parser below keeps only nodes that carry a
-        // video id anyway, so songs and channels drop out by themselves.
-        guard let json = try? await SearchService.shared.search(query: trimmed) else { return [] }
+        var term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if term.isEmpty {
+            // The screen opens with the track's name already typed in; if the
+            // field was cleared, fall back to it rather than searching nothing.
+            term = [NowPlaying.shared.title, NowPlaying.shared.displayArtist]
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
+        }
+        guard term.count >= 2 else { return [] }
+
+        guard let json = try? await InnerTubeClient.tropShared.search(
+            query: term,
+            params: nil,
+            client: .webRemix
+        ) else { return [] }
 
         var seen = Set<String>()
         var clips: [Clip] = []
@@ -45,15 +56,12 @@ enum CanvasYouTube {
         guard clips.count < limit else { return }
 
         if let dictionary = node as? [String: Any] {
-            if let id = dictionary["videoId"] as? String,
-               !id.isEmpty,
-               !seen.contains(id),
-               let title = titleText(dictionary) {
+            if let id = videoId(dictionary), !seen.contains(id) {
                 seen.insert(id)
                 let length = lengthText(dictionary)
                 clips.append(Clip(
                     id: id,
-                    title: title,
+                    title: titleText(dictionary) ?? "Untitled",
                     channel: channelText(dictionary),
                     duration: length.text,
                     seconds: length.seconds,
@@ -67,6 +75,28 @@ enum CanvasYouTube {
         if let array = node as? [Any] {
             for value in array { collect(value, clips: &clips, seen: &seen, limit: limit) }
         }
+    }
+
+    /// The id of a playable video, in either the old or the current shape.
+    private static func videoId(_ dictionary: [String: Any]) -> String? {
+        if let id = dictionary["videoId"] as? String, !id.isEmpty { return id }
+        // Current pages: a lockup that describes a video, not a playlist,
+        // channel or album.
+        if let type = dictionary["contentType"] as? String,
+           !type.contains("VIDEO") { return nil }
+        if let id = dictionary["contentId"] as? String, id.count == 11, !id.isEmpty { return id }
+        return nil
+    }
+
+    /// Walks `metadata.lockupMetadataViewModel.title.content`, the place the
+    /// current pages keep the video's name.
+    private static func lockupTitle(_ dictionary: [String: Any]) -> String? {
+        guard let metadata = dictionary["metadata"] as? [String: Any],
+              let lockup = metadata["lockupMetadataViewModel"] as? [String: Any] else { return nil }
+        if let title = lockup["title"], let value = text(title) { return value }
+        if let metadataRows = lockup["metadata"] as? [String: Any],
+           let parts = firstText(metadataRows) { return parts }
+        return nil
     }
 
     // MARK: - Stream
@@ -114,6 +144,20 @@ enum CanvasYouTube {
         for key in ["title", "headline", "primaryText"] {
             if let value = text(dictionary[key]), !value.isEmpty { return value }
         }
+        return lockupTitle(dictionary)
+    }
+
+    /// The first non-empty `content`/`simpleText` anywhere under the node.
+    private static func firstText(_ node: Any) -> String? {
+        if let string = node as? String { return string.isEmpty ? nil : string }
+        if let array = node as? [Any] {
+            for value in array { if let found = firstText(value) { return found } }
+            return nil
+        }
+        guard let dictionary = node as? [String: Any] else { return nil }
+        if let direct = dictionary["content"] as? String, !direct.isEmpty { return direct }
+        if let simple = dictionary["simpleText"] as? String, !simple.isEmpty { return simple }
+        for value in dictionary.values { if let found = firstText(value) { return found } }
         return nil
     }
 
@@ -121,14 +165,43 @@ enum CanvasYouTube {
         for key in ["ownerText", "longBylineText", "shortBylineText", "subtitle", "secondaryText"] {
             if let value = text(dictionary[key]), !value.isEmpty { return value }
         }
-        return ""
+        // Current pages list the uploader as the first metadata row.
+        guard let metadata = dictionary["metadata"] as? [String: Any],
+              let lockup = metadata["lockupMetadataViewModel"] as? [String: Any],
+              let inner = lockup["metadata"] as? [String: Any],
+              let rows = inner["contentMetadataViewModel"] as? [String: Any],
+              let value = firstText(rows) else { return "" }
+        return value
     }
 
     private static func lengthText(_ dictionary: [String: Any]) -> (text: String, seconds: Double?) {
-        guard let raw = text(dictionary["lengthText"]) ?? text(dictionary["duration"]) else {
-            return ("", nil)
-        }
+        let raw = text(dictionary["lengthText"])
+            ?? text(dictionary["duration"])
+            ?? durationFromOverlays(dictionary)
+        guard let raw, !raw.isEmpty else { return ("", nil) }
         return (raw, seconds(from: raw))
+    }
+
+    /// The length badge on a current-page thumbnail, e.g. "3:45".
+    private static func durationFromOverlays(_ dictionary: [String: Any]) -> String? {
+        guard let image = dictionary["contentImage"] as? [String: Any],
+              let viewModel = image["thumbnailViewModel"] as? [String: Any] else { return nil }
+        return firstTimecode(viewModel)
+    }
+
+    private static func firstTimecode(_ node: Any) -> String? {
+        if let string = node as? String {
+            let parts = string.split(separator: ":")
+            guard parts.count == 2 || parts.count == 3, parts.allSatisfy({ Int($0) != nil }) else { return nil }
+            return string
+        }
+        if let array = node as? [Any] {
+            for value in array { if let found = firstTimecode(value) { return found } }
+            return nil
+        }
+        guard let dictionary = node as? [String: Any] else { return nil }
+        for value in dictionary.values { if let found = firstTimecode(value) { return found } }
+        return nil
     }
 
     /// "3:45" or "1:02:11" into seconds.
@@ -139,6 +212,18 @@ enum CanvasYouTube {
     }
 
     private static func thumbnailURL(_ dictionary: [String: Any]) -> URL? {
+        // Current pages: contentImage.thumbnailViewModel.image.sources.
+        if let image = dictionary["contentImage"] as? [String: Any],
+           let viewModel = image["thumbnailViewModel"] as? [String: Any],
+           let inner = viewModel["image"] as? [String: Any],
+           let sources = inner["sources"] as? [[String: Any]] {
+            let ordered = sources.compactMap { entry -> (Int, URL)? in
+                guard let raw = entry["url"] as? String, let url = URL(string: raw) else { return nil }
+                let width = (entry["width"] as? Int) ?? (entry["width"] as? Double).map(Int.init) ?? 0
+                return (width, url)
+            }
+            if let pick = ordered.min(by: { abs($0.0 - 320) < abs($1.0 - 320) }) { return pick.1 }
+        }
         if let thumbnails = dictionary["thumbnails"] as? [[String: Any]] {
             for entry in thumbnails.reversed() {
                 if let value = entry["url"] as? String, let url = URL(string: value) { return url }
