@@ -46,7 +46,12 @@ struct CanvasBackdrop: View {
         // A moment picked by hand wins over both automatic sources. Its link
         // expires between launches, so it is resolved here every time.
         if let pick = CanvasStore.youTubePick(for: videoId) {
+            if let cached = CanvasClipCache.existing(for: "yt-" + pick.clipId) {
+                playFile(cached, window: pick)
+                return
+            }
             guard let url = await CanvasYouTube.streamURL(for: pick.clipId) else { return }
+            CanvasClipCache.warm(key: "yt-" + pick.clipId, url: url)
             let player = AVPlayer(playerItem: AVPlayerItem(url: url))
             player.isMuted = true
             player.preventsDisplaySleepDuringVideoPlayback = false
@@ -59,7 +64,12 @@ struct CanvasBackdrop: View {
         // The stand-in: the middle of the track's own video, chosen when the
         // catalogue had nothing. A hand pick above wins over it.
         if let pick = CanvasStore.autoYouTubePick(for: videoId) {
+            if let cached = CanvasClipCache.existing(for: "yt-" + pick.clipId) {
+                playFile(cached, window: pick)
+                return
+            }
             guard let url = await CanvasYouTube.streamURL(for: pick.clipId) else { return }
+            CanvasClipCache.warm(key: "yt-" + pick.clipId, url: url)
             let player = AVPlayer(playerItem: AVPlayerItem(url: url))
             player.isMuted = true
             player.preventsDisplaySleepDuringVideoPlayback = false
@@ -69,11 +79,18 @@ struct CanvasBackdrop: View {
             return
         }
 
+        // A clip already downloaded starts instantly.
+        if let cached = CanvasClipCache.existing(for: videoId) {
+            playLooping(cached)
+            return
+        }
+
         guard let url = await CanvasService.shared.canvas(videoId: videoId,
                                                           title: title,
                                                           artist: artist,
                                                           album: album) else { return }
 
+        CanvasClipCache.warm(key: videoId, url: url)
         let item = AVPlayerItem(url: url)
         item.preferredForwardBufferDuration = 2
         let queue = AVQueuePlayer()
@@ -85,6 +102,30 @@ struct CanvasBackdrop: View {
         let loop = AVPlayerLooper(player: queue, templateItem: item)
         queue.play()
 
+        player = queue
+        looper = loop
+        Task { await waitUntilPlayable(queue) }
+    }
+
+    /// A downloaded clip: the same looping window, no network at all.
+    private func playFile(_ url: URL, window pick: CanvasStore.YouTubePick) {
+        let player = AVPlayer(playerItem: AVPlayerItem(url: url))
+        player.isMuted = true
+        player.preventsDisplaySleepDuringVideoPlayback = false
+        self.player = player
+        playWindow(pick, on: player)
+        Task { await waitUntilPlayable(player) }
+    }
+
+    /// A catalogue clip kept on disk: looped the way the stream is.
+    private func playLooping(_ url: URL) {
+        let item = AVPlayerItem(url: url)
+        let queue = AVQueuePlayer()
+        queue.isMuted = true
+        queue.actionAtItemEnd = .advance
+        queue.preventsDisplaySleepDuringVideoPlayback = false
+        let loop = AVPlayerLooper(player: queue, templateItem: item)
+        queue.play()
         player = queue
         looper = loop
         Task { await waitUntilPlayable(queue) }

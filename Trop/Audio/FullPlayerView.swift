@@ -1123,7 +1123,7 @@ private struct PlayerLyricPreview: View {
         // Still on the words, or only a breath between them.
         guard lyricTime > lineEnd + 0.5, nextStart - lineEnd >= 5.5 else { return nil }
 
-        return InstrumentalPhrases.phrase(trackId: np.videoId, breakIndex: index)
+        return InstrumentalPhrases.phrase(trackId: np.videoId ?? "", breakIndex: index)
     }
 
     /// When the words stop. Word timing is exact; without it the length is
