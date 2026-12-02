@@ -70,7 +70,10 @@ struct LyricsView: View {
 
             lyricsBody
                 .layoutPriority(1)
-                .overlay(alignment: .bottom) { translationButtons }
+
+            // Under the words, not floating on top of them: the row used to
+            // cover the last visible lines.
+            translationButtons
         }
         .background { LyricsTimeTracker(onTimeChange: updateActiveLine) }
         .onAppear {
@@ -361,7 +364,7 @@ struct LyricsView: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(alignment: settings.lyricsAlignment.textAlignment.horizontal, spacing: 22) {
-                            Spacer().frame(height: 20)
+                            Spacer().frame(height: geo.size.height * 0.42)
 
                             if !isKaraoke, let provider = LyricsState.shared.providerName {
                                 Text("Lyrics from \(provider)")
@@ -376,7 +379,7 @@ struct LyricsView: View {
                                     .id(line.id)
                             }
 
-                            Spacer().frame(height: geo.size.height * 0.38)
+                            Spacer().frame(height: geo.size.height * 0.42)
                         }
                         .padding(.vertical, 8)
                     }
@@ -559,7 +562,7 @@ struct LyricsView: View {
             // A line becoming the current one eases into place instead of
             // snapping: the words around it dim and shrink at the same pace.
             .animation(.smooth(duration: 0.42), value: index == activeIndex)
-            .blur(radius: min(CGFloat(abs(index - activeIndex)) * 0.45, 2.2))
+            .blur(radius: min(CGFloat(abs(index - activeIndex)) * 0.9, 4.0))
             .animation(.smooth(duration: 0.42), value: activeIndex)
             .contextMenu {
                 Button("Share Card", systemImage: "quote.bubble") { shareCardLine = line }
