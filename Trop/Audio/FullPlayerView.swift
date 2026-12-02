@@ -1087,20 +1087,65 @@ private struct PlayerLyricPreview: View {
         }?.text ?? firstLine.text
     }
 
+    /// A break with no words at all, long enough to be felt as instrumental.
+    /// The phrase stands in for the line only inside such a break, so it can
+    /// never cover singing.
+    private var instrumentalPhrase: String? {
+        let timed = lines.filter { line in
+            line.startTime != nil
+                && !line.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        guard timed.count > 1 else { return nil }
+
+        let lyricTime = np.currentTime + LyricsOffset.effective(for: np.videoId)
+        guard let index = timed.lastIndex(where: { ($0.startTime ?? 0) <= lyricTime }) else { return nil }
+        guard index + 1 < timed.count, let nextStart = timed[index + 1].startTime else { return nil }
+
+        let lineEnd = Self.end(of: timed[index])
+        // Still on the words, or only a breath between them.
+        guard lyricTime > lineEnd + 0.5, nextStart - lineEnd >= 5.5 else { return nil }
+
+        return InstrumentalPhrases.phrase(trackId: np.videoId, breakIndex: index)
+    }
+
+    /// When the words stop. Word timing is exact; without it the length is
+    /// estimated from the text and deliberately on the long side, so the
+    /// phrase never lands on top of a sung syllable.
+    private static func end(of line: LyricLine) -> TimeInterval {
+        if let sung = line.words, let last = sung.compactMap(\.endTime).max() {
+            return last
+        }
+        let start = line.startTime ?? 0
+        let estimate = Double(line.text.count) * 0.09
+        return start + min(max(estimate, 1.2), 6.0)
+    }
+
     var body: some View {
         Group {
             if let activeLyricText {
                 Button(action: onTap) {
                     HStack(spacing: 6) {
-                        Text(activeLyricText)
-                            .font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.96))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .contentTransition(.opacity)
-                            .animation(.easeInOut(duration: 0.28), value: activeLyricText)
-                            .multilineTextAlignment(settings.lyricsAlignment.multilineTextAlignment)
-                            .frame(maxWidth: .infinity, alignment: settings.lyricsAlignment.textAlignment)
+                        // The break speaks for itself: a quieter, slightly
+                        // smaller line with a ♫, so it reads as a remark about
+                        // the track and not as a lyric.
+                        if let phrase = instrumentalPhrase {
+                            Text(LocalizedStringKey(phrase))
+                                .font(.system(size: 17, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.74))
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                                .transition(.opacity.combined(with: .offset(y: 5)))
+                                .frame(maxWidth: .infinity, alignment: settings.lyricsAlignment.textAlignment)
+                        } else {
+                            Text(activeLyricText)
+                                .font(.system(size: 19, weight: .semibold))
+                                .foregroundStyle(.white.opacity(0.96))
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                                .contentTransition(.opacity)
+                                .multilineTextAlignment(settings.lyricsAlignment.multilineTextAlignment)
+                                .frame(maxWidth: .infinity, alignment: settings.lyricsAlignment.textAlignment)
+                        }
 
                         Image(systemName: "chevron.right")
                             .font(.system(size: 13, weight: .bold))
@@ -1109,9 +1154,11 @@ private struct PlayerLyricPreview: View {
                     .padding(.horizontal, 32)
                     .padding(.bottom, 2)
                     .contentShape(Rectangle())
+                    .animation(.smooth(duration: 0.42), value: instrumentalPhrase)
+                    .animation(.easeInOut(duration: 0.28), value: activeLyricText)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Current lyric: \(activeLyricText)")
+                .accessibilityLabel("Current lyric: \(instrumentalPhrase ?? activeLyricText)")
                 .accessibilityHint("Opens the lyrics")
             } else {
                 Color.clear
