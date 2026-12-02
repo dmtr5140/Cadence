@@ -23,6 +23,10 @@ enum CanvasStore {
         var remote: URL?
         var localFile: String?
         var youTube: YouTubePick?
+        /// The moment chosen for the listener when the catalogue had no clip:
+        /// the middle of the track's own music video. A hand pick overrides it,
+        /// and the menu still offers another video or another moment.
+        var autoYouTube: YouTubePick?
     }
 
     private static let defaultsKey = "canvas.picks.v2"
@@ -49,6 +53,21 @@ enum CanvasStore {
     static func youTubePick(for videoId: String) -> YouTubePick? {
         guard !videoId.isEmpty else { return nil }
         return picks()[videoId]?.youTube
+    }
+
+    /// The stand-in moment, when the catalogue had no clip for the track.
+    static func autoYouTubePick(for videoId: String) -> YouTubePick? {
+        guard !videoId.isEmpty else { return nil }
+        return picks()[videoId]?.autoYouTube
+    }
+
+    static func setAutoYouTube(_ pick: YouTubePick, for videoId: String) {
+        guard !videoId.isEmpty else { return }
+        var map = picks()
+        var entry = map[videoId] ?? Pick()
+        entry.autoYouTube = pick
+        map[videoId] = entry
+        save(map)
     }
 
     static func setYouTube(_ pick: YouTubePick, for videoId: String) {

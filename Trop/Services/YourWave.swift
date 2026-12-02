@@ -52,7 +52,7 @@ enum YourWave {
         let seeds = Self.seeds(from: eligible)
         var lanes: [[SongItem]] = []
         if !seeds.isEmpty {
-            let options = RadioOptions(style: .similar, limit: 22, allowExplicit: allowExplicit)
+            let options = RadioOptions(style: .similar, limit: 30, allowExplicit: allowExplicit)
             await withTaskGroup(of: [SongItem].self) { group in
                 for seed in seeds {
                     group.addTask {
@@ -66,7 +66,7 @@ enum YourWave {
             }
         }
         guard stillCurrent() else { return .cancelled }
-        let queue = YourWaveMix.build(likes: eligible, recommendations: lanes, limit: 35)
+        let queue = YourWaveMix.build(likes: eligible, recommendations: lanes, limit: 50)
         guard !queue.isEmpty else { return .noLikes }
         PlaybackQueue.play(queue, log: Log.nowPlaying, context: "yourWave")
         return .started
@@ -89,7 +89,7 @@ enum YourWave {
         var artists = Set<String>()
         var chosen: [SongItem] = []
         let youtube = songs.filter { $0.videoId.utf8.count == 11 && !$0.videoId.contains(":") }
-        for song in youtube where chosen.count < 4 {
+        for song in youtube where chosen.count < 6 {
             let artist = YourWaveMix.artistKey(song)
             if artists.insert(artist).inserted { chosen.append(song) }
         }
@@ -125,11 +125,17 @@ enum YourWaveMix {
             }
         }
 
+        // A station, not a shuffle of the library: the likes only open it, the
+        // recommendations carry it. The rest of the library is a tail that keeps
+        // the station from stopping when a seed returns nothing.
         var pool: [SongItem] = []
-        pool.append(contentsOf: likes)
+        pool.append(contentsOf: likes.prefix(6))
         for index in 0..<max(known.count, discoveries.count) {
             if known.indices.contains(index) { pool.append(known[index]) }
             if discoveries.indices.contains(index) { pool.append(discoveries[index]) }
+        }
+        if pool.count < limit {
+            pool.append(contentsOf: likes.dropFirst(6))
         }
 
         var result: [SongItem] = []

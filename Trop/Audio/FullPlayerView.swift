@@ -63,6 +63,9 @@ struct FullPlayerView: View {
     @State private var canvasAutoShownFor: String?
     /// The stage is shrinking into the sleeve; dismissal animates this, not the flag.
     @State private var canvasClosing = false
+    /// Brings the stage back on its own: five seconds after the track starts,
+    /// ten seconds after a tap folded it away.
+    @State private var canvasAutoTask: Task<Void, Never>?
     /// Where the current cover sits on screen, for the full-screen cover to
     /// grow from. A plain box, not state: the swipe and pull move the cover
     /// every frame and must not redraw the player.
@@ -141,8 +144,9 @@ struct FullPlayerView: View {
         ZStack {
             playerBackground
             canvasBackdropLayer
+            lyricsBackdrop
             artworkLayer(geometry)
-                .opacity(hasCanvas ? 0 : 1)
+                .opacity(hasCanvas || showLyrics ? 0 : 1)
             playerContent(geometry)
         }
         .task(id: np.videoId) { await showCanvasIfAvailable() }
@@ -188,7 +192,28 @@ struct FullPlayerView: View {
     }
 
     private func handleShowLyrics(_ value: Bool) {
-        if value { showQueue = false }
+        if value {
+            showQueue = false
+            canvasAutoTask?.cancel()
+            if showsCanvasStage { dismissCanvasStage() }
+        } else if hasCanvas {
+            scheduleCanvasFullscreen(after: 5)
+        }
+    }
+
+    /// One timer at a time: a new track or a tap cancels the one that was
+    /// counting, so the stage never opens over the screen the listener opened.
+    private func scheduleCanvasFullscreen(after seconds: TimeInterval) {
+        canvasAutoTask?.cancel()
+        guard settings.showCanvas, settings.canvasAutoFullscreen else { return }
+        canvasAutoTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled, hasCanvas, !showLyrics, !showQueue,
+                  !showsCanvasStage, !showsFullscreenCover else { return }
+            withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.9)) {
+                showsCanvasStage = true
+            }
+        }
     }
 
     /// The gradient behind everything: solid black, the cover's palette in card
@@ -261,6 +286,29 @@ struct FullPlayerView: View {
             .ignoresSafeArea()
         }
 
+    }
+
+    /// The quiet backdrop for the words: the sleeve, pushed far out of focus
+    /// and dimmed. Without it the cover shows through the gap the lyrics leave
+    /// and the screen looks half-loaded.
+    @ViewBuilder
+    private var lyricsBackdrop: some View {
+        if showLyrics, !showsKaraoke {
+            ZStack {
+                if let image = np.thumbnailImage {
+                    image
+                        .resizable()
+                        .scaledToFill()
+                        .blur(radius: 55)
+                        .overlay(Color.black.opacity(0.5))
+                } else {
+                    Color.black
+                }
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .transition(.opacity)
+        }
     }
 
     /// The cover pager: a full column in landscape, a short block in portrait.
@@ -628,7 +676,22 @@ struct FullPlayerView: View {
             )
         }
         guard id == np.videoId else { return }
-        guard url != nil else {
+        // Every track here comes from YouTube, so its music video already
+        // exists. When Spotify and Apple Music have no clip, the middle of that
+        // video plays instead — and the menu still offers another video or
+        // another moment.
+        if url == nil, CanvasStore.youTubePick(for: id) == nil,
+           CanvasStore.autoYouTubePick(for: id) == nil,
+           id.count == 11, np.duration > 60 {
+            CanvasStore.setAutoYouTube(
+                .init(clipId: id, start: max(0, np.duration * 0.35), length: 8),
+                for: id
+            )
+        }
+        let hasClip = url != nil
+            || CanvasStore.youTubePick(for: id) != nil
+            || CanvasStore.autoYouTubePick(for: id) != nil
+        guard hasClip else {
             hasCanvas = false
             if showsCanvasStage {
                 withAnimation(.easeInOut(duration: 0.25)) { showsCanvasStage = false }
@@ -640,9 +703,7 @@ struct FullPlayerView: View {
         }
         guard canvasAutoShownFor != id, !showLyrics, !showQueue else { return }
         canvasAutoShownFor = id
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.9)) {
-            showsCanvasStage = true
-        }
+        scheduleCanvasFullscreen(after: 5)
     }
 
     /// Everything the player does when the track changes. Kept out of the
@@ -655,6 +716,7 @@ struct FullPlayerView: View {
         }
         lastTitleQueueIndex = np.queueIndex
         showLyrics = false
+        canvasAutoTask?.cancel()
         preloadLyrics()
     }
 
@@ -669,6 +731,9 @@ struct FullPlayerView: View {
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 160 : 400))
             showsCanvasStage = false
             canvasClosing = false
+            // A tap folds the clip back into the player, and the stage comes
+            // out again ten seconds later unless the switch says otherwise.
+            scheduleCanvasFullscreen(after: 10)
         }
     }
 
@@ -713,9 +778,18 @@ struct FullPlayerView: View {
     // MARK: - Gestures
 
     private func pullToDismiss(height: CGFloat) -> PlayerDismissGesture {
-        PlayerDismissGesture(isEnabled: !showQueue && !showLyrics && !showsFullscreenCover) { distance in
+        PlayerDismissGesture(isEnabled: !showQueue && !showsFullscreenCover) { distance in
             pullDistance = max(0, distance)
         } onEnded: { distance, velocity in
+            // In the lyrics a downward pull folds the words first, the way the
+            // player itself folds back into the library on the next one.
+            if showLyrics, distance > 60 || velocity > 700 {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                    pullDistance = 0
+                    showLyrics = false
+                }
+                return
+            }
             // Far enough (a fifth of the screen) or a quick flick closes it.
             if distance > height * 0.2 || (distance > 20 && velocity > 800) {
                 onCollapse()

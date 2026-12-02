@@ -50,6 +50,18 @@ struct CanvasBackdrop: View {
             return
         }
 
+        // The stand-in: the middle of the track's own video, chosen when the
+        // catalogue had nothing. A hand pick above wins over it.
+        if let pick = CanvasStore.autoYouTubePick(for: videoId) {
+            guard let url = await CanvasYouTube.streamURL(for: pick.clipId) else { return }
+            let player = AVPlayer(playerItem: AVPlayerItem(url: url))
+            player.isMuted = true
+            player.preventsDisplaySleepDuringVideoPlayback = false
+            self.player = player
+            playWindow(pick, on: player)
+            return
+        }
+
         guard let url = await CanvasService.shared.canvas(videoId: videoId,
                                                           title: title,
                                                           artist: artist,
