@@ -34,7 +34,10 @@ enum CanvasYouTube {
         if term.isEmpty {
             // The screen opens with the track's name already typed in; if the
             // field was cleared, fall back to it rather than searching nothing.
-            term = [NowPlaying.shared.title, NowPlaying.shared.displayArtist]
+            // NowPlaying lives on the main actor; read it there instead of
+            // touching the properties from this detached search.
+            let current = await MainActor.run { (NowPlaying.shared.title, NowPlaying.shared.displayArtist) }
+            term = [current.0, current.1]
                 .filter { !$0.isEmpty }
                 .joined(separator: " ")
         }
