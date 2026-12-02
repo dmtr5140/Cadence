@@ -122,13 +122,6 @@ struct SongActionsMenu<MenuLabel: View>: View {
             // Not buried in "Go To": both belong to this one track and are the
             // two things people look for when a cover or a clip is wrong.
             Button("Canvas…", systemImage: "play.square.stack") { showsCanvasPicker = true }
-            Button("Canvas Stage", systemImage: "arrow.up.left.and.arrow.down.right") {
-                NotificationCenter.default.post(
-                    name: .canvasStageRequested,
-                    object: song.videoId
-                )
-                AppRouter.shared.expandPlayer()
-            }
             Button("Cover Art…", systemImage: "photo.on.rectangle.angled") { showsCoverPicker = true }
         }
         .confirmationDialog("Remove this download?", isPresented: $confirmRemoveDownload,

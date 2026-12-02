@@ -53,6 +53,11 @@ struct FullPlayerView: View {
     @State private var showsFullscreenCover = false
     /// The Canvas alone: no cover, no controls, just the clip.
     @State private var showsCanvasStage = false
+    /// A clip exists for this track: the sleeve steps aside so the video is
+    /// what you see, and comes back if the clip never loads.
+    @State private var hasCanvas = false
+    /// The track the stage opened for, so a re-render does not reopen it.
+    @State private var canvasAutoShownFor: String?
     /// The stage is shrinking into the sleeve; dismissal animates this, not the flag.
     @State private var canvasClosing = false
     /// Where the current cover sits on screen, for the full-screen cover to
@@ -124,7 +129,6 @@ struct FullPlayerView: View {
             .offset(y: pullDistance)
             .gesture(pullToDismiss(height: geometry.size.height))
             // Outside the pull offset; it is torn down with the player.
-            .overlay { lyricsScreen }
             .overlay { canvasStage(in: geometry.size) }
             .onReceive(NotificationCenter.default.publisher(for: .canvasStageRequested)) { note in
                 handleCanvasStageRequest(note)
@@ -138,8 +142,14 @@ struct FullPlayerView: View {
             playerBackground
             canvasBackdropLayer
             artworkLayer(geometry)
+                .opacity(hasCanvas ? 0 : 1)
             playerContent(geometry)
         }
+        .task(id: np.videoId) { await showCanvasIfAvailable() }
+        .animation(
+            reduceMotion ? .easeInOut(duration: 0.15) : .easeInOut(duration: 0.35),
+            value: hasCanvas
+        )
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
         .overlay(alignment: .top) { sleepEndedOverlay(geometry) }
         .overlay { radioBloomLayer }
@@ -340,17 +350,21 @@ struct FullPlayerView: View {
                 playerHandle
 
                 VStack(spacing: 0) {
-                    artworkArea(pageWidth: geometry.size.width)
+                    if showLyrics {
+                        embeddedLyrics
+                    } else {
+                        artworkArea(pageWidth: geometry.size.width)
 
-                    titleAndActionsRow
-                        .padding(.horizontal, 32)
-                        .padding(.top, 20)
-                        .padding(.bottom, 16)
-                        .opacity(showsKaraoke ? 0 : 1)
+                        titleAndActionsRow
+                            .padding(.horizontal, 32)
+                            .padding(.top, 20)
+                            .padding(.bottom, 16)
+                            .opacity(showsKaraoke ? 0 : 1)
 
-                    // Hidden under an open panel: the glass is see-through.
-                    PlayerLyricPreview(lines: syncedLyrics) { showLyrics = true }
-                        .opacity(showQueue || showLyrics ? 0 : 1)
+                        // Hidden under an open panel: the glass is see-through.
+                        PlayerLyricPreview(lines: syncedLyrics) { showLyrics = true }
+                            .opacity(showQueue ? 0 : 1)
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 // No bottom padding: the panel covers the lyric line and the
@@ -363,6 +377,79 @@ struct FullPlayerView: View {
                 controlsSection
             }
         }
+    }
+
+    // MARK: - Lyrics inside the player
+
+    /// Apple Music keeps one screen: the sleeve, the title and the liked state
+    /// move up into a compact header, the words take the middle, and the
+    /// transport stays where it was. Nothing is presented on top.
+    @ViewBuilder
+    private var embeddedLyrics: some View {
+        VStack(spacing: 0) {
+            compactNowPlayingHeader
+                .padding(.horizontal, 20)
+                .padding(.bottom, 4)
+            LyricsView(showLyrics: $showLyrics, embedded: true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .transition(
+            reduceMotion
+                ? .opacity
+                : .opacity.combined(with: .offset(y: 14))
+        )
+    }
+
+    private var compactNowPlayingHeader: some View {
+        HStack(spacing: 10) {
+            Group {
+                if let image = np.thumbnailImage {
+                    image.resizable().scaledToFill()
+                } else {
+                    Color.white.opacity(0.12)
+                }
+            }
+            .frame(width: 40, height: 40)
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(np.title)
+                    .font(.system(size: 15, weight: .semibold))
+                    .lineLimit(1)
+                Text(np.displayArtist)
+                    .font(.system(size: 13))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 8)
+
+            PlayerLikeButton(isLiked: isLiked, flavor: currentLikeFlavor) {
+                guard let song = np.queueSongs.indices.contains(np.queueIndex) ? np.queueSongs[np.queueIndex] : nil else { return }
+                Task { await likeStore.toggle(song: song) }
+            }
+            .frame(width: 32, height: 32)
+            .background(.white.opacity(isLiked ? 0 : 0.14), in: Circle())
+
+            LyricsOptionsMenu {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 15, weight: .semibold))
+                    .frame(width: 32, height: 32)
+                    .background(.white.opacity(0.14), in: Circle())
+                    .contentShape(Circle())
+            }
+
+            Button { showLyrics = false } label: {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(width: 32, height: 32)
+                    .background(.white.opacity(0.14), in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close lyrics")
+        }
+        .foregroundStyle(.white)
     }
 
     /// Sized and offset like the artwork, so the animation lands on the player
@@ -492,36 +579,6 @@ struct FullPlayerView: View {
         }
     }
 
-    /// Lyrics take the whole player, the way Apple Music shows them: no card,
-    /// no border, the record's colours behind the words and nothing else on
-    /// screen — the artwork, the title and the controls all step aside.
-    @ViewBuilder
-    private var lyricsScreen: some View {
-        if showLyrics {
-            ZStack {
-                Rectangle()
-                    .fill(.ultraThinMaterial)
-                    .background(Color.black.opacity(0.35))
-                    .ignoresSafeArea()
-                LyricsView(showLyrics: $showLyrics)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .environment(\.colorScheme, .dark)
-            .ignoresSafeArea(edges: .bottom)
-            // The lyrics slide up from the bottom while the player under
-            // them steps back, so the two read as one move.
-            .transition(
-                reduceMotion
-                    ? .opacity
-                    : .asymmetric(
-                        insertion: .move(edge: .bottom).combined(with: .opacity),
-                        removal: .opacity
-                    )
-            )
-            .accessibilityAction(.escape) { closePanelOrPlayer() }
-        }
-    }
-
     /// The Canvas on its own. Everything else — the cover, the title row, the
     /// controls — steps aside, and a tap on the clip brings the player back.
     @ViewBuilder
@@ -548,6 +605,43 @@ struct FullPlayerView: View {
 
     /// Only the track on screen may answer: the menu also exists on rows of the
     /// queue and of every list.
+    /// Looks the clip up once per track: if there is one, the sleeve hides and
+    /// the stage opens; if it never loads, the sleeve comes back.
+    @MainActor
+    private func showCanvasIfAvailable() async {
+        hasCanvas = false
+        guard settings.showCanvas else { return }
+        guard let id = np.videoId, !id.isEmpty else { return }
+        let cached = CanvasStore.url(for: id) != nil
+        let url: URL?
+        if cached {
+            url = CanvasStore.url(for: id)
+        } else {
+            url = await CanvasService.shared.canvas(
+                videoId: id,
+                title: np.title,
+                artist: np.displayArtist,
+                album: np.albumTitle.isEmpty ? nil : np.albumTitle
+            )
+        }
+        guard id == np.videoId else { return }
+        guard url != nil else {
+            hasCanvas = false
+            if showsCanvasStage {
+                withAnimation(.easeInOut(duration: 0.25)) { showsCanvasStage = false }
+            }
+            return
+        }
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .easeInOut(duration: 0.35)) {
+            hasCanvas = true
+        }
+        guard canvasAutoShownFor != id, !showLyrics, !showQueue else { return }
+        canvasAutoShownFor = id
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.9)) {
+            showsCanvasStage = true
+        }
+    }
+
     private func handleCanvasStageRequest(_ note: Notification) {
         guard let id = note.object as? String, id == np.videoId else { return }
         canvasClosing = false
