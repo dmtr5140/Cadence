@@ -474,7 +474,9 @@ struct LyricsView: View {
     private func scrollToActive() {
         guard lines.indices.contains(activeIndex) else { return }
         let targetID = lines[activeIndex].id
-        withAnimation(.easeInOut(duration: 0.4)) {
+        // A spring, not a linear curve: Apple Music lets the list settle with
+        // a little weight instead of gliding at a constant speed.
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.9)) {
             scrollProxy?.scrollTo(targetID, anchor: .center)
         }
     }
@@ -484,17 +486,17 @@ struct LyricsView: View {
     private func opacityForDistance(_ distance: Int) -> Double {
         switch distance {
         case 0: return 1
-        case 1: return 0.44
-        case 2: return 0.24
-        default: return 0.13
+        case 1: return 0.4
+        case 2: return 0.22
+        default: return 0.11
         }
     }
 
     private func scaleForDistance(_ distance: Int) -> CGFloat {
         switch distance {
         case 0: return 1
-        case 1: return 0.97
-        default: return 0.93
+        case 1: return 0.96
+        default: return 0.92
         }
     }
 
@@ -561,9 +563,11 @@ struct LyricsView: View {
             )
             // A line becoming the current one eases into place instead of
             // snapping: the words around it dim and shrink at the same pace.
-            .animation(.smooth(duration: 0.42), value: index == activeIndex)
+            // Depth of field: the further a line is from the one being sung,
+            // the softer it gets.
+            .animation(.smooth(duration: 0.5), value: index == activeIndex)
             .blur(radius: min(CGFloat(abs(index - activeIndex)) * 0.9, 4.0))
-            .animation(.smooth(duration: 0.42), value: activeIndex)
+            .animation(.smooth(duration: 0.5), value: activeIndex)
             .contextMenu {
                 Button("Share Card", systemImage: "quote.bubble") { shareCardLine = line }
                 Button("Copy Line", systemImage: "doc.on.doc") { UIPasteboard.general.string = line.text }
@@ -948,8 +952,8 @@ private struct LyricsLineView: View {
         .buttonStyle(.plain)
         .opacity(lineOpacity)
         .scaleEffect(lineScale, anchor: alignment.textAlignment == .leading ? .leading : alignment.textAlignment == .trailing ? .trailing : .center)
-        .shadow(color: .white.opacity(isActive ? 0.16 : 0), radius: 10)
-        .animation(.spring(response: 0.42, dampingFraction: 0.82), value: isActive)
+        .shadow(color: .white.opacity(isActive ? 0.2 : 0), radius: 12)
+        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: isActive)
     }
 }
 
