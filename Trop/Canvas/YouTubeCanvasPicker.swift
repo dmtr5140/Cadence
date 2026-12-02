@@ -47,7 +47,7 @@ struct YouTubeCanvasPicker: View {
                         if isSearching { ProgressView() }
                     }
                 }
-                .disabled(query.trimmingCharacters(in: .whitespaces).count < 2 || isSearching)
+                .disabled(isSearching)
             } header: {
                 Text("Search")
             } footer: {
@@ -177,10 +177,17 @@ struct YouTubeCanvasPicker: View {
     private func search() async {
         isSearching = true
         defer { isSearching = false }
+        // An empty field searches for the track itself instead of doing nothing.
+        if query.trimmingCharacters(in: .whitespaces).count < 2 {
+            query = [NowPlaying.shared.title, NowPlaying.shared.displayArtist]
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
+        }
+        errorText = nil
         var found = await CanvasYouTube.search(query)
-        // An empty answer is not a dead end: the track came from YouTube, so its
-        // own video is a clip the moment picker can work with.
-        if found.isEmpty, trackId.count == 11 {
+        // Keep the track's own video in the list even when it is not among the
+        // hits, so the current clip is always reachable.
+        if !found.contains(where: { $0.id == trackId }), trackId.count == 11 {
             found = [CanvasYouTube.Clip(
                 id: trackId,
                 title: NowPlaying.shared.title,
