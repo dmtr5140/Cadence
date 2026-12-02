@@ -371,7 +371,22 @@ struct FullPlayerView: View {
     /// Handle, artwork, title and controls, laid out for the current orientation.
     @ViewBuilder
     private func playerContent(_ geometry: GeometryProxy) -> some View {
-        if isLandscape {
+        if isLandscape && showLyrics {
+            // Landscape loses the columns: the words run full width over the
+            // blurred sleeve, with the transport pinned below. Without this
+            // branch the cover was hidden for the lyrics and nothing took its
+            // place, so the screen showed the controls with an empty middle.
+            VStack(spacing: 0) {
+                playerHandle
+
+                embeddedLyrics
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                controlsSection
+                    .padding(.top, 4)
+            }
+            .padding(.horizontal, 16)
+        } else if isLandscape {
             // Two columns, so nothing has to shrink below a usable size:
             // the cover (and an open panel) on the left, the controls on the right.
             HStack(spacing: 24) {
