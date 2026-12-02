@@ -658,6 +658,18 @@ struct FullPlayerView: View {
     /// queue and of every list.
     /// Looks the clip up once per track: if there is one, the sleeve hides and
     /// the stage opens; if it never loads, the sleeve comes back.
+    /// True only when the track's own video is a real clip. YouTube Music
+    /// marks auto-generated art tracks as `MUSIC_VIDEO_TYPE_ATV` — a still
+    /// picture with the sleeve on it. Those must not open Canvas: there is
+    /// nothing to watch, and the stage just sat there frozen.
+    private var trackVideoIsAClip: Bool {
+        if let type = np.musicVideoType {
+            return type != "MUSIC_VIDEO_TYPE_ATV"
+                && type != "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"
+        }
+        return np.currentSong?.isMusicVideo == true
+    }
+
     @MainActor
     private func showCanvasIfAvailable() async {
         hasCanvas = false
@@ -680,9 +692,14 @@ struct FullPlayerView: View {
         // exists. When Spotify and Apple Music have no clip, the middle of that
         // video plays instead — and the menu still offers another video or
         // another moment.
+        // An auto-generated art track has no clip: drop a moment stored
+        // before the type was known, so Canvas stops opening on a still.
+        if !trackVideoIsAClip, CanvasStore.autoYouTubePick(for: id) != nil {
+            CanvasStore.clearAutoYouTube(for: id)
+        }
         if url == nil, CanvasStore.youTubePick(for: id) == nil,
            CanvasStore.autoYouTubePick(for: id) == nil,
-           id.count == 11, np.duration > 60 {
+           id.count == 11, np.duration > 60, trackVideoIsAClip {
             CanvasStore.setAutoYouTube(
                 .init(clipId: id, start: max(0, np.duration * 0.35), length: 8),
                 for: id
@@ -754,6 +771,7 @@ struct FullPlayerView: View {
                 title: np.title,
                 artist: np.displayArtist,
                 album: np.albumTitle.isEmpty ? nil : np.albumTitle,
+                cover: np.thumbnailImage,
                 onClose: { dismissCanvasStage() }
             ) {
                 HStack(spacing: 14) {

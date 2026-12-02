@@ -17,10 +17,14 @@ struct CanvasBackdrop: View {
     let album: String?
     /// How dark the scrim over the video is; the lyrics need contrast.
     var dim: Double = 0.4
+    /// Called once the first frame can actually be shown. Until then the
+    /// stage draws a blurred sleeve instead of a black screen.
+    var onReady: () -> Void = {}
 
     @State private var player: AVPlayer?
     @State private var looper: AVPlayerLooper?
     @State private var timeObserver: Any?
+    @State private var didReportReady = false
 
     var body: some View {
         ZStack {
@@ -36,6 +40,7 @@ struct CanvasBackdrop: View {
 
     private func load() async {
         stop()
+        didReportReady = false
         guard !videoId.isEmpty else { return }
 
         // A moment picked by hand wins over both automatic sources. Its link
@@ -47,6 +52,7 @@ struct CanvasBackdrop: View {
             player.preventsDisplaySleepDuringVideoPlayback = false
             self.player = player
             playWindow(pick, on: player)
+            Task { await waitUntilPlayable(player) }
             return
         }
 
@@ -59,6 +65,7 @@ struct CanvasBackdrop: View {
             player.preventsDisplaySleepDuringVideoPlayback = false
             self.player = player
             playWindow(pick, on: player)
+            Task { await waitUntilPlayable(player) }
             return
         }
 
@@ -80,6 +87,20 @@ struct CanvasBackdrop: View {
 
         player = queue
         looper = loop
+        Task { await waitUntilPlayable(queue) }
+    }
+
+    /// Waits for the item to become playable. The stage must not open on an
+    /// empty layer: the watcher tapped and got five seconds of black.
+    private func waitUntilPlayable(_ player: AVPlayer) async {
+        for _ in 0..<80 {
+            if player.currentItem?.status == .readyToPlay { break }
+            try? await Task.sleep(for: .milliseconds(100))
+            if Task.isCancelled { return }
+        }
+        guard !Task.isCancelled, !didReportReady else { return }
+        didReportReady = true
+        onReady()
     }
 
     private func stop() {

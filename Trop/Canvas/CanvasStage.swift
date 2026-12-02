@@ -14,21 +14,41 @@ struct CanvasStage<Accessory: View>: View {
     let title: String
     let artist: String
     let album: String?
+    /// The sleeve shown, blurred, until the first video frame is ready.
+    var cover: Image? = nil
     let onClose: () -> Void
     @ViewBuilder var accessory: () -> Accessory
 
+    @State private var ready = false
+
     var body: some View {
         ZStack(alignment: .bottom) {
-            Color.black
-                .ignoresSafeArea()
+            // Black only until the clip can draw; before that the sleeve, blown
+            // up and blurred, so opening the stage never shows a black screen.
+            Group {
+                if !ready, let cover {
+                    cover
+                        .resizable()
+                        .scaledToFill()
+                        .blur(radius: 42)
+                        .overlay(Color.black.opacity(0.45))
+                } else {
+                    Color.black
+                }
+            }
+            .ignoresSafeArea()
 
             CanvasBackdrop(
                 videoId: videoId,
                 title: title,
                 artist: artist,
                 album: album,
-                dim: 0
+                dim: 0,
+                onReady: {
+                    withAnimation(.easeOut(duration: 0.4)) { ready = true }
+                }
             )
+            .opacity(ready ? 1 : 0)
             .ignoresSafeArea()
 
             LinearGradient(
