@@ -18,13 +18,20 @@ struct ServiceAccountsView: View {
     @State private var message: String?
     @State private var isImporting = false
 
+    /// The status line turns green only when the sign-in actually finished.
+    /// Checking the localised text would tie the colour to one language.
+    private var messageIsSuccess: Bool {
+        guard let message else { return false }
+        return message.hasPrefix(String(localized: "Done")) || message.hasPrefix("Done")
+    }
+
     var body: some View {
         List {
             if let message {
                 Section {
                     Text(message)
                         .font(.footnote)
-                        .foregroundStyle(message.hasPrefix("Готово") ? Color.green : Color.orange)
+                        .foregroundStyle(messageIsSuccess ? Color.green : Color.orange)
                 }
             }
 
