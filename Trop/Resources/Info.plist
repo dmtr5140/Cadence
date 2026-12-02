@@ -87,7 +87,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.laskywolf.Music.discord</string>
+			<string>com.dmtr5140.cadence.discord</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>tropdiscord</string>
@@ -95,7 +95,7 @@
 		</dict>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.laskywolf.Music.widgets</string>
+			<string>com.dmtr5140.cadence.widgets</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>woofmusic</string>
