@@ -106,7 +106,7 @@ struct ServiceAccountsView: View {
             case .success(let urls):
                 if let url = urls.first { importCookies(from: url) }
             case .failure:
-                message = "Файл не выбран"
+                message = String(localized: "No file selected")
             }
         }
         .sheet(item: $active) { account in
@@ -128,24 +128,24 @@ struct ServiceAccountsView: View {
     }
 
     private func status(for account: ServiceAccount) -> String {
-        guard let session = session(for: account), session.isConnected else { return "Не подключён" }
-        if let name = session.accountName, !name.isEmpty { return "Подключён · \(name)" }
+        guard let session = session(for: account), session.isConnected else { return String(localized: "Not connected") }
+        if let name = session.accountName, !name.isEmpty { return String(localized: "Connected · \(name)") }
         if account == .youtube {
             let name = AccountState.shared.accountName
-            if !name.isEmpty, name != "Guest" { return "Подключён · \(name)" }
+            if !name.isEmpty, name != "Guest" { return String(localized: "Connected · \(name)") }
         }
-        return "Подключён"
+        return String(localized: "Connected")
     }
 
     private func signOut(_ account: ServiceAccount) {
         if account == .youtube {
             AccountState.shared.signOut()
-            message = "YouTube Music: сессия очищена"
+            message = String(localized: "YouTube Music: session cleared")
             return
         }
         ServiceSessionStore.clear(account)
         if account == .yandex { YandexSource.setToken("") }
-        message = "\(account.title): сессия очищена"
+        message = String(localized: "\(account.title): session cleared")
     }
 
     private func signIn(_ account: ServiceAccount) {
@@ -205,7 +205,7 @@ struct ServiceAccountsView: View {
             session.token = nil
             session.cookies = ["sp_dc": cookie]
             ServiceSessionStore.save(session, for: account)
-            message = "Готово: Spotify подключён"
+            message = String(localized: "Done: Spotify connected")
             return
         }
         if account == .soundcloud, !outcome.cookies.isEmpty {
@@ -213,15 +213,15 @@ struct ServiceAccountsView: View {
             session.cookies = outcome.cookies
             if let id = outcome.cookies["client_id"] { session.token = id }
             ServiceSessionStore.save(session, for: account)
-            message = "Готово: SoundCloud подключён"
+            message = String(localized: "Done: SoundCloud connected")
             return
         }
         guard outcome.token != nil || !outcome.cookies.isEmpty else {
-            message = "\(account.title): вход не завершён"
+            message = String(localized: "\(account.title): sign-in did not finish")
             return
         }
         ServiceSessionStore.adopt(outcome, for: account)
-        message = "Готово: \(account.title) подключён"
+        message = String(localized: "Done: \(account.title) connected")
     }
 
     // MARK: - YouTube cookies
@@ -235,7 +235,7 @@ struct ServiceAccountsView: View {
         }
 
         guard let text = try? String(contentsOf: url, encoding: .utf8) else {
-            message = "Не удалось прочитать файл"
+            message = String(localized: "Could not read the file")
             return
         }
         let markers = CookiesFile.parse(
@@ -243,15 +243,15 @@ struct ServiceAccountsView: View {
             domains: ["youtube.com", "google.com", "googleusercontent.com", "googlevideo.com"]
         )
         guard let session = CookiesFile.youTubeSession(from: markers) else {
-            message = "В файле нет SAPISID — выгрузи cookies именно с youtube.com, будучи залогиненным"
+            message = String(localized: "No SAPISID in the file — export cookies from youtube.com while signed in")
             return
         }
 
         Task { @MainActor in
             await AccountState.shared.importCookies(session.cookies)
             message = AccountState.shared.isLoggedIn
-                ? "Готово: YouTube Music подключён"
-                : "Cookies прочитаны, но сессия не подтвердилась — попробуй выгрузить файл заново"
+                ? String(localized: "Done: YouTube Music connected")
+                : String(localized: "Cookies were read, but the session did not confirm — try exporting the file again")
         }
     }
 }

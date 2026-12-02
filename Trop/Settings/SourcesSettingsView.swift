@@ -54,7 +54,7 @@ struct SourcesSettingsView: View {
             }
 
             Section {
-                LabeledContent("YouTube Music", value: "Встроен")
+                LabeledContent("YouTube Music", value: String(localized: "Built in"))
             }
 
             Section {
@@ -106,7 +106,7 @@ struct SourcesSettingsView: View {
                             yandexStatus = nil
                         }
                         Spacer()
-                        Button(isChecking ? "Проверяю…" : "Проверить") {
+                        Button(isChecking ? "Checking…" : "Check") {
                             YandexSource.setToken(yandexToken)
                             isChecking = true
                             Task {
@@ -115,8 +115,8 @@ struct SourcesSettingsView: View {
                                     let status = try await YandexSource.accountStatus()
                                     await MainActor.run {
                                         yandexStatus = status.hasPlus
-                                            ? "\(status.name) · Плюс активен"
-                                            : "\(status.name) · Плюса нет, только каталог"
+                                            ? String(localized: "\(status.name) · Plus active")
+                                            : String(localized: "\(status.name) · no Plus, catalogue only")
                                     }
                                 } catch {
                                     await MainActor.run { yandexStatus = error.localizedDescription }

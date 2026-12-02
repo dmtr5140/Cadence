@@ -177,7 +177,7 @@ extension YandexSource {
         let account = result["account"] as? [String: Any]
         let name = account?["displayName"] as? String
             ?? account?["login"] as? String
-            ?? "Яндекс"
+            ?? String(localized: "Yandex")
         let plus = (account?["plus"] as? Bool) ?? false
         return (name, plus)
     }
