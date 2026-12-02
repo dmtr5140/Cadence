@@ -53,6 +53,9 @@ struct FullPlayerView: View {
     @State private var showsFullscreenCover = false
     /// The Canvas alone: no cover, no controls, just the clip.
     @State private var showsCanvasStage = false
+    /// The sleeve and the title move into the lyrics header instead of
+    /// being swapped for a second copy.
+    @Namespace private var nowPlaying
     /// A clip exists for this track: the sleeve steps aside so the video is
     /// what you see, and comes back if the clip never loads.
     @State private var hasCanvas = false
@@ -130,9 +133,6 @@ struct FullPlayerView: View {
             .gesture(pullToDismiss(height: geometry.size.height))
             // Outside the pull offset; it is torn down with the player.
             .overlay { canvasStage(in: geometry.size) }
-            .onReceive(NotificationCenter.default.publisher(for: .canvasStageRequested)) { note in
-                handleCanvasStageRequest(note)
-            }
             .overlay { fullscreenCoverLayer }
     }
 
@@ -354,6 +354,7 @@ struct FullPlayerView: View {
                         embeddedLyrics
                     } else {
                         artworkArea(pageWidth: geometry.size.width)
+                            .matchedGeometryEffect(id: "nowArtwork", in: nowPlaying)
 
                         titleAndActionsRow
                             .padding(.horizontal, 32)
@@ -411,6 +412,7 @@ struct FullPlayerView: View {
             }
             .frame(width: 40, height: 40)
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .matchedGeometryEffect(id: "nowArtwork", in: nowPlaying)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(np.title)
@@ -421,6 +423,7 @@ struct FullPlayerView: View {
                     .foregroundStyle(.white.opacity(0.6))
                     .lineLimit(1)
             }
+            .matchedGeometryEffect(id: "nowTitle", in: nowPlaying)
 
             Spacer(minLength: 8)
 
@@ -642,14 +645,6 @@ struct FullPlayerView: View {
         }
     }
 
-    private func handleCanvasStageRequest(_ note: Notification) {
-        guard let id = note.object as? String, id == np.videoId else { return }
-        canvasClosing = false
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
-            showsCanvasStage = true
-        }
-    }
-
     /// Everything the player does when the track changes. Kept out of the
     /// view builder: the five statements inlined there pushed type inference
     /// past its time budget.
@@ -806,6 +801,7 @@ struct FullPlayerView: View {
                 titleFont: .title3.weight(.semibold),
                 onArtistTap: { openCurrentArtist() }
             )
+            .matchedGeometryEffect(id: "nowTitle", in: nowPlaying)
             .disabled(isOpeningArtist)
             .keyframeAnimator(initialValue: CGFloat.zero, trigger: titleChangeTrigger) { content, offset in
                 content.offset(x: reduceMotion ? 0 : offset * titleChangeDirection)
