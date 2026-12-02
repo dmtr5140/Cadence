@@ -31,7 +31,6 @@ Yandex Music as well.
 | 🌊 **Your Wave** | A station built from your likes: what you play most comes first, then familiar artists, then discoveries. Two songs by one artist never sit back to back. |
 | 🔁 **Source fallback** | When YouTube refuses a track — region, age, deleted — the same song is looked up on the services that stream it themselves. |
 | 🎧 **Five services** | YouTube Music, SoundCloud, Yandex Music, Spotify and VK in one search, as a mix or one at a time. |
-| 🔐 **Sign-in without a browser** | YouTube logs in inside the app; Yandex, VK, Spotify and SoundCloud keep their own sessions with no API keys. |
 | 🧊 **Native iOS 26** | Liquid Glass controls, system menus, zoom transitions, and a player redrawn after Apple Music. |
 
 ## Where the music comes from
