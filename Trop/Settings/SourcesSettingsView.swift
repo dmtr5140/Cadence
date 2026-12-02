@@ -25,32 +25,32 @@ struct SourcesSettingsView: View {
                 NavigationLink {
                     SourcesSearchView()
                 } label: {
-                    Label("Поиск по источникам", systemImage: "magnifyingglass")
+                    Label("Search across sources", systemImage: "magnifyingglass")
                 }
 
                 NavigationLink {
                     ServiceAccountsView()
                 } label: {
-                    Label("Аккаунты сервисов", systemImage: "person.badge.key")
+                    Label("Service Accounts", systemImage: "person.badge.key")
                 }
 
-                Picker("Режим", selection: $registry.mode) {
+                Picker("Mode", selection: $registry.mode) {
                     ForEach(SourceRegistry.Mode.allCases) { mode in
                         Text(mode.title).tag(mode)
                     }
                 }
 
                 if registry.mode == .only {
-                    Picker("Сервис", selection: $registry.only) {
+                    Picker("Service", selection: $registry.only) {
                         ForEach(SourceID.allCases.filter { $0.isAvailable && $0 != .youtube }) { id in
                             Text(id.title).tag(id)
                         }
                     }
                 }
             } header: {
-                Text("Поиск")
+                Text("Search")
             } footer: {
-                Text("«Вперемешку» опрашивает все включённые сервисы и перемешивает выдачу, «только один» — лишь выбранный.")
+                Text("Mixed queries every service that is on and shuffles the results; Only One asks just the chosen one.")
             }
 
             Section {
@@ -66,12 +66,12 @@ struct SourcesSettingsView: View {
                 }
 
                 if registry.isEnabled(.soundcloud) {
-                    TextField("client_id (необязательно)", text: $soundCloudID)
+                    TextField("client_id (optional)", text: $soundCloudID)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .onSubmit { SoundCloudSource.setClientID(soundCloudID) }
 
-                    Button("Сохранить и найти client_id") {
+                    Button("Save and find client_id") {
                         Task {
                             SoundCloudSource.setClientID(soundCloudID)
                             if let id = try? await SoundCloudSource.clientID() {
@@ -84,7 +84,7 @@ struct SourcesSettingsView: View {
             } header: {
                 Text("SoundCloud")
             } footer: {
-                Text("Публичный поиск и публичные треки играют напрямую. Go+ и треки с ограничением правообладателя вернут ошибку — это ограничение сервиса, не приложения.")
+                Text("Public search and public tracks play directly. Go+ and rights-restricted tracks return an error — that is the service's limit, not the app's.")
             }
 
             Section {
@@ -92,16 +92,16 @@ struct SourcesSettingsView: View {
                     get: { registry.isEnabled(.yandex) },
                     set: { registry.setEnabled(.yandex, $0) }
                 )) {
-                    Text("Яндекс Музыка")
+                    Text("Yandex Music")
                 }
 
                 if registry.isEnabled(.yandex) {
-                    SecureField("OAuth-токен", text: $yandexToken)
+                    SecureField("OAuth token", text: $yandexToken)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
                     HStack {
-                        Button("Сохранить токен") {
+                        Button("Save token") {
                             YandexSource.setToken(yandexToken)
                             yandexStatus = nil
                         }
@@ -132,9 +132,9 @@ struct SourcesSettingsView: View {
                     }
                 }
             } header: {
-                Text("Яндекс Музыка")
+                Text("Yandex Music")
             } footer: {
-                Text("Нужен Яндекс Плюс. Без подписки сервис отдаёт каталог и 30-секундные превью, полный поток — только подписчику. Токен хранится на устройстве.")
+                Text("Yandex Plus is required. Without a subscription the service returns the catalogue and 30-second previews; the full stream is for subscribers only. The token stays on the device.")
             }
 
             Section {
@@ -142,10 +142,10 @@ struct SourcesSettingsView: View {
                 unavailableRow(.vk)
                 unavailableRow(.appleMusic)
             } header: {
-                Text("Пока не подключены")
+                Text("Not connected yet")
             }
         }
-        .navigationTitle("Источники")
+        .navigationTitle("Sources")
     }
 
     @ViewBuilder

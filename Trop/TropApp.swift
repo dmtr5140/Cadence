@@ -18,6 +18,8 @@ struct TropApp: App {
     @State private var showsRecap = false
 
     init() {
+        // Before anything reads a string: the in-app language choice.
+        AppLanguage.applyStored()
         #if DEBUG
         GlyphScript.selfCheck()
         #endif

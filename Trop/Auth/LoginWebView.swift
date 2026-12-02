@@ -103,7 +103,7 @@ private final class LoginNavigationDelegate: NSObject, WKNavigationDelegate {
                     webView.reload()
                 }
             })
-            alert.addAction(UIAlertAction(title: "Отмена", style: .cancel))
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
             presenter.present(alert, animated: true)
         }
     }

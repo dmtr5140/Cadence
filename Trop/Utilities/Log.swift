@@ -15,7 +15,7 @@ import OSLog
 final class FileLog {
     static let shared = FileLog()
 
-    private let queue = DispatchQueue(label: "com.686udjie.Trop.FileLog")
+    private let queue = DispatchQueue(label: "me.lawx.cadence.FileLog")
     private let maxBytes = 1_000_000
 
     var fileURL: URL? {
@@ -107,7 +107,7 @@ struct AppLogger {
 }
 
 enum Log {
-    private static let subsystem = Bundle.main.bundleIdentifier ?? "com.686udjie.Trop"
+    private static let subsystem = Bundle.main.bundleIdentifier ?? "me.lawx.cadence"
 
     static let player = AppLogger(logger: Logger(subsystem: subsystem, category: "Player"), category: "player", redact: false)
     static let nowPlaying = AppLogger(logger: Logger(subsystem: subsystem, category: "NowPlaying"), category: "nowPlaying")

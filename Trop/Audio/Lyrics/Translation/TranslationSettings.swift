@@ -21,12 +21,12 @@ enum TranslationEngine: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .apple: return "Apple (on device)"
-        case .openAI: return "OpenAI"
-        case .openRouter: return "OpenRouter"
-        case .google: return "Google Gemini"
-        case .anthropic: return "Anthropic Claude"
-        case .custom: return "Custom (OpenAI-compatible)"
+        case .apple: return String(localized: "Apple (on device)")
+        case .openAI: return String(localized: "OpenAI")
+        case .openRouter: return String(localized: "OpenRouter")
+        case .google: return String(localized: "Google Gemini")
+        case .anthropic: return String(localized: "Anthropic Claude")
+        case .custom: return String(localized: "Custom (OpenAI-compatible)")
         }
     }
 

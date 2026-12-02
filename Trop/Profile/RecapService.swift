@@ -64,29 +64,29 @@ struct RecapBadge: Sendable, Hashable, Identifiable {
 extension RecapBadge.Kind {
     var name: String {
         switch self {
-        case .nightOwl: "Night Owl"
-        case .earlyBird: "Early Bird"
-        case .loyalPup: "Loyal Pup"
-        case .streak: "Streak Dragon"
-        case .explorer: "Explorer"
-        case .podcastSage: "Podcast Sage"
-        case .timeBender: "Time Bender"
-        case .firstSteps: "First Steps"
-        case .thousandClub: "Thousand Club"
-        case .hundredHours: "Hundred Hours"
-        case .marathon: "Marathon"
-        case .weekendWarrior: "Weekend Warrior"
-        case .lunchBreak: "Lunch Break"
-        case .insomniac: "Insomniac"
-        case .ironPaw: "Iron Paw"
-        case .oldFriend: "Old Friend"
-        case .onRepeat: "On Repeat"
-        case .superfan: "Superfan"
-        case .deepDiver: "Deep Diver"
-        case .collector: "Collector"
-        case .varietyPack: "Variety Pack"
-        case .podcastPup: "Podcast Pup"
-        case .bingeListener: "Binge Listener"
+        case .nightOwl: String(localized: "Night Owl")
+        case .earlyBird: String(localized: "Early Bird")
+        case .loyalPup: String(localized: "Loyal Listener")
+        case .streak: String(localized: "Streak Dragon")
+        case .explorer: String(localized: "Explorer")
+        case .podcastSage: String(localized: "Podcast Sage")
+        case .timeBender: String(localized: "Time Bender")
+        case .firstSteps: String(localized: "First Steps")
+        case .thousandClub: String(localized: "Thousand Club")
+        case .hundredHours: String(localized: "Hundred Hours")
+        case .marathon: String(localized: "Marathon")
+        case .weekendWarrior: String(localized: "Weekend Warrior")
+        case .lunchBreak: String(localized: "Lunch Break")
+        case .insomniac: String(localized: "Insomniac")
+        case .ironPaw: String(localized: "Month Master")
+        case .oldFriend: String(localized: "Old Friend")
+        case .onRepeat: String(localized: "On Repeat")
+        case .superfan: String(localized: "Superfan")
+        case .deepDiver: String(localized: "Deep Diver")
+        case .collector: String(localized: "Collector")
+        case .varietyPack: String(localized: "Variety Mix")
+        case .podcastPup: String(localized: "Podcast Fan")
+        case .bingeListener: String(localized: "Binge Listener")
         }
     }
 
@@ -94,7 +94,7 @@ extension RecapBadge.Kind {
         switch self {
         case .nightOwl: "🦉"
         case .earlyBird: "🌅"
-        case .loyalPup: "🐶"
+        case .loyalPup: "🎧"
         case .streak: "🐉"
         case .explorer: "🧭"
         case .podcastSage: "📻"
@@ -106,8 +106,8 @@ extension RecapBadge.Kind {
         case .weekendWarrior: "🎉"
         case .lunchBreak: "🥪"
         case .insomniac: "🌙"
-        case .ironPaw: "🐾"
-        case .oldFriend: "🦴"
+        case .ironPaw: "🗓️"
+        case .oldFriend: "🕰️"
         case .onRepeat: "🔁"
         case .superfan: "⭐"
         case .deepDiver: "🤿"
@@ -127,7 +127,7 @@ extension RecapBadge.Kind {
         case .streak: "Listened \(t.streakDays) days in a row"
         case .explorer: "Played songs by \(t.explorerArtists) different artists"
         case .podcastSage: "Listened to \(t.podcastSageHours) hours of episodes"
-        case .timeBender: "Played a show at a speed other than 1×"
+        case .timeBender: String(localized: "Played a show at a speed other than 1×")
         case .firstSteps: "Played your first \(t.firstStepsPlays) songs"
         case .thousandClub: "Played \(t.thousandClubPlays.formatted()) songs"
         case .hundredHours: "Listened for \(t.hundredHoursHours) hours"
@@ -142,7 +142,7 @@ extension RecapBadge.Kind {
         case .deepDiver: "Played \(t.deepDiverSongs) different songs by one artist"
         case .collector: "Played \(t.collectorSongs) different songs"
         case .varietyPack: "Played \(t.varietyArtists) different artists in a single day"
-        case .podcastPup: "Listened to your first hour of episodes"
+        case .podcastPup: String(localized: "Listened to your first hour of episodes")
         case .bingeListener: "Played \(t.bingeEpisodes) episodes in a single day"
         }
     }

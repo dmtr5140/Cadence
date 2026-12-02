@@ -21,12 +21,12 @@ enum SourceID: String, CaseIterable, Codable, Sendable, Identifiable {
 
     var title: String {
         switch self {
-        case .youtube: return "YouTube Music"
-        case .soundcloud: return "SoundCloud"
-        case .yandex: return "Яндекс Музыка"
-        case .spotify: return "Spotify"
-        case .vk: return "VK Музыка"
-        case .appleMusic: return "Apple Music"
+        case .youtube: return String(localized: "YouTube Music")
+        case .soundcloud: return String(localized: "SoundCloud")
+        case .yandex: return String(localized: "Yandex Music")
+        case .spotify: return String(localized: "Spotify")
+        case .vk: return String(localized: "VK Music")
+        case .appleMusic: return String(localized: "Apple Music")
         }
     }
 

@@ -24,9 +24,9 @@ enum RadioStyle: String, CaseIterable, Identifiable {
 
     var description: String {
         switch self {
-        case .similar: return "Closest matches to this song"
-        case .variety: return "Wider mix around this song"
-        case .deepCuts: return "Lesser-known related tracks"
+        case .similar: return String(localized: "Closest matches to this song")
+        case .variety: return String(localized: "Wider mix around this song")
+        case .deepCuts: return String(localized: "Lesser-known related tracks")
         }
     }
 }

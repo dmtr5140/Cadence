@@ -142,7 +142,7 @@ struct RecapStoryView: View {
                 .accessibilityLabel("Slide \(index + 1) of \(slides.count)")
             }
             HStack {
-                Text("🐾 Woof Recap")
+                Text("Your Month")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 Button { dismiss() } label: {
@@ -230,7 +230,7 @@ struct RecapStoryView: View {
             .buttonStyle(.plain)
             if let shareImage {
                 let image = Image(uiImage: shareImage)
-                ShareLink(item: image, preview: SharePreview("Woof Recap", image: image)) {
+                ShareLink(item: image, preview: SharePreview("Your Month", image: image)) {
                     Label("Share", systemImage: "square.and.arrow.up")
                         .font(.headline)
                         .foregroundStyle(.black)
@@ -245,10 +245,10 @@ struct RecapStoryView: View {
 
     private var emptyState: some View {
         VStack(spacing: 12) {
-            Text("🐾")
+            Text("🎧")
                 .font(.system(size: 56))
                 .accessibilityHidden(true)
-            Text("Nothing to sniff yet")
+            Text("Nothing here yet")
                 .font(.title2.weight(.bold))
             Text("Play some music and come back.")
                 .font(.body)
@@ -433,19 +433,19 @@ private struct IntroSlide: View {
                                              center: UnitPoint(x: 0.35, y: 0.35), startRadius: 0, endRadius: 70))
                         .frame(width: 120, height: 120)
                         .shadow(color: Color(red: 1, green: 0.83, blue: 0.43).opacity(0.5), radius: 30)
-                        .overlay { Text("🐾").font(.system(size: 44)) }
+                        .overlay { Text("🎧").font(.system(size: 44)) }
                         .entrance(.zoom, shown, delay: 0.1)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 30)
                 .accessibilityHidden(true)
 
-                Kicker(text: "Woof Recap · \(month)")
+                Kicker(text: "Your Month · \(month)")
                     .entrance(.rise, shown, delay: 0.5)
-                Text("Your \(month)\nin Woof")
+                Text("Your \(month)\nin Cadence")
                     .headline()
                     .entrance(.rise, shown, delay: 0.8)
-                Text("The pack has been busy. Let's sniff out what you played.")
+                Text("Here is everything you have been listening to.")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.75))
                     .entrance(.rise, shown, delay: 1.2)
@@ -725,7 +725,7 @@ private struct SummarySlide: View {
             VStack(alignment: .leading, spacing: 8) {
                 Kicker(text: "That's a wrap")
                     .entrance(.rise, shown, delay: 0.1)
-                Text("Show off\nyour pack")
+                Text("Show off\nyour taste")
                     .headline()
                     .entrance(.rise, shown, delay: 0.3)
                 VStack(spacing: 0) {
@@ -809,7 +809,7 @@ struct RecapShareCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("🐾 Woof Recap · \(month)")
+            Text("Your Month · \(month)")
                 .font(.system(size: 13, weight: .heavy, design: .rounded))
                 .tracking(1.4)
                 .textCase(.uppercase)

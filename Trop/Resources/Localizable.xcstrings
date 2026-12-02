@@ -1,6 +1,286 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "#1 %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "№1 %@"
+          }
+        }
+      }
+    },
+    "%@ Recap": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Итоги за %@"
+          }
+        }
+      }
+    },
+    "%@ left": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ осталось"
+          }
+        }
+      }
+    },
+    "%@ left · pauses at %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · пауза в %2$@"
+          }
+        }
+      }
+    },
+    "%@ min": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ мин"
+          }
+        }
+      }
+    },
+    "%@ min · %@ plays": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ мин · прослушиваний: %2$@"
+          }
+        }
+      }
+    },
+    "%@ minutes": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ минут"
+          }
+        }
+      }
+    },
+    "%@ plays": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прослушиваний: %@"
+          }
+        }
+      }
+    },
+    "%@ · from %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · от %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, %lld items": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, элементов: %2$lld"
+          }
+        }
+      }
+    },
+    "%@, shared playlist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, общий плейлист"
+          }
+        }
+      }
+    },
+    "%lld dB": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld дБ"
+          }
+        }
+      }
+    },
+    "%lld of %lld collected": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Собрано %1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld lines selected": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрано строк: %1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "%lld%": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
+        }
+      }
+    },
+    "%lld-day streak": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серия: %lld дн."
+          }
+        }
+      }
+    },
+    "(you)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(ты)"
+          }
+        }
+      }
+    },
+    "+%lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        }
+      }
+    },
+    "+%lld dB": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld дБ"
+          }
+        }
+      }
+    },
+    "+3s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+3 с"
+          }
+        }
+      }
+    },
+    "-3s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−3 с"
+          }
+        }
+      }
+    },
+    "0 dB": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 дБ"
+          }
+        }
+      }
+    },
+    "12 s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 с"
+          }
+        }
+      }
+    },
+    "4 s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 с"
+          }
+        }
+      }
+    },
+    "6 s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 с"
+          }
+        }
+      }
+    },
+    "8 s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 с"
+          }
+        }
+      }
+    },
+    "ADMIT ONE · WOOF": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ВХОД ОДИН · CADENCE"
+          }
+        }
+      }
+    },
     "API key": {
       "localizations": {
         "ru": {
@@ -11,12 +291,182 @@
         }
       }
     },
+    "About": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О приложении"
+          }
+        }
+      }
+    },
+    "Accent Color": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Акцентный цвет"
+          }
+        }
+      }
+    },
+    "Account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккаунт"
+          }
+        }
+      }
+    },
+    "Accounts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккаунты"
+          }
+        }
+      }
+    },
+    "Actions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действия"
+          }
+        }
+      }
+    },
+    "Actions for %lld selected": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действия для выбранных: %lld"
+          }
+        }
+      }
+    },
+    "Activity Type": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тип активности"
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить"
+          }
+        }
+      }
+    },
+    "Add %@ sticker": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить стикер %@"
+          }
+        }
+      }
+    },
+    "Add Account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить аккаунт"
+          }
+        }
+      }
+    },
+    "Add Songs": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить песни"
+          }
+        }
+      }
+    },
+    "Add to Playlist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В плейлист"
+          }
+        }
+      }
+    },
+    "Add to Playlist…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В плейлист…"
+          }
+        }
+      }
+    },
     "Add to Queue": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "В очередь"
+          }
+        }
+      }
+    },
+    "Added by %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавил %@"
+          }
+        }
+      }
+    },
+    "Adjust the sound with presets or a custom curve.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настрой звук пресетами или своей кривой."
+          }
+        }
+      }
+    },
+    "Advanced Mode": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расширенный режим"
+          }
+        }
+      }
+    },
+    "Album": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Альбом"
           }
         }
       }
@@ -41,6 +491,16 @@
         }
       }
     },
+    "App": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение"
+          }
+        }
+      }
+    },
     "Appearance": {
       "localizations": {
         "ru": {
@@ -61,6 +521,66 @@
         }
       }
     },
+    "Apple Music": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music"
+          }
+        }
+      }
+    },
+    "Apple Music · experimental": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music · эксперимент"
+          }
+        }
+      }
+    },
+    "Apple Music's motion artwork for “%@”.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Анимированная обложка Apple Music для «%@»."
+          }
+        }
+      }
+    },
+    "Apple's engine runs on the phone: free, private, one language model download. The others send the lyric lines to the service you pick and are billed by it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Движок Apple работает на телефоне: бесплатно, приватно, одна загрузка языковой модели. Остальные отправляют строки текста в выбранный сервис, и он выставляет счёт."
+          }
+        }
+      }
+    },
+    "Applies to buttons, highlights, and selected items.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Влияет на кнопки, подсветку и выбранные элементы."
+          }
+        }
+      }
+    },
+    "Artist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Артист"
+          }
+        }
+      }
+    },
     "Artist or album": {
       "localizations": {
         "ru": {
@@ -71,12 +591,102 @@
         }
       }
     },
+    "Artist unavailable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Артист недоступен"
+          }
+        }
+      }
+    },
+    "Audio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук"
+          }
+        }
+      }
+    },
+    "Authorizing…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Авторизация…"
+          }
+        }
+      }
+    },
+    "Auto-download saves liked songs for offline playback. Wi-Fi Only blocks downloads on cellular data.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автозагрузка сохраняет лайкнутые песни для офлайна. «Только Wi-Fi» блокирует загрузку через мобильную сеть."
+          }
+        }
+      }
+    },
+    "AutoMix blends songs like a DJ: it matches their tempo, keeps the beats together and swaps the bass on the bar. Songs without a steady beat get a Smart Crossfade instead. Smart Crossfade fades into the next song where the current one winds down.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AutoMix сводит песни как диджей: подгоняет темп, держит бит и меняет бас на такте. Песни без ровного ритма получают умный кроссфейд — текущая растворяется в следующей на её затухании."
+          }
+        }
+      }
+    },
+    "Away": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отошёл"
+          }
+        }
+      }
+    },
     "Back to the original cover": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вернуть исходную обложку"
+            "value": "Вернуть оригинальную обложку"
+          }
+        }
+      }
+    },
+    "Badge unlocked: %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бейдж открыт: %@"
+          }
+        }
+      }
+    },
+    "Badges": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бейджи"
+          }
+        }
+      }
+    },
+    "Badges come from what this account played on this iPhone.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бейджи собираются из того, что этот аккаунт слушал на этом iPhone."
           }
         }
       }
@@ -91,12 +701,82 @@
         }
       }
     },
+    "Better Lyrics Key": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ Better Lyrics"
+          }
+        }
+      }
+    },
+    "Binge Listener": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запойный слушатель"
+          }
+        }
+      }
+    },
+    "Button 1": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопка 1"
+          }
+        }
+      }
+    },
+    "Button 2": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопка 2"
+          }
+        }
+      }
+    },
+    "Buttons": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопки"
+          }
+        }
+      }
+    },
     "Cache": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Кэш"
+          }
+        }
+      }
+    },
+    "Cadence %@ Is Available": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступна Cadence %@"
+          }
+        }
+      }
+    },
+    "Cadence Stats": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистика Cadence"
           }
         }
       }
@@ -121,12 +801,82 @@
         }
       }
     },
+    "Canvas Stage": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvas во весь экран"
+          }
+        }
+      }
+    },
     "Canvas…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Canvas…"
+          }
+        }
+      }
+    },
+    "Card preview. Drag stickers to move them, pinch to resize, tap to remove.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предпросмотр открытки. Тащи стикеры, чтобы двигать, своди пальцы для размера, тап — убрать."
+          }
+        }
+      }
+    },
+    "Change Profile Picture": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменить фото профиля"
+          }
+        }
+      }
+    },
+    "Changes you make now won't be saved. Close and reopen Cadence to try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменения сейчас не сохранятся. Закрой и открой Cadence снова."
+          }
+        }
+      }
+    },
+    "Chat": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чат"
+          }
+        }
+      }
+    },
+    "Check Account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить аккаунт"
+          }
+        }
+      }
+    },
+    "Check for Updates": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить обновления"
           }
         }
       }
@@ -161,12 +911,342 @@
         }
       }
     },
+    "Choose how the app follows your device appearance.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбери, как приложение следует оформлению устройства."
+          }
+        }
+      }
+    },
+    "Choose which library sections sync from your YouTube Music account.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбери, какие разделы медиатеки синхронизировать с YouTube Music."
+          }
+        }
+      }
+    },
+    "Chrome, desktop": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome, на компьютере"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистить"
+          }
+        }
+      }
+    },
     "Clear Artwork Cache": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Очистить кэш обложек"
+          }
+        }
+      }
+    },
+    "Clear Problems": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистить проблемы"
+          }
+        }
+      }
+    },
+    "Clip from YouTube": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клип из YouTube"
+          }
+        }
+      }
+    },
+    "Clip from YouTube…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клип из YouTube…"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть"
+          }
+        }
+      }
+    },
+    "Close lyrics": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть текст"
+          }
+        }
+      }
+    },
+    "Close queue": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть очередь"
+          }
+        }
+      }
+    },
+    "Closest matches to this song": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Самое близкое к этой песне"
+          }
+        }
+      }
+    },
+    "Collaborators": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соавторы"
+          }
+        }
+      }
+    },
+    "Collapse %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свернуть %@"
+          }
+        }
+      }
+    },
+    "Collector": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коллекционер"
+          }
+        }
+      }
+    },
+    "Colours %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цвета %lld"
+          }
+        }
+      }
+    },
+    "Compares this version with the newest release on GitHub.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сравнивает эту версию с последним релизом на GitHub."
+          }
+        }
+      }
+    },
+    "Competing": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соревнуется"
+          }
+        }
+      }
+    },
+    "Confetti": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфетти"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключить"
+          }
+        }
+      }
+    },
+    "Connect external services to enhance your experience.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключи внешние сервисы, чтобы расширить возможности."
+          }
+        }
+      }
+    },
+    "Connect to enable scrobbling": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключи, чтобы включить скробблинг"
+          }
+        }
+      }
+    },
+    "Connect to show listening activity": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключи, чтобы показывать активность"
+          }
+        }
+      }
+    },
+    "Content": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Контент"
+          }
+        }
+      }
+    },
+    "Content Filtering": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фильтрация контента"
+          }
+        }
+      }
+    },
+    "Controls the region used for YouTube Music requests.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регион, который используется в запросах к YouTube Music."
+          }
+        }
+      }
+    },
+    "Copy Line": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копировать строку"
+          }
+        }
+      }
+    },
+    "Copy Lyrics": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копировать текст"
+          }
+        }
+      }
+    },
+    "Couldn't add song": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось добавить песню"
+          }
+        }
+      }
+    },
+    "Couldn't delete playlist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить плейлист"
+          }
+        }
+      }
+    },
+    "Couldn't load the people on this playlist.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось загрузить участников плейлиста."
+          }
+        }
+      }
+    },
+    "Couldn't make the video": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось создать видео"
+          }
+        }
+      }
+    },
+    "Couldn't remove song": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось убрать песню"
+          }
+        }
+      }
+    },
+    "Country": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страна"
           }
         }
       }
@@ -191,12 +1271,62 @@
         }
       }
     },
+    "Cover Glow": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свечение обложки"
+          }
+        }
+      }
+    },
+    "Covers, clips and translated lyrics share this budget. Lowering it deletes the oldest clips first.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обложки, клипы и переводы текстов делят этот лимит. При снижении первыми удаляются старые клипы."
+          }
+        }
+      }
+    },
+    "Create one below to start collecting songs.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создай плейлист ниже, чтобы начать собирать песни."
+          }
+        }
+      }
+    },
+    "Crop Cover": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обрезать обложку"
+          }
+        }
+      }
+    },
     "Current": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Сейчас"
+          }
+        }
+      }
+    },
+    "Current lyric: %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущая строка: %@"
           }
         }
       }
@@ -211,6 +1341,76 @@
         }
       }
     },
+    "Customize Radio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить радио"
+          }
+        }
+      }
+    },
+    "DND": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не беспокоить"
+          }
+        }
+      }
+    },
+    "Date Released": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата выхода"
+          }
+        }
+      }
+    },
+    "Decline": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отклонить"
+          }
+        }
+      }
+    },
+    "Deep Diver": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Глубокий заплыв"
+          }
+        }
+      }
+    },
+    "Default Tab": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вкладка по умолчанию"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить"
+          }
+        }
+      }
+    },
     "Delete Imported Clips": {
       "localizations": {
         "ru": {
@@ -221,12 +1421,72 @@
         }
       }
     },
+    "Delete from History": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить из истории"
+          }
+        }
+      }
+    },
+    "Details": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подробнее"
+          }
+        }
+      }
+    },
+    "Diagnostics": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диагностика"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключить"
+          }
+        }
+      }
+    },
+    "Discord Rich Presence uses Discord's Social SDK. Token stays encrypted in Keychain.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discord Rich Presence работает через Social SDK. Токен лежит в связке ключей в зашифрованном виде."
+          }
+        }
+      }
+    },
     "Disk Limit": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Лимит на диске"
+            "value": "Лимит диска"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть"
           }
         }
       }
@@ -241,12 +1501,152 @@
         }
       }
     },
+    "Download": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скачать"
+          }
+        }
+      }
+    },
+    "Download Settings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки загрузок"
+          }
+        }
+      }
+    },
+    "Downloaded": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скачано"
+          }
+        }
+      }
+    },
     "Downloaded songs and liked music are not touched.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скачанные песни и любимая музыка не затрагиваются."
+            "value": "Скачанные песни и лайки не затрагиваются."
+          }
+        }
+      }
+    },
+    "Downloading, %lld percent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка: %lld%%"
+          }
+        }
+      }
+    },
+    "Downloading…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка…"
+          }
+        }
+      }
+    },
+    "Downloads": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузки"
+          }
+        }
+      }
+    },
+    "Drag to reorder providers": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащи, чтобы изменить порядок источников"
+          }
+        }
+      }
+    },
+    "Early Bird": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ранняя пташка"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить"
+          }
+        }
+      }
+    },
+    "Edit Lyrics…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить текст…"
+          }
+        }
+      }
+    },
+    "Edit Playlist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить плейлист"
+          }
+        }
+      }
+    },
+    "Enable Discord RPC": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить Discord RPC"
+          }
+        }
+      }
+    },
+    "Enable Scrobbling": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить скробблинг"
+          }
+        }
+      }
+    },
+    "End of Song": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конец песни"
           }
         }
       }
@@ -271,12 +1671,132 @@
         }
       }
     },
+    "Equalizer": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эквалайзер"
+          }
+        }
+      }
+    },
+    "Error": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ошибка"
+          }
+        }
+      }
+    },
+    "Everyone in the room sees it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это видят все в комнате."
+          }
+        }
+      }
+    },
+    "Explore": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обзор"
+          }
+        }
+      }
+    },
+    "Explorer": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исследователь"
+          }
+        }
+      }
+    },
+    "Fade %lld s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Затухание %lld с"
+          }
+        }
+      }
+    },
+    "Finding similar tracks…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ищу похожие треки…"
+          }
+        }
+      }
+    },
+    "First Steps": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Первые шаги"
+          }
+        }
+      }
+    },
+    "Flip": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отразить"
+          }
+        }
+      }
+    },
+    "Format": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Формат"
+          }
+        }
+      }
+    },
     "French": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Французский"
+          }
+        }
+      }
+    },
+    "Fresh this week": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новое на этой неделе"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Общие"
           }
         }
       }
@@ -291,12 +1811,172 @@
         }
       }
     },
+    "Gestures": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жесты"
+          }
+        }
+      }
+    },
+    "Go To": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти"
+          }
+        }
+      }
+    },
+    "Go to %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти к %@"
+          }
+        }
+      }
+    },
+    "Go to Artist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К артисту"
+          }
+        }
+      }
+    },
     "Google Gemini": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Google Gemini"
+          }
+        }
+      }
+    },
+    "Halftone": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полутон"
+          }
+        }
+      }
+    },
+    "Here is everything you have been listening to.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вот что ты слушал."
+          }
+        }
+      }
+    },
+    "Hide %@ Recap": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыть итоги за %@"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Главная"
+          }
+        }
+      }
+    },
+    "Home Feed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лента"
+          }
+        }
+      }
+    },
+    "Host": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ведущий"
+          }
+        }
+      }
+    },
+    "Hundred Hours": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сто часов"
+          }
+        }
+      }
+    },
+    "Idle": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неактивен"
+          }
+        }
+      }
+    },
+    "If Google blocks all three profiles, cookies.txt is left. Export it with the “Get cookies.txt” extension in Chrome or Firefox on a computer: iPhone browsers cannot export cookies conveniently, so this is the only path that still needs a PC.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если Google упирается во всех трёх профилях, остаётся cookies.txt. Его выгружают расширением «Get cookies.txt» в Chrome или Firefox на компьютере: на iPhone расширений с удобной выгрузкой cookie нет, так что это единственный путь, где ПК пока нужен."
+          }
+        }
+      }
+    },
+    "Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Иммерсивный режим растягивает обложку за кнопками. Карточка показывает её квадратом на одном из цветов обложки. Canvas играет зацикленный клип альбома за плеером, если он у трека есть."
+          }
+        }
+      }
+    },
+    "Import cookies.txt": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировать cookies.txt"
           }
         }
       }
@@ -311,12 +1991,72 @@
         }
       }
     },
+    "In the Room": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В комнате"
+          }
+        }
+      }
+    },
+    "Include explicit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включать explicit"
+          }
+        }
+      }
+    },
+    "Incognito is on. Searches and plays aren't saved on this iPhone, and songs stay out of your YouTube Music history. YouTube still receives your searches.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Инкогнито включён. Поиски и прослушивания не сохраняются на этом iPhone, а песни не попадают в историю YouTube Music. Сами запросы YouTube всё равно получает."
+          }
+        }
+      }
+    },
+    "Insomniac": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полуночник"
+          }
+        }
+      }
+    },
+    "Integrations": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Интеграции"
+          }
+        }
+      }
+    },
     "Italian": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Итальянский"
+          }
+        }
+      }
+    },
+    "Its library and downloads stay on this iPhone for when you sign back in.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медиатека и загрузки останутся на этом iPhone до следующего входа."
           }
         }
       }
@@ -331,12 +2071,52 @@
         }
       }
     },
+    "Join": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти"
+          }
+        }
+      }
+    },
+    "Join Room": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти в комнату"
+          }
+        }
+      }
+    },
+    "Karaoke": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Караоке"
+          }
+        }
+      }
+    },
     "Kazakh": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Казахский"
+          }
+        }
+      }
+    },
+    "Key: %@. Model ids change on the provider's side, so if it answers 404, type the current one. The key is stored in this app's preferences, not in the Keychain.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ: %@. Id моделей меняются на стороне провайдера, так что при 404 впиши актуальный. Ключ хранится в настройках приложения, а не в связке ключей."
           }
         }
       }
@@ -351,12 +2131,212 @@
         }
       }
     },
+    "Language": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Язык"
+          }
+        }
+      }
+    },
+    "Last.fm": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        }
+      }
+    },
+    "Last.fm Login": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход в Last.fm"
+          }
+        }
+      }
+    },
+    "Leave Room": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти из комнаты"
+          }
+        }
+      }
+    },
+    "Left-Handed Tab Bar": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Панель для левши"
+          }
+        }
+      }
+    },
+    "Lesser-known related tracks": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Менее известные похожие треки"
+          }
+        }
+      }
+    },
+    "Let In": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Впустить"
+          }
+        }
+      }
+    },
+    "Library": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медиатека"
+          }
+        }
+      }
+    },
+    "Library Sync": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизация медиатеки"
+          }
+        }
+      }
+    },
     "Limit": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Лимит"
+          }
+        }
+      }
+    },
+    "Listen Together": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слушать вместе"
+          }
+        }
+      }
+    },
+    "ListenBrainz": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ListenBrainz"
+          }
+        }
+      }
+    },
+    "ListenBrainz is a free, open alternative to Last.fm. Copy your user token from [listenbrainz.org/settings](https://listenbrainz.org/settings/).": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ListenBrainz — бесплатная открытая альтернатива Last.fm. Скопируй токен со страницы listenbrainz.org/settings."
+          }
+        }
+      }
+    },
+    "Listened to your first hour of episodes": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Первый час подкастов прослушан"
+          }
+        }
+      }
+    },
+    "Listening": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слушает"
+          }
+        }
+      }
+    },
+    "Login": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти"
+          }
+        }
+      }
+    },
+    "Logout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти"
+          }
+        }
+      }
+    },
+    "Loop length": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Длина петли"
+          }
+        }
+      }
+    },
+    "Loyal Listener": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Верный слушатель"
+          }
+        }
+      }
+    },
+    "Lunch Break": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обеденный перерыв"
+          }
+        }
+      }
+    },
+    "Lyric Offset": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сдвиг текста"
           }
         }
       }
@@ -376,7 +2356,87 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Текст песен"
+            "value": "Текст"
+          }
+        }
+      }
+    },
+    "Lyrics are searched in this order; turned-off sources are skipped.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст ищется в этом порядке, выключенные источники пропускаются."
+          }
+        }
+      }
+    },
+    "Lyrics are unavailable for this song.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для этой песни текст недоступен."
+          }
+        }
+      }
+    },
+    "Lyrics from %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст от %@"
+          }
+        }
+      }
+    },
+    "Lyrics not found": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст не найден"
+          }
+        }
+      }
+    },
+    "Lyrics options": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки текста"
+          }
+        }
+      }
+    },
+    "Make Host": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сделать ведущим"
+          }
+        }
+      }
+    },
+    "Marathon": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Марафон"
+          }
+        }
+      }
+    },
+    "Marker": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Маркер"
           }
         }
       }
@@ -391,6 +2451,66 @@
         }
       }
     },
+    "Maximum delay before scrobbling (30–360s).": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Максимальная задержка перед скробблингом (30–360 с)."
+          }
+        }
+      }
+    },
+    "Minimum Track Duration": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минимальная длительность"
+          }
+        }
+      }
+    },
+    "Minutes, top song and badges": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минуты, топ-песня и бейджи"
+          }
+        }
+      }
+    },
+    "Mixed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вперемешку"
+          }
+        }
+      }
+    },
+    "Mixed queries every service that is on and shuffles the results; Only One asks just the chosen one.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Вперемешку» опрашивает все включённые сервисы и перемешивает выдачу, «только один» — лишь выбранный."
+          }
+        }
+      }
+    },
+    "Mode": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Режим"
+          }
+        }
+      }
+    },
     "Model": {
       "localizations": {
         "ru": {
@@ -401,12 +2521,252 @@
         }
       }
     },
+    "Month Master": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хозяин месяца"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё"
+          }
+        }
+      }
+    },
+    "More options": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё"
+          }
+        }
+      }
+    },
+    "Most Relevant": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По релевантности"
+          }
+        }
+      }
+    },
+    "Music Services": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Музыкальные сервисы"
+          }
+        }
+      }
+    },
+    "Music videos only. The clip plays muted and loops in the player.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только музыкальные клипы. Клип играет без звука и зациклен в плеере."
+          }
+        }
+      }
+    },
+    "NEW": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "НОВОЕ"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название"
+          }
+        }
+      }
+    },
+    "New Playlist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый плейлист"
+          }
+        }
+      }
+    },
+    "New albums and singles": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новые альбомы и синглы"
+          }
+        }
+      }
+    },
+    "New playlist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый плейлист"
+          }
+        }
+      }
+    },
+    "New · Your Month": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новое · Твой месяц"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дальше"
+          }
+        }
+      }
+    },
+    "Night Owl": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ночная сова"
+          }
+        }
+      }
+    },
+    "No Downloads Yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока ничего не скачано"
+          }
+        }
+      }
+    },
     "No covers found": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Обложки не найдены"
+          }
+        }
+      }
+    },
+    "No response": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не ответили"
+          }
+        }
+      }
+    },
+    "No results found for \\\"%@\\\"": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По запросу «%@» ничего не найдено"
+          }
+        }
+      }
+    },
+    "No warnings or errors in the log.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В журнале нет предупреждений и ошибок."
+          }
+        }
+      }
+    },
+    "No word-timed lyrics found": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст с покадровой синхронизацией не найден"
+          }
+        }
+      }
+    },
+    "None yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока нет"
+          }
+        }
+      }
+    },
+    "Not connected yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока не подключены"
+          }
+        }
+      }
+    },
+    "Not logged in": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход не выполнен"
+          }
+        }
+      }
+    },
+    "Nothing found": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не нашлось"
+          }
+        }
+      }
+    },
+    "Nothing found for %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По настроению «%@» ничего не нашлось."
           }
         }
       }
@@ -426,7 +2786,57 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "По этому запросу ничего не нашлось."
+            "value": "По этому запросу нет анимированных обложек."
+          }
+        }
+      }
+    },
+    "Now Playing": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас играет"
+          }
+        }
+      }
+    },
+    "Now Playing sends track.start when playback begins. Likes sync with track.love/unlove.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now Playing отправляет track.start в начале воспроизведения. Лайки синхронизируются через track.love/unlove."
+          }
+        }
+      }
+    },
+    "OAuth token": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OAuth-токен"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ОК"
+          }
+        }
+      }
+    },
+    "ON AIR": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В ЭФИРЕ"
           }
         }
       }
@@ -451,12 +2861,102 @@
         }
       }
     },
+    "Old Friend": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старый друг"
+          }
+        }
+      }
+    },
     "On Disk": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "На диске"
+          }
+        }
+      }
+    },
+    "On Repeat": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На повторе"
+          }
+        }
+      }
+    },
+    "On: if the player is paused, a new song you pick stays paused. Off: the new song starts playing.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вкл.: если плеер на паузе, новая выбранная песня тоже встаёт на паузу. Выкл.: новая песня сразу играет."
+          }
+        }
+      }
+    },
+    "Online": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В сети"
+          }
+        }
+      }
+    },
+    "Only One": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только один"
+          }
+        }
+      }
+    },
+    "Open Album": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть альбом"
+          }
+        }
+      }
+    },
+    "Open Artist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть артиста"
+          }
+        }
+      }
+    },
+    "Open Canvas": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Canvas"
+          }
+        }
+      }
+    },
+    "Open Playlist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть плейлист"
           }
         }
       }
@@ -481,12 +2981,302 @@
         }
       }
     },
+    "Optional. Paste the sp_dc cookie from a signed-in open.spotify.com, and Canvas plays Spotify's own clip for the track; tracks without one fall back to Apple's motion artwork.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необязательно. Вставь cookie sp_dc с открытого open.spotify.com, и Canvas будет играть родной клип Spotify, а треки без него откатятся к анимированной обложке Apple."
+          }
+        }
+      }
+    },
+    "Optional. Paxsenix proxies Apple Music's own word-timed lyrics and needs an account key from api.paxsenix.org; without one the source stays off.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необязательно. Paxsenix проксирует покадровый текст Apple Music и требует ключ аккаунта с api.paxsenix.org, без него источник выключен."
+          }
+        }
+      }
+    },
+    "Optional. Without a key Better Lyrics only returns tracks somebody already requested; a free key is on docs.betterlyrics.org.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необязательно. Без ключа Better Lyrics отдаёт только то, что уже кто-то запрашивал, бесплатный ключ есть на docs.betterlyrics.org."
+          }
+        }
+      }
+    },
+    "Options": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметры"
+          }
+        }
+      }
+    },
+    "Paper": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бумага"
+          }
+        }
+      }
+    },
+    "Pauses when this song ends": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пауза в конце песни"
+          }
+        }
+      }
+    },
+    "Paxsenix Key": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ Paxsenix"
+          }
+        }
+      }
+    },
+    "Percent (30–95)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Процент (30–95)"
+          }
+        }
+      }
+    },
+    "Percentage of track to play before scrobbling.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько процентов трека проиграть до скробблинга."
+          }
+        }
+      }
+    },
+    "Period": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Период"
+          }
+        }
+      }
+    },
+    "Persist Queue restores your queue, shuffle, and repeat state when the app relaunches.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранение очереди восстанавливает очередь, перемешивание и повтор после перезапуска."
+          }
+        }
+      }
+    },
+    "Photo": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Играть"
+          }
+        }
+      }
+    },
+    "Play %@ by %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Играть «%1$@» — %2$@"
+          }
+        }
+      }
+    },
+    "Play All": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Играть всё"
+          }
+        }
+      }
+    },
     "Play Next": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Играть следующим"
+          }
+        }
+      }
+    },
+    "Play all": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Играть всё"
+          }
+        }
+      }
+    },
+    "Play some music and come back.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Послушай музыку и возвращайся."
+          }
+        }
+      }
+    },
+    "Playback": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Воспроизведение"
+          }
+        }
+      }
+    },
+    "Playback & Offline": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Воспроизведение и офлайн"
+          }
+        }
+      }
+    },
+    "Playback position": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позиция воспроизведения"
+          }
+        }
+      }
+    },
+    "Playback speed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скорость воспроизведения"
+          }
+        }
+      }
+    },
+    "Playback speed, %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скорость воспроизведения: %@"
+          }
+        }
+      }
+    },
+    "Played a show at a speed other than 1×": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подкаст на скорости не 1×"
+          }
+        }
+      }
+    },
+    "Player": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плеер"
+          }
+        }
+      }
+    },
+    "Playing": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Играет"
+          }
+        }
+      }
+    },
+    "Playlist Name": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название плейлиста"
+          }
+        }
+      }
+    },
+    "Playlist owner": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Владелец плейлиста"
+          }
+        }
+      }
+    },
+    "Podcast Fan": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Любитель подкастов"
+          }
+        }
+      }
+    },
+    "Podcast Sage": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гуру подкастов"
           }
         }
       }
@@ -501,12 +3291,252 @@
         }
       }
     },
+    "Preferences": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предпочтения"
+          }
+        }
+      }
+    },
+    "Presence": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статус"
+          }
+        }
+      }
+    },
+    "Presets": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пресеты"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просмотр"
+          }
+        }
+      }
+    },
+    "Previous": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приватность"
+          }
+        }
+      }
+    },
+    "Profile": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль"
+          }
+        }
+      }
+    },
+    "Public search and public tracks play directly. Go+ and rights-restricted tracks return an error — that is the service's limit, not the app's.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Публичный поиск и публичные треки играют напрямую. Go+ и треки с ограничением правообладателя вернут ошибку — это ограничение сервиса, не приложения."
+          }
+        }
+      }
+    },
+    "Puts Search on the left, closer to your left thumb. Home, Library and Explore keep their order.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переносит поиск влево, ближе к большому пальцу. Главная, Медиатека и Обзор сохраняют порядок."
+          }
+        }
+      }
+    },
+    "QR code for the song": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-код песни"
+          }
+        }
+      }
+    },
+    "Queue": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очередь"
+          }
+        }
+      }
+    },
+    "Queue is empty": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очередь пуста"
+          }
+        }
+      }
+    },
+    "Quick Picks": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Быстрый выбор"
+          }
+        }
+      }
+    },
+    "Rating": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рейтинг"
+          }
+        }
+      }
+    },
+    "Re-sync": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизировать"
+          }
+        }
+      }
+    },
+    "Recent Problems": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавние проблемы"
+          }
+        }
+      }
+    },
+    "Recently Played": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавно игравшее"
+          }
+        }
+      }
+    },
+    "Recently searched": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавние запросы"
+          }
+        }
+      }
+    },
+    "Reconnecting…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переподключение…"
+          }
+        }
+      }
+    },
+    "Refetch Lyrics": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузить текст заново"
+          }
+        }
+      }
+    },
+    "Region": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регион"
+          }
+        }
+      }
+    },
+    "Reload Widgets": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить виджеты"
+          }
+        }
+      }
+    },
     "Remove": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить"
+            "value": "Убрать"
+          }
+        }
+      }
+    },
+    "Remove %lld downloads?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить загрузки: %lld?"
+          }
+        }
+      }
+    },
+    "Remove %lld songs from this playlist?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать песен из плейлиста: %lld?"
           }
         }
       }
@@ -516,7 +3546,47 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить клип"
+            "value": "Убрать клип"
+          }
+        }
+      }
+    },
+    "Remove Cover": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать обложку"
+          }
+        }
+      }
+    },
+    "Remove Download": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить загрузку"
+          }
+        }
+      }
+    },
+    "Remove Downloads": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить загрузки"
+          }
+        }
+      }
+    },
+    "Remove all stickers": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать все стикеры"
           }
         }
       }
@@ -527,6 +3597,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Убрать свою обложку"
+          }
+        }
+      }
+    },
+    "Remove from Playlist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать из плейлиста"
+          }
+        }
+      }
+    },
+    "Remove from…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать из…"
+          }
+        }
+      }
+    },
+    "Remove offline copies of this playlist’s songs from your device? The playlist stays in your library.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить офлайн-копии песен этого плейлиста с устройства? Сам плейлист останется в медиатеке."
+          }
+        }
+      }
+    },
+    "Remove this download?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить эту загрузку?"
+          }
+        }
+      }
+    },
+    "Remove this song?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать эту песню?"
+          }
+        }
+      }
+    },
+    "Repeat this song": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторять эту песню"
+          }
+        }
+      }
+    },
+    "Replay": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повтор"
           }
         }
       }
@@ -571,12 +3711,172 @@
         }
       }
     },
+    "Retry": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить"
+          }
+        }
+      }
+    },
+    "Romanize Current Track": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Романизировать текущий трек"
+          }
+        }
+      }
+    },
+    "Room code": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код комнаты"
+          }
+        }
+      }
+    },
+    "Rooms are shared with Metrolist on the same server, so Android friends can join too.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комнаты общие с Metrolist на том же сервере, так что друзья с Android тоже могут зайти."
+          }
+        }
+      }
+    },
+    "Rotate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернуть"
+          }
+        }
+      }
+    },
     "Russian": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Русский"
+          }
+        }
+      }
+    },
+    "SIDE A": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "СТОРОНА A"
+          }
+        }
+      }
+    },
+    "Safari, desktop": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari, на компьютере"
+          }
+        }
+      }
+    },
+    "Safari, iPhone": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari на iPhone"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить"
+          }
+        }
+      }
+    },
+    "Save and find client_id": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить и найти client_id"
+          }
+        }
+      }
+    },
+    "Save songs for offline listening from the player menu, or enable auto-download when you like a track.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраняй песни для офлайна из меню плеера или включи автозагрузку для лайков."
+          }
+        }
+      }
+    },
+    "Save token": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить токен"
+          }
+        }
+      }
+    },
+    "Scrobble Configuration": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройка скробблинга"
+          }
+        }
+      }
+    },
+    "Scrobble Delay Limit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предел задержки скробблинга"
+          }
+        }
+      }
+    },
+    "Scrobble Percent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Процент скробблинга"
+          }
+        }
+      }
+    },
+    "Scrobble after %lld% of track or %@, whichever comes first. Tracks shorter than %@ are ignored.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скробблинг после %1$lld%% трека или %2$@, что наступит раньше. Треки короче %3$@ не учитываются."
           }
         }
       }
@@ -596,7 +3896,57 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Искать в каталоге"
+            "value": "Поиск по каталогу"
+          }
+        }
+      }
+    },
+    "Search Lyrics…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найти текст…"
+          }
+        }
+      }
+    },
+    "Search Online": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искать в сети"
+          }
+        }
+      }
+    },
+    "Search YouTube": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искать на YouTube"
+          }
+        }
+      }
+    },
+    "Search a music video and pick the moment the clip loops.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найди клип и выбери момент, который будет зациклен."
+          }
+        }
+      }
+    },
+    "Search across sources": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск по источникам"
           }
         }
       }
@@ -611,12 +3961,82 @@
         }
       }
     },
+    "Search the lyrics": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск текста"
+          }
+        }
+      }
+    },
+    "Seconds": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Секунды"
+          }
+        }
+      }
+    },
+    "Select": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать"
+          }
+        }
+      }
+    },
+    "Server": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер"
+          }
+        }
+      }
+    },
+    "Service": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис"
+          }
+        }
+      }
+    },
+    "Service Accounts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккаунты сервисов"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Настройки"
+          }
+        }
+      }
+    },
+    "Settings are per engine, so switching back and forth keeps each one's key.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки хранятся отдельно для каждого движка, так что при переключении ключи сохраняются."
           }
         }
       }
@@ -631,6 +4051,196 @@
         }
       }
     },
+    "Share Card": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открытка"
+          }
+        }
+      }
+    },
+    "Share Link Only": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только ссылка"
+          }
+        }
+      }
+    },
+    "Share Log File": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить журнал"
+          }
+        }
+      }
+    },
+    "Share Lyrics Card…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поделиться открыткой…"
+          }
+        }
+      }
+    },
+    "Share Room Code": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поделиться кодом комнаты"
+          }
+        }
+      }
+    },
+    "Share Song": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поделиться песней"
+          }
+        }
+      }
+    },
+    "Show Interval Indicator": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать индикатор интервала"
+          }
+        }
+      }
+    },
+    "Show off\nyour taste": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покажи свой\nвкус"
+          }
+        }
+      }
+    },
+    "Shows the translated line under the original. The engine is either Apple's on-device model or a service you key in.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывает перевод под оригиналом. Движок — либо модель Apple на устройстве, либо сервис, куда вписан ключ."
+          }
+        }
+      }
+    },
+    "Shuffle": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемешать"
+          }
+        }
+      }
+    },
+    "Shuffle Quick Picks": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемешать быстрый выбор"
+          }
+        }
+      }
+    },
+    "Sign In": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти"
+          }
+        }
+      }
+    },
+    "Sign In to YouTube": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти в YouTube"
+          }
+        }
+      }
+    },
+    "Sign In to YouTube Music": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти в YouTube Music"
+          }
+        }
+      }
+    },
+    "Sign Out": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти"
+          }
+        }
+      }
+    },
+    "Sign in to see your YouTube Music history.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войди, чтобы увидеть историю YouTube Music."
+          }
+        }
+      }
+    },
+    "Sign in to sync your library.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войди, чтобы синхронизировать медиатеку."
+          }
+        }
+      }
+    },
+    "Sign out of this account?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти из этого аккаунта?"
+          }
+        }
+      }
+    },
+    "Similar": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Похожие"
+          }
+        }
+      }
+    },
     "Similar Songs…": {
       "localizations": {
         "ru": {
@@ -641,12 +4251,72 @@
         }
       }
     },
+    "Size": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить"
+          }
+        }
+      }
+    },
+    "Skips talking intros and skits in music videos, using SponsorBlock's community data.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропускает вступления и скетчи в клипах, используя данные сообщества SponsorBlock."
+          }
+        }
+      }
+    },
+    "Sleep Timer": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таймер сна"
+          }
+        }
+      }
+    },
+    "Slide %lld of %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слайд %1$lld из %2$lld"
+          }
+        }
+      }
+    },
     "Song Details…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "О треке…"
+            "value": "О песне…"
+          }
+        }
+      }
+    },
+    "Song options": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действия с песней"
           }
         }
       }
@@ -661,12 +4331,402 @@
         }
       }
     },
+    "Song or artist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Песня или артист"
+          }
+        }
+      }
+    },
+    "Song title — e.g. Adele - Hello": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название песни, например Adele - Hello"
+          }
+        }
+      }
+    },
+    "Songs": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Песни"
+          }
+        }
+      }
+    },
+    "Songs count once half of them, or 4 minutes, has played.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Песня засчитывается, когда проиграла половина или 4 минуты."
+          }
+        }
+      }
+    },
+    "Songs you like will appear here": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь появятся песни, которые тебе нравятся"
+          }
+        }
+      }
+    },
+    "Songs you play will appear here.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь появятся песни, которые ты играл."
+          }
+        }
+      }
+    },
+    "Sort": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сортировка"
+          }
+        }
+      }
+    },
+    "Sort results": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сортировать результаты"
+          }
+        }
+      }
+    },
+    "Sound": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук"
+          }
+        }
+      }
+    },
+    "SoundCloud": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SoundCloud"
+          }
+        }
+      }
+    },
+    "SoundCloud and Yandex Music play directly. Spotify, VK and Apple Music are catalogues or imports for now.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SoundCloud и Яндекс Музыка играют напрямую. Spotify, VK и Apple Music пока только как каталог или импорт."
+          }
+        }
+      }
+    },
+    "Source Order": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порядок источников"
+          }
+        }
+      }
+    },
+    "Sources": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Источники"
+          }
+        }
+      }
+    },
     "Spanish": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Испанский"
+          }
+        }
+      }
+    },
+    "Spotify": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify"
+          }
+        }
+      }
+    },
+    "Spotify Canvas": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify Canvas"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начало"
+          }
+        }
+      }
+    },
+    "Start Radio…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запустить радио…"
+          }
+        }
+      }
+    },
+    "Start a Room": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать комнату"
+          }
+        }
+      }
+    },
+    "Start at %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начало с %@"
+          }
+        }
+      }
+    },
+    "Stats": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистика"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статус"
+          }
+        }
+      }
+    },
+    "Sticker %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стикер %@"
+          }
+        }
+      }
+    },
+    "Streak": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серия"
+          }
+        }
+      }
+    },
+    "Streak Dragon": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дракон серии"
+          }
+        }
+      }
+    },
+    "Stream": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поток"
+          }
+        }
+      }
+    },
+    "Style": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стиль"
+          }
+        }
+      }
+    },
+    "Suggest to Room": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предложить в комнату"
+          }
+        }
+      }
+    },
+    "Suggestions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предложения"
+          }
+        }
+      }
+    },
+    "Superfan": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Суперфан"
+          }
+        }
+      }
+    },
+    "Swipe left or right on the artwork in the full player to play the next or previous song.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свайп влево или вправо по обложке в полном плеере переключает песню."
+          }
+        }
+      }
+    },
+    "Sync": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизировать"
+          }
+        }
+      }
+    },
+    "Sync Likes to Last.fm": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизировать лайки с Last.fm"
+          }
+        }
+      }
+    },
+    "Sync with YouTube Music": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизировать с YouTube Music"
+          }
+        }
+      }
+    },
+    "Synced playlists live in your YouTube Music account. This can't be changed later.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизированные плейлисты живут в аккаунте YouTube Music. Позже это не изменить."
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Система"
+          }
+        }
+      }
+    },
+    "TOP ARTIST": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ТОП-АРТИСТ"
+          }
+        }
+      }
+    },
+    "TOP SONG": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ТОП-ПЕСНЯ"
+          }
+        }
+      }
+    },
+    "Tap a result to preview it, then drag to the moment you want.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тапни результат для просмотра, потом перетащи на нужный момент."
+          }
+        }
+      }
+    },
+    "Tap to spread": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тапни, чтобы развернуть"
           }
         }
       }
@@ -681,12 +4741,192 @@
         }
       }
     },
+    "That's %@ of tail-wagging.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это %@ прослушивания."
+          }
+        }
+      }
+    },
+    "The artist page could not be found. Try again when connected.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страница артиста не нашлась. Попробуй снова при подключении."
+          }
+        }
+      }
+    },
+    "The host controls the music. Suggest songs from any song's menu.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Музыкой управляет ведущий. Предлагай песни из меню любой песни."
+          }
+        }
+      }
+    },
+    "The host's music plays on your phone, in step with theirs.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Музыка ведущего играет у тебя на телефоне, синхронно с ним."
+          }
+        }
+      }
+    },
+    "The last warnings and errors from the log file, newest last. Clearing hides them here; the log file keeps them.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние предупреждения и ошибки из журнала, новые внизу. Очистка скрывает их здесь, в файле они остаются."
+          }
+        }
+      }
+    },
+    "The lyrics, the player and every screen follow this choice. Reopen Cadence to apply it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст, плеер и все экраны следуют этому выбору. Перезапусти Cadence, чтобы применить."
+          }
+        }
+      }
+    },
+    "The video is copied into the app, so it keeps playing after the original is deleted.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видео копируется в приложение, поэтому играет и после удаления оригинала."
+          }
+        }
+      }
+    },
+    "Theme": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тема"
+          }
+        }
+      }
+    },
+    "This Month's Recap": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Итоги этого месяца"
+          }
+        }
+      }
+    },
+    "This permanently deletes all offline tracks from your device.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это безвозвратно удалит все офлайн-треки с устройства."
+          }
+        }
+      }
+    },
     "This track uses your clip": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для этого трека стоит ваш клип"
+            "value": "У этого трека твой клип"
+          }
+        }
+      }
+    },
+    "Thousand Club": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клуб тысячи"
+          }
+        }
+      }
+    },
+    "Time Bender": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исказитель времени"
+          }
+        }
+      }
+    },
+    "Top Song": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Топ-песня"
+          }
+        }
+      }
+    },
+    "Track": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Трек"
+          }
+        }
+      }
+    },
+    "Tracks": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Треки"
+          }
+        }
+      }
+    },
+    "Tracks shorter than this will not be scrobbled (10–60s).": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Треки короче этого не скробблятся (10–60 с)."
+          }
+        }
+      }
+    },
+    "Transition Effects %lld %": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эффекты перехода %lld %%"
+          }
+        }
+      }
+    },
+    "Transitions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переходы"
           }
         }
       }
@@ -711,12 +4951,92 @@
         }
       }
     },
+    "Translation Engine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Движок перевода"
+          }
+        }
+      }
+    },
+    "Translations": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переводы"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попробовать снова"
+          }
+        }
+      }
+    },
+    "Try Sign In to YouTube first: the app presents desktop Safari and, if Google still says the browser is unsafe, offers another browser in one tap.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала попробуй «Войти в YouTube»: приложение подставляет десктопный Safari и, если Google всё равно отвечает «браузер небезопасен», предлагает другой браузер в один тап."
+          }
+        }
+      }
+    },
+    "Try again later.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попробуй позже."
+          }
+        }
+      }
+    },
+    "Try again, or share the card as a photo.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попробуй снова или отправь открытку как фото."
+          }
+        }
+      }
+    },
     "Turkish": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Турецкий"
+          }
+        }
+      }
+    },
+    "Turn on Track Play History in Settings to build your recap.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включи историю прослушиваний в настройках, чтобы собрать итоги."
+          }
+        }
+      }
+    },
+    "Typewriter": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Печатная машинка"
           }
         }
       }
@@ -731,12 +5051,62 @@
         }
       }
     },
+    "Unlocked": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыто"
+          }
+        }
+      }
+    },
+    "Up Next": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далее"
+          }
+        }
+      }
+    },
+    "Update %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить до %@"
+          }
+        }
+      }
+    },
+    "Use Metrolist's Server": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать сервер Metrolist"
+          }
+        }
+      }
+    },
+    "Use This Moment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Взять этот момент"
+          }
+        }
+      }
+    },
     "Use the video still": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кадр из видео"
+            "value": "Взять кадр из видео"
           }
         }
       }
@@ -751,22 +5121,372 @@
         }
       }
     },
+    "User Status": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статус пользователя"
+          }
+        }
+      }
+    },
+    "User Token": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Токен пользователя"
+          }
+        }
+      }
+    },
+    "VK Music": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VK Музыка"
+          }
+        }
+      }
+    },
+    "Variety Mix": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микс жанров"
+          }
+        }
+      }
+    },
+    "Video": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видео"
+          }
+        }
+      }
+    },
+    "View artist: %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть артиста: %@"
+          }
+        }
+      }
+    },
+    "Volume": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Громкость"
+          }
+        }
+      }
+    },
+    "Wants to Join": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хочет войти"
+          }
+        }
+      }
+    },
+    "Watching": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смотрит"
+          }
+        }
+      }
+    },
+    "Week %lld was your loudest: %lld.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неделя %1$lld была самой громкой: %2$@."
+          }
+        }
+      }
+    },
+    "Weekend Warrior": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Воитель выходных"
+          }
+        }
+      }
+    },
+    "When off, searches and playback are not recorded locally.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если выключено, поиски и воспроизведение не записываются локально."
+          }
+        }
+      }
+    },
+    "Why a file": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почему через файл"
+          }
+        }
+      }
+    },
+    "Wider mix around this song": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Более широкий микс вокруг этой песни"
+          }
+        }
+      }
+    },
+    "Yandex Music": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Яндекс Музыка"
+          }
+        }
+      }
+    },
+    "Yandex Plus is required. Without a subscription the service returns the catalogue and 30-second previews; the full stream is for subscribers only. The token stays on the device.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужен Яндекс Плюс. Без подписки сервис отдаёт каталог и 30-секундные превью, полный поток — только подписчику. Токен хранится на устройстве."
+          }
+        }
+      }
+    },
+    "You control the music. Share the room code; you let each person in.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Музыкой управляешь ты. Поделись кодом комнаты и сам впускаешь каждого."
+          }
+        }
+      }
+    },
+    "YouTube": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube"
+          }
+        }
+      }
+    },
+    "YouTube Music": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music"
+          }
+        }
+      }
+    },
+    "YouTube Studio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Studio"
+          }
+        }
+      }
+    },
+    "Your %@ in Cadence is ready ✨": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твой %@ в Cadence готов ✨"
+          }
+        }
+      }
+    },
+    "Your %@\\nin Cadence": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твой %@\nв Cadence"
+          }
+        }
+      }
+    },
+    "Your Month": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твой месяц"
+          }
+        }
+      }
+    },
+    "Your Month · %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твой месяц · %@"
+          }
+        }
+      }
+    },
     "Your Video": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Своё видео"
+            "value": "Твоё видео"
           }
         }
       }
     },
-    "Canvas Stage": {
+    "Your Wave": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Canvas во весь экран"
+            "value": "Своя волна"
+          }
+        }
+      }
+    },
+    "Your library couldn't open": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медиатека не открылась"
+          }
+        }
+      }
+    },
+    "Your listening this month, from Your Month.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твои прослушивания за месяц из раздела «Твой месяц»."
+          }
+        }
+      }
+    },
+    "Your name": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твоё имя"
+          }
+        }
+      }
+    },
+    "Your recent searches will appear here.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь появятся твои недавние запросы."
+          }
+        }
+      }
+    },
+    "client_id (optional)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "client_id (необязательно)"
+          }
+        }
+      }
+    },
+    "from Downloads": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "из загрузок"
+          }
+        }
+      }
+    },
+    "from Playlist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "из плейлиста"
+          }
+        }
+      }
+    },
+    "min": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "мин"
+          }
+        }
+      }
+    },
+    "minutes listened": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "минут прослушано"
+          }
+        }
+      }
+    },
+    "s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "с"
+          }
+        }
+      }
+    },
+    "sp_dc cookie": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cookie sp_dc"
           }
         }
       }

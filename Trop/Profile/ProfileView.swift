@@ -62,7 +62,7 @@ struct ProfileView: View {
                     recapRow("\(RecapService.monthName(last)) Recap", icon: "calendar", interval: last)
                 }
             } header: {
-                Text("Woof Recap")
+                Text("Your Month")
             } footer: {
                 if !settings.trackPlayHistory {
                     Text("Turn on Track Play History in Settings to build your recap.")

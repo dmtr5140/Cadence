@@ -200,7 +200,7 @@ struct DiagnosticsSection: Identifiable {
             Row(label: "Widget Ping", value: ping(WidgetStore.widgetPingFile)),
             Row(label: "Now Playing", value: snapshot(NowPlayingState.self, WidgetStore.nowPlayingFile)),
             Row(label: "Quick Picks", value: snapshot(QuickPicksSnapshot.self, WidgetStore.quickPicksFile)),
-            Row(label: "Woof Stats", value: snapshot(StatsSnapshot.self, WidgetStore.statsFile))
+            Row(label: "Cadence Stats", value: snapshot(StatsSnapshot.self, WidgetStore.statsFile))
         ])
     }
 
