@@ -44,7 +44,7 @@ actor SearchService {
             "clientName": web.clientName,
             "clientVersion": web.clientVersion,
             "gl": country.isEmpty ? "US" : country,
-            "hl": config.defaultLocale.hl
+            "hl": AppLanguage.activeCode
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: ["context": ["client": clientContext], "input": query])
         let (data, response) = try await URLSession.shared.data(for: request)

@@ -3456,7 +3456,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "По настроению «%@» ничего не нашлось."
+            "value": "Ничего не найдено для %@."
           }
         }
       }
@@ -8402,6 +8402,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Меняется только главная: мягкий оттенок акцента, свои два цвета или фото, размытое под карточками."
+          }
+        }
+      }
+    },
+    "No results found for \"%@\"": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не найдено по запросу \"%@\""
           }
         }
       }
