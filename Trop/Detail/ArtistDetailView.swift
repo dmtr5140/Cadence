@@ -288,6 +288,9 @@ struct ArtistDetailView: View {
     @State private var tappedSubscribe = false
     /// The "i" in the header opens this rather than jumping down the page.
     @State private var showInfo = false
+    /// Apple's header art when this artist has any: a clip, their title logo
+    /// and the colour of the Play button. Nil is the normal case.
+    @State private var appleArt: AppleArtistArt?
     /// "Top Songs ›": the five on the page, the rest in a sheet.
     @State private var showAllSongs = false
     /// "Rapper", "DJ"… from MusicBrainz; nil shows "Artist".
@@ -500,6 +503,7 @@ struct ArtistDetailView: View {
         ArtistHeroHeader(
             name: artist.name,
             thumbnailUrl: ArtworkURLs.sized(artist.thumbnailUrl, width: 1200, height: 1200),
+            art: appleArt,
             kind: kindLabel(for: artist),
             subscriberText: artist.subscriberCountText.map(subscriberLabel(for:)),
             crown: CrownStore.shared.isCrowned(artist.name, id: browseId),
@@ -515,9 +519,17 @@ struct ArtistDetailView: View {
             onPlay: { playAll(artist) }
         )
         .task(id: artist.name) {
+            // A cached answer is instant, so a revisit paints the clip at once.
+            appleArt = AppleArtistArtRepository.shared.cached(browseId)
             // A listener's name could match an unrelated MusicBrainz artist.
             guard artist.hasMusic else { return }
             artistKind = await ArtistKindService.shared.kind(for: artist.name)
+            guard appleArt == nil else { return }
+            appleArt = await AppleArtistArtRepository.shared.art(
+                browseId: browseId,
+                name: artist.name,
+                titles: artist.albums.map(\.title) + artist.singles.map(\.title) + artist.songs.map(\.title)
+            )
         }
     }
 

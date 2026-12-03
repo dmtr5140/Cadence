@@ -16,6 +16,11 @@ struct ArtistHeroHeader: View {
     let name: String
     /// Already sized by the caller, so the header knows nothing about artwork URLs.
     let thumbnailUrl: String?
+    /// Apple's own header art for this artist: the clip that replaces the still,
+    /// the title logo drawn as a picture rather than typed, and the colours the
+    /// page is tinted with. Nil for most artists, and the header is complete
+    /// without it — the YouTube sleeve and a typed name are the fallback.
+    var art: AppleArtistArt? = nil
     /// "Artist", "Rapper", "Creator": the page decides, this only prints it.
     let kind: String
     let subscriberText: String?
@@ -82,6 +87,15 @@ struct ArtistHeroHeader: View {
                         .frame(width: geo.size.width, height: geo.size.height)
                         .clipped()
                 }
+
+                // The clip plays over the photograph, so a slow stream shows
+                // the face instead of a black hole. Landscape drops it: the
+                // side column is too short for motion to read as anything.
+                if !compact, let video = art?.videoURL {
+                    ArtistHeroVideo(url: video)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                }
             }
             .overlay {
                 LinearGradient(
@@ -110,11 +124,7 @@ struct ArtistHeroHeader: View {
     private var titleBlock: some View {
         VStack(spacing: 6) {
             HStack(alignment: .center, spacing: 10) {
-                Text(name)
-                    .font(.system(size: titleSize, weight: .bold))
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
+                titleView
 
                 if crown {
                     ArtistCrown(size: titleSize * 0.52)
@@ -135,6 +145,28 @@ struct ArtistHeroHeader: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// The artist's own logo when Apple has one — many draw their name as art,
+    /// and typing it in Helvetica is what makes a page look like a database.
+    /// Sized by the logo's own aspect ratio, capped so a wide wordmark cannot
+    /// push the meta line off the photograph.
+    @ViewBuilder
+    private var titleView: some View {
+        if let logo = art?.logoURL, let aspect = art?.logoAspect, aspect > 0 {
+            let ratio = CGFloat(max(aspect, 0.2))
+            let width = min(compact ? 240.0 : 330.0, (compact ? 60.0 : 96.0) * ratio)
+            AsyncImageView(url: logo, contentMode: .fit)
+                .frame(width: width, height: width / ratio)
+                .shadow(color: .black.opacity(0.45), radius: 12, y: 2)
+                .accessibilityLabel(Text(name))
+        } else {
+            Text(name)
+                .font(.system(size: titleSize, weight: .bold))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+        }
+    }
+
     // MARK: - Actions
 
     private var actions: some View {
@@ -150,7 +182,7 @@ struct ArtistHeroHeader: View {
                     .font(.system(size: playSize * 0.36, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: playSize, height: playSize)
-                    .background(Circle().fill(SettingsStore.shared.accentColor))
+                    .background(Circle().fill(art?.key ?? SettingsStore.shared.accentColor))
                     .contentShape(Circle())
             }
             .buttonStyle(ZoomPressStyle(scale: 0.94))
