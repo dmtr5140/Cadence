@@ -392,6 +392,17 @@
         }
       }
     },
+    "About the artist": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Об артисте"
+          }
+        }
+      }
+    },
     "Accent Color": {
       "localizations": {
         "ru": {
@@ -2716,6 +2727,17 @@
         }
       }
     },
+    "Latest Release": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последний релиз"
+          }
+        }
+      }
+    },
     "Leave Room": {
       "localizations": {
         "ru": {
@@ -3317,6 +3339,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пока нет понравившихся треков для Своей волны."
+          }
+        }
+      }
+    },
+    "No profile text for this artist.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У этого артиста нет описания."
           }
         }
       }

@@ -286,6 +286,10 @@ struct ArtistDetailView: View {
     @State private var linkCopied = false
     /// The movement waits for a tap: the state also changes when the page loads.
     @State private var tappedSubscribe = false
+    /// The "i" in the header opens this rather than jumping down the page.
+    @State private var showInfo = false
+    /// "Top Songs ›": the five on the page, the rest in a sheet.
+    @State private var showAllSongs = false
     /// "Rapper", "DJ"… from MusicBrainz; nil shows "Artist".
     @State private var artistKind: String?
     @State private var linkResetTask: Task<Void, Never>?
@@ -316,6 +320,43 @@ struct ArtistDetailView: View {
             if let artist = viewModel.artist, !viewModel.isLoading { header(for: artist) }
         }
         // System bar, as on the playlist and album pages: its back button is the only one.
+        .sheet(isPresented: $showInfo) {
+            ArtistInfoSheet(
+                name: viewModel.artist?.name ?? "",
+                kind: viewModel.artist.map { kindLabel(for: $0) } ?? "",
+                subscriberText: viewModel.artist?.subscriberCountText.map(subscriberLabel(for:)),
+                description: viewModel.artist?.descriptionText,
+                crown: CrownStore.shared.isCrowned(viewModel.artist?.name ?? "", id: browseId)
+            )
+        }
+        .sheet(isPresented: $showAllSongs) {
+            NavigationStack {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array((viewModel.artist?.songs ?? []).enumerated()), id: \.offset) { _, song in
+                            SongRowView(
+                                song: song,
+                                artSize: DesignTokens.artSmall, artRadius: DesignTokens.cardRadius,
+                                onTap: {
+                                    playSong(song)
+                                    showAllSongs = false
+                                },
+                                onNavigate: { AppRouter.shared.open($0) }
+                            )
+                        }
+                    }
+                    .padding(.vertical, 8)
+                }
+                .navigationTitle("Top Songs")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showAllSongs = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium, .large])
+        }
         .detailBarTitle(viewModel.artist?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -365,6 +406,8 @@ struct ArtistDetailView: View {
                 header(for: artist)
             }
 
+            latestReleaseCard(for: artist)
+
             if !artist.songs.isEmpty {
                 songsSection(songs: artist.songs)
             }
@@ -403,8 +446,56 @@ struct ArtistDetailView: View {
         }
     }
 
-    /// Header card over the blurred avatar: round avatar, subscribers, name,
-    /// then Subscribe, Shuffle and Play. Same card as the playlist and album headers.
+    /// The newest album or single, as a rounded card right under the header.
+    /// Apple Music puts it there because it is what a visitor opens first;
+    /// the rest of the discography stays in the carousels below.
+    @ViewBuilder
+    private func latestReleaseCard(for artist: ArtistDetailInfo) -> some View {
+        if let release = artist.albums.first ?? artist.singles.first {
+            let route = DetailRoute.album(browseId: release.browseId)
+            NavigationLink(value: route) {
+                HStack(spacing: 14) {
+                    AsyncImageView(url: ArtworkURLs.sized(release.thumbnailUrl, width: 300, height: 300))
+                        .frame(width: 64, height: 64)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let year = release.year {
+                            Text(String(year))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Text(release.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                        Text("Latest Release")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer(minLength: 8)
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.tertiary)
+                }
+                .padding(12)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(.primary.opacity(0.07))
+                )
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(ZoomPressStyle(scale: 0.98))
+        }
+    }
+
+    /// Edge-to-edge portrait with the name over its lower edge, then Info,
+    /// Play and Follow — the Apple Music arrangement for an artist.
     private func header(for artist: ArtistDetailInfo) -> some View {
         ArtistHeroHeader(
             name: artist.name,
@@ -420,7 +511,7 @@ struct ArtistDetailView: View {
                 tappedSubscribe = true
                 toggleSubscribe(artist)
             },
-            onShuffle: { shufflePlay(artist) },
+            onInfo: { showInfo = true },
             onPlay: { playAll(artist) }
         )
         .task(id: artist.name) {
@@ -467,14 +558,30 @@ struct ArtistDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             // Apple Music calls this "Top Songs": the artist's most played,
             // not the whole discography — which lives in the carousels below.
-            Text("Top Songs")
-                .font(.title2)
-                .fontWeight(.bold)
+            // Five fit on the page, the chevron opens the rest.
+            Button {
+                if songs.count > 5 { showAllSongs = true }
+            } label: {
+                HStack(spacing: 5) {
+                    Text("Top Songs")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .foregroundStyle(.primary)
+
+                    if songs.count > 5 {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 .padding(.horizontal, 16)
                 .padding(.top, 24)
                 .padding(.bottom, 6)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
 
-            ForEach(Array(songs.enumerated()), id: \.offset) { _, song in
+            ForEach(Array(songs.prefix(5).enumerated()), id: \.offset) { _, song in
                 SongRowView(
                     song: song,
                     artSize: DesignTokens.artSmall, artRadius: DesignTokens.cardRadius,
