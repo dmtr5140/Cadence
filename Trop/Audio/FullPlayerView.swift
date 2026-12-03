@@ -913,8 +913,8 @@ struct FullPlayerView: View {
         HStack(alignment: .center) {
             PlayerTitleBlock(
                 title: np.title,
-                artistID: currentArtistID,
                 artist: np.displayArtist,
+                artistID: currentArtistID,
                 spacing: 2,
                 titleFont: .title3.weight(.semibold),
                 onArtistTap: { openCurrentArtist() }
