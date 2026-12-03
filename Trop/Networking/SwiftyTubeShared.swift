@@ -18,7 +18,11 @@ extension CookieStore: AuthStateProvider {}
 extension InnerTubeClient {
     func syncTropLocale() {
         let country = SettingsStore.shared.contentCountry
-        updateLocale(YouTubeLocale(gl: country.isEmpty ? "US" : country, hl: "en"))
+        // `hl` used to be pinned to English, so everything YouTube itself sends
+        // — the mood chips, shelf names, mood titles — came back English no
+        // matter what the interface language was. It follows the app now; the
+        // region stays whatever the listener picked in Content.
+        updateLocale(YouTubeLocale(gl: country.isEmpty ? "US" : country, hl: AppLanguage.activeCode))
     }
 }
 

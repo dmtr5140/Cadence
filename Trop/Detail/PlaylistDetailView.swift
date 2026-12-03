@@ -455,6 +455,8 @@ struct PlaylistDetailView: View {
     @State private var viewModel: PlaylistDetailViewModel
     @State private var playlistEntity: PlaylistEntity?
     @State private var showAddSongs = false
+    /// Liked Songs takes files straight from the picker: there is no playlist id to add them to.
+    @State private var isImportingLiked = false
     @State private var deleteError: String?
     @State private var editError: String?
     @State private var selection = SongSelection()
@@ -516,6 +518,16 @@ struct PlaylistDetailView: View {
                 await viewModel.load()
             }
         }
+        .fileImporter(
+            isPresented: $isImportingLiked,
+            allowedContentTypes: [.audio],
+            allowsMultipleSelection: true
+        ) { result in
+            switch result {
+            case .success(let urls): Task { await importIntoLiked(urls) }
+            case .failure(let error): editError = error.localizedDescription
+            }
+        }
         .task {
             guard viewModel.isLoading else { return }
             await fetchEntity()
@@ -540,6 +552,29 @@ struct PlaylistDetailView: View {
         }
     }
 
+    // MARK: - Import into Liked Songs
+
+    /// Each file is copied into the local library, then liked. The scope is
+    /// released per file, so a cancelled picker cannot leak it.
+    private func importIntoLiked(_ urls: [URL]) async {
+        var failed: String?
+        for url in urls {
+            let scoped = url.startAccessingSecurityScopedResource()
+            do {
+                let entity = try await LocalMusicStore.shared.importFile(at: url)
+                if let item = [entity].toSongItems().first,
+                   !LikeStore.shared.isLiked(videoId: item.videoId) {
+                    await LikeStore.shared.toggle(song: item)
+                }
+            } catch {
+                failed = error.localizedDescription
+            }
+            if scoped { url.stopAccessingSecurityScopedResource() }
+        }
+        if let failed { editError = failed }
+        await viewModel.load()
+    }
+
     // MARK: - Multi-select
 
     private var songs: [SongItem] { viewModel.playlist?.songs ?? [] }
@@ -559,6 +594,11 @@ struct PlaylistDetailView: View {
                 }
                 if canEditSongs {
                     Button("Add Songs", systemImage: "plus") { showAddSongs = true }
+                }
+                // Liked Songs has no playlist row to add to: a file becomes a
+                // song and a like, which is what puts it on this page.
+                if case .likedSongs = viewModel.autoRoute {
+                    Button("Import audio file", systemImage: "plus") { isImportingLiked = true }
                 }
             }
         }
