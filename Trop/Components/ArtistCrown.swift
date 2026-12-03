@@ -28,18 +28,34 @@ final class CrownStore {
 
     /// Channels that wear the crown from the first launch. Ids are the reliable
     /// key; the names cover the rows that arrive without one.
-    private static let seededIDs: Set<String> = []
-    private static let seededNames: Set<String> = []
+    /// A Topic channel: the artist is credited as "Release" and there is no
+    /// photo of a person, so the crown is the only mark on its tracks.
+    private static let seededIDs: Set<String> = ["UCvbrKT7bO38AFaOv-vveu_A"]
+    /// Only used for rows that arrive without a channel id: a real channel with
+    /// a different id is proof that this is somebody else with the same name.
+    private static let seededNames: Set<String> = ["release"]
+    /// Set once the seeds have been merged, so a crown the listener removed by
+    /// hand does not come back on the next launch.
+    private static let seededKey = "crown.artist.seeded.v1"
 
     private init() {
         let defaults = UserDefaults.standard
-        ids = Set(defaults.stringArray(forKey: Self.idsKey) ?? []).union(Self.seededIDs)
-        names = Set(defaults.stringArray(forKey: Self.namesKey) ?? []).union(Self.seededNames)
+        var storedIDs = Set(defaults.stringArray(forKey: Self.idsKey) ?? [])
+        var storedNames = Set(defaults.stringArray(forKey: Self.namesKey) ?? [])
+        if !defaults.bool(forKey: Self.seededKey) {
+            storedIDs.formUnion(Self.seededIDs)
+            storedNames.formUnion(Self.seededNames)
+            defaults.set(true, forKey: Self.seededKey)
+        }
+        ids = storedIDs
+        names = storedNames
         save()
     }
 
     func isCrowned(_ name: String?, id: String? = nil) -> Bool {
-        if let id, !id.isEmpty, ids.contains(id) { return true }
+        // A known channel id settles it either way: another id means another
+        // artist who merely shares the name.
+        if let id, !id.isEmpty { return ids.contains(id) }
         guard let name, !name.isEmpty else { return false }
         return names.contains(Self.normalise(name))
     }
