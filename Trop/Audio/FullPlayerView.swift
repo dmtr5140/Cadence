@@ -17,6 +17,11 @@ struct FullPlayerView: View {
     @Bindable private var np = NowPlaying.shared
 
     @ObservedObject private var likeStore = LikeStore.shared
+    /// The channel behind the name on screen, for the crown.
+    private var currentArtistID: String? {
+        guard np.queueSongs.indices.contains(np.queueIndex) else { return nil }
+        return np.queueSongs[np.queueIndex].artists.first?.id
+    }
     private var isLiked: Bool {
         guard let song = np.queueSongs.indices.contains(np.queueIndex) ? np.queueSongs[np.queueIndex] : nil else { return false }
         return likeStore.isLiked(videoId: song.videoId)
@@ -481,10 +486,15 @@ struct FullPlayerView: View {
                 Text(np.title)
                     .font(.system(size: 15, weight: .semibold))
                     .lineLimit(1)
-                Text(np.displayArtist)
-                    .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.6))
-                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(np.displayArtist)
+                        .font(.system(size: 13))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .lineLimit(1)
+                    if CrownStore.shared.isCrowned(np.displayArtist, id: currentArtistID) {
+                        ArtistCrown(size: 10)
+                    }
+                }
             }
             .matchedGeometryEffect(id: "nowTitle", in: nowPlaying)
 
@@ -903,6 +913,7 @@ struct FullPlayerView: View {
         HStack(alignment: .center) {
             PlayerTitleBlock(
                 title: np.title,
+                artistID: currentArtistID,
                 artist: np.displayArtist,
                 spacing: 2,
                 titleFont: .title3.weight(.semibold),

@@ -1628,6 +1628,17 @@
         }
       }
     },
+    "Crown this artist": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отметить артиста"
+          }
+        }
+      }
+    },
     "Current": {
       "localizations": {
         "ru": {
@@ -2129,6 +2140,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Затухание %lld с"
+          }
+        }
+      }
+    },
+    "Featured artist": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмеченный артист"
           }
         }
       }
@@ -4142,6 +4164,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Убрать все стикеры"
+          }
+        }
+      }
+    },
+    "Remove crown": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать отметку"
           }
         }
       }
