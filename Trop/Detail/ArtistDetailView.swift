@@ -406,45 +406,23 @@ struct ArtistDetailView: View {
     /// Header card over the blurred avatar: round avatar, subscribers, name,
     /// then Subscribe, Shuffle and Play. Same card as the playlist and album headers.
     private func header(for artist: ArtistDetailInfo) -> some View {
-        DetailHeaderCard(
-            meta: kindLabel(for: artist),
-            title: artist.name,
-            crown: CrownStore.shared.isCrowned(artist.name, id: browseId)
-        ) {
-            AsyncImageView(url: ArtworkURLs.sized(artist.thumbnailUrl, width: 1200, height: 1200))
-                .clipShape(Circle())
-        } secondary: {
-            if let count = artist.subscriberCountText, !count.isEmpty {
-                Text(subscriberLabel(for: count))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-        } buttons: {
-            Button(action: {
+        ArtistHeroHeader(
+            name: artist.name,
+            thumbnailUrl: ArtworkURLs.sized(artist.thumbnailUrl, width: 1200, height: 1200),
+            kind: kindLabel(for: artist),
+            subscriberText: artist.subscriberCountText.map(subscriberLabel(for:)),
+            crown: CrownStore.shared.isCrowned(artist.name, id: browseId),
+            isSubscribed: artist.isSubscribed,
+            canPlay: !artist.songs.isEmpty,
+            followTrigger: tappedSubscribe ? artist.isSubscribed : false,
+            compact: verticalSizeClass == .compact,
+            onFollow: {
                 tappedSubscribe = true
                 toggleSubscribe(artist)
-            }, label: {
-                HeaderRoundIcon(
-                    systemImage: artist.isSubscribed ? "person.fill.checkmark" : "person.badge.plus",
-                    tint: artist.isSubscribed ? SettingsStore.shared.accentColor : .primary,
-                    motion: tappedSubscribe ? (artist.isSubscribed ? .followArtist : .deflate) : nil,
-                    trigger: artist.isSubscribed
-                )
-            })
-            .accessibilityLabel(artist.isSubscribed ? "Unsubscribe" : "Subscribe")
-
-            // A profile with no songs has nothing to play.
-            if !artist.songs.isEmpty {
-                HeaderPlayButtons(
-                    shuffleLabel: "Shuffle artist",
-                    playLabel: "Play songs",
-                    onShuffle: { shufflePlay(artist) },
-                    onPlay: { playAll(artist) }
-                )
-            }
-        }
-        .detailHeaderBackdrop(url: ArtworkURLs.sized(artist.thumbnailUrl, width: 1200, height: 1200))
+            },
+            onShuffle: { shufflePlay(artist) },
+            onPlay: { playAll(artist) }
+        )
         .task(id: artist.name) {
             // A listener's name could match an unrelated MusicBrainz artist.
             guard artist.hasMusic else { return }
@@ -465,30 +443,36 @@ struct ArtistDetailView: View {
 
     @ViewBuilder
     private func aboutSection(description: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("About")
-                .font(.title3)
+                .font(.title2)
                 .fontWeight(.bold)
                 .padding(.horizontal, 16)
 
             Text(description)
-                .font(.body)
-                .foregroundColor(.primary)
-                .lineLimit(5)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(6)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .padding(.horizontal, 16)
         }
-        .padding(.vertical, 16)
+        .padding(.top, 24)
     }
 
     @ViewBuilder
     private func songsSection(songs: [SongItem]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Songs")
+            // Apple Music calls this "Top Songs": the artist's most played,
+            // not the whole discography — which lives in the carousels below.
+            Text("Top Songs")
                 .font(.title2)
                 .fontWeight(.bold)
                 .padding(.horizontal, 16)
-                .padding(.top, 20)
-                .padding(.bottom, 4)
+                .padding(.top, 24)
+                .padding(.bottom, 6)
 
             ForEach(Array(songs.enumerated()), id: \.offset) { _, song in
                 SongRowView(
@@ -502,7 +486,7 @@ struct ArtistDetailView: View {
     }
 
     @ViewBuilder
-    private func albumCarousel(title: String, albums: [AlbumItem]) -> some View {
+    private func albumCarousel(title: LocalizedStringKey, albums: [AlbumItem]) -> some View {
         carouselSection(title: title) {
             ForEach(albums.indices, id: \.self) { i in
                 let album = albums[i]
@@ -559,7 +543,7 @@ struct ArtistDetailView: View {
     /// Shared shell for the artist page's horizontal carousels.
     @ViewBuilder
     private func carouselSection<Content: View>(
-        title: String,
+        title: LocalizedStringKey,
         spacing: CGFloat = 12,
         @ViewBuilder content: () -> Content
     ) -> some View {
