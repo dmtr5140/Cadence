@@ -773,6 +773,8 @@ struct AddSongToPlaylistView: View {
     @State private var isLoading = true
     @State private var addingIds = Set<String>()
     @State private var addError: String?
+    /// The file picker for MP3s and other audio the listener already owns.
+    @State private var importingFile = false
 
     private var filteredSongs: [SongEntity] {
         if searchText.isEmpty { return songs }
@@ -842,6 +844,26 @@ struct AddSongToPlaylistView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
                 }
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        importingFile = true
+                    } label: {
+                        Image(systemName: "doc.badge.plus")
+                    }
+                    .accessibilityLabel(Text("Import audio file"))
+                }
+            }
+            .fileImporter(
+                isPresented: $importingFile,
+                allowedContentTypes: [.audio],
+                allowsMultipleSelection: true
+            ) { result in
+                switch result {
+                case .success(let urls):
+                    Task { await importFiles(urls) }
+                case .failure(let error):
+                    addError = error.localizedDescription
+                }
             }
             .task {
                 await loadSongs()
@@ -869,6 +891,26 @@ struct AddSongToPlaylistView: View {
             if error.isCancellation { return }
             Log.addSong.error("Failed to load songs: \(error)")
         }
+    }
+
+    /// Copies the picked files in, makes a song row for each and plays them
+    /// like any other track. The first one is added to the playlist right away;
+    /// the rest wait in the library list, since adding several at once would
+    /// close the sheet after the first.
+    private func importFiles(_ urls: [URL]) async {
+        var first: SongEntity?
+        for url in urls {
+            do {
+                let song = try await LocalMusicStore.shared.importFile(at: url)
+                _ = try await DatabaseService.shared.insert(song)
+                if first == nil { first = song }
+            } catch {
+                addError = error.localizedDescription
+                return
+            }
+        }
+        guard let first else { return }
+        await addSong(first)
     }
 
     private func addSong(_ song: SongEntity) async {

@@ -49,7 +49,7 @@ struct ServiceAccountsView: View {
                         if session(for: account)?.isConnected == true {
                             Button("Sign Out", role: .destructive) { signOut(account) }
                                 .buttonStyle(.bordered)
-                        } else if account != .appleMusic {
+                        } else {
                             Button("Sign In") { signIn(account) }
                                 .buttonStyle(.borderedProminent)
                         }
@@ -200,7 +200,7 @@ struct ServiceAccountsView: View {
                 cookieHosts: ["soundcloud.com"],
                 userAgent: ServiceUserAgents.desktop
             )
-        case .youtube, .appleMusic:
+        case .youtube:
             let url = URL(string: "https://music.youtube.com")!
             return ServiceLoginRequest(title: account.title, startURL: url)
         }

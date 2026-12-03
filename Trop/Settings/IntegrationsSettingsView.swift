@@ -13,6 +13,9 @@ struct IntegrationsSettingsView: View {
 
         List {
             Section {
+                SettingsNavigationRow("Sources", icon: "square.stack.3d.up") {
+                    SourcesSettingsView()
+                }
                 SettingsNavigationRow("Discord", icon: "gamecontroller") {
                     DiscordSettingsView()
                 }

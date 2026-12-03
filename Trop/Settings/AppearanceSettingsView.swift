@@ -5,11 +5,15 @@
 //  Created by 686udjie on 20/08/2026.
 //
 
+import PhotosUI
 import SwiftUI
 
 struct AppearanceSettingsView: View {
     @Environment(SettingsStore.self) private var settings
     @State private var spotifyCookie = SpotifyCanvasSettings.sessionCookie ?? ""
+    /// Home's own backdrop, edited here and read by the feed.
+    private var background = HomeBackgroundStore.shared
+    @State private var pickedPhoto: PhotosPickerItem?
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 14), count: 6)
 
@@ -51,6 +55,60 @@ struct AppearanceSettingsView: View {
                 Text("Accent Color")
             } footer: {
                 Text("Applies to buttons, highlights, and selected items.")
+            }
+
+            Section {
+                Picker("Background", selection: Binding(
+                    get: { background.style },
+                    set: { background.style = $0; background.save() }
+                )) {
+                    Text("Gradient").tag(HomeBackgroundStore.Style.gradient)
+                    Text("Photo").tag(HomeBackgroundStore.Style.image)
+                }
+                .pickerStyle(.segmented)
+
+                if background.style == .image {
+                    PhotosPicker(selection: $pickedPhoto, matching: .images) {
+                        LabeledContent("Choose Photo", value: background.hasImage ? String(localized: "Selected") : "")
+                    }
+                    .onChange(of: pickedPhoto) { _, item in
+                        guard let item else { return }
+                        Task {
+                            if let data = try? await item.loadTransferable(type: Data.self) {
+                                background.setImage(data)
+                            }
+                        }
+                    }
+                    if background.hasImage {
+                        Button("Remove Photo", role: .destructive) { background.clearImage() }
+                    }
+                } else {
+                    Toggle(isOn: Binding(
+                        get: { !background.startHex.isEmpty && !background.endHex.isEmpty },
+                        set: { on in
+                            background.startHex = on ? settings.accentColor.hexString() : ""
+                            background.endHex = on ? "#000000" : ""
+                            background.save()
+                        }
+                    )) {
+                        Label("Custom Colours", systemImage: "paintpalette")
+                    }
+
+                    if !background.startHex.isEmpty {
+                        ColorPicker("Top", selection: Binding(
+                            get: { Color(hexString: background.startHex) ?? settings.accentColor },
+                            set: { background.startHex = $0.hexString(); background.save() }
+                        ), supportsOpacity: false)
+                        ColorPicker("Bottom", selection: Binding(
+                            get: { Color(hexString: background.endHex) ?? .black },
+                            set: { background.endHex = $0.hexString(); background.save() }
+                        ), supportsOpacity: false)
+                    }
+                }
+            } header: {
+                Text("Home Background")
+            } footer: {
+                Text("Only the Home feed changes: a soft wash of the accent, your own two colours, or a photo blurred behind the cards.")
             }
 
             Section {

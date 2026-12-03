@@ -41,8 +41,14 @@ struct HomeScreenView: View {
                 .animation(.smooth(duration: 0.35), value: viewModel.isLoading)
             }
             .frame(maxHeight: .infinity, alignment: .top)
+            // The feed's own backdrop: a soft accent wash or a blurred photo,
+            // picked in Appearance. Off elsewhere — only Home has it.
+            .background { HomeBackground() }
             .tabHeader {
-                TabHeaderView(title: "Home", path: $router.homePath)
+                TabHeaderView(
+                    title: HomeGreeting.text(name: account.isLoggedIn ? account.accountName : nil),
+                    path: $router.homePath
+                )
                 if viewModel.isLoading {
                     // The chips come with the page: placeholders keep their place.
                     ShimmerChips()

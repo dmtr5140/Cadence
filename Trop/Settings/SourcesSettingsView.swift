@@ -140,7 +140,6 @@ struct SourcesSettingsView: View {
             Section {
                 unavailableRow(.spotify)
                 unavailableRow(.vk)
-                unavailableRow(.appleMusic)
             } header: {
                 Text("Not connected yet")
             }

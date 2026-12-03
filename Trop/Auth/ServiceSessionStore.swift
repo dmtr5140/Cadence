@@ -15,7 +15,6 @@ enum ServiceAccount: String, CaseIterable, Identifiable {
     case yandex
     case spotify
     case vk
-    case appleMusic
 
     var id: String { rawValue }
 
@@ -26,7 +25,6 @@ enum ServiceAccount: String, CaseIterable, Identifiable {
         case .yandex: return String(localized: "Yandex Music")
         case .spotify: return String(localized: "Spotify")
         case .vk: return String(localized: "VK Music")
-        case .appleMusic: return String(localized: "Apple Music · experimental")
         }
     }
 
@@ -38,7 +36,6 @@ enum ServiceAccount: String, CaseIterable, Identifiable {
         case .yandex: return String(localized: "The catalogue always works; the sound needs Yandex Plus.")
         case .spotify: return String(localized: "Catalogue and import. No sound: Spotify streams only to its own players.")
         case .vk: return String(localized: "Catalogue and your playlists. VK closed the audio API to third-party apps.")
-        case .appleMusic: return String(localized: "EXPERIMENTAL. Full playback through MusicKit, but the system player does the playing, not ours.")
         }
     }
 }
