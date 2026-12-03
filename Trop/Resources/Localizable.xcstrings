@@ -378,6 +378,12 @@
     },
     "About": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -556,6 +562,23 @@
         }
       }
     },
+    "Albums": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albums"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Альбомы"
+          }
+        }
+      }
+    },
     "An Apple Music subscription is required. The system MusicKit player does the playing, not our mpv.": {
       "extractionState": "manual",
       "localizations": {
@@ -675,10 +698,33 @@
     },
     "Artist": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artist"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Артист"
+          }
+        }
+      }
+    },
+    "Artist link copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artist link copied"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ссылка на артиста скопирована"
           }
         }
       }
@@ -1457,6 +1503,23 @@
         }
       }
     },
+    "Copy artist link": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy artist link"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать ссылку на артиста"
+          }
+        }
+      }
+    },
     "Could not open the media library.": {
       "extractionState": "manual",
       "localizations": {
@@ -1614,6 +1677,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Создай плейлист ниже, чтобы начать собирать песни."
+          }
+        }
+      }
+    },
+    "Creator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creator"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автор"
           }
         }
       }
@@ -2140,6 +2220,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Затухание %lld с"
+          }
+        }
+      }
+    },
+    "Fans Also Like": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fans Also Like"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Похожие артисты"
           }
         }
       }
@@ -3163,6 +3260,23 @@
         }
       }
     },
+    "No content found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No content found"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не найдено"
+          }
+        }
+      }
+    },
     "No covers found": {
       "localizations": {
         "ru": {
@@ -3320,6 +3434,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пока пусто"
+          }
+        }
+      }
+    },
+    "Nothing public on this profile yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing public on this profile yet"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом профиле пока ничего нет"
           }
         }
       }
@@ -3704,6 +3835,23 @@
         }
       }
     },
+    "Play songs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play songs"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слушать песни"
+          }
+        }
+      }
+    },
     "Playback": {
       "localizations": {
         "ru": {
@@ -3800,6 +3948,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Владелец плейлиста"
+          }
+        }
+      }
+    },
+    "Playlists": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плейлисты"
           }
         }
       }
@@ -4749,6 +4914,23 @@
         }
       }
     },
+    "Shuffle artist": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shuffle artist"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемешать артиста"
+          }
+        }
+      }
+    },
     "Sign In": {
       "localizations": {
         "ru": {
@@ -4835,6 +5017,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Похожие песни…"
+          }
+        }
+      }
+    },
+    "Singles & EPs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Singles & EPs"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синглы и EP"
           }
         }
       }
@@ -5257,6 +5456,23 @@
         }
       }
     },
+    "Subscribe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подписаться"
+          }
+        }
+      }
+    },
     "Suggest to Room": {
       "localizations": {
         "ru": {
@@ -5605,6 +5821,23 @@
         }
       }
     },
+    "Top Songs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Songs"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Популярные песни"
+          }
+        }
+      }
+    },
     "Track": {
       "localizations": {
         "ru": {
@@ -5819,6 +6052,23 @@
         }
       }
     },
+    "Unsubscribe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsubscribe"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отписаться"
+          }
+        }
+      }
+    },
     "Up Next": {
       "localizations": {
         "ru": {
@@ -5892,6 +6142,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Занято"
+          }
+        }
+      }
+    },
+    "User": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "User"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пользователь"
           }
         }
       }
