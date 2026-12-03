@@ -2,14 +2,12 @@
 // ArtistHeroHeader.swift
 // Cadence
 //
-// The top of an artist page: the big round portrait over the blurred sleeve,
-// the name, one line of facts, then Play, Shuffle and Follow.
+// The top of an artist page: the portrait running edge to edge and melting
+// into the page, the name set over its lower edge, then Info, Play and Follow.
 //
-// It is its own view rather than `DetailHeaderCard`, because Apple Music gives
-// an artist a wider, centred arrangement: the sleeve is round and larger than
-// life, the name is set in a display size under it, and the buttons sit in a
-// row beneath both. The square card that fits albums and playlists squeezes
-// all of that into a column beside a 48 pt cover.
+// This is the Apple Music arrangement. A square card with a small sleeve
+// beside the name reads as an album; an artist needs the face large, the name
+// in a display size, and one loud button in the middle of three.
 //
 
 import SwiftUI
@@ -29,41 +27,34 @@ struct ArtistHeroHeader: View {
     /// Drives the little glyph animation when the follow state flips.
     let followTrigger: Bool
 
-    /// The landscape side column has no room for a 132 pt portrait or a
-    /// full-page blur, so the header collapses to a smaller portrait with no
-    /// backdrop of its own: the page already draws one behind the column.
+    /// The landscape side column keeps the same shape, only shorter: the
+    /// portrait loses half its height and the name drops a size.
     var compact: Bool = false
 
+    let onInfo: () -> Void
     let onFollow: () -> Void
-    let onShuffle: () -> Void
     let onPlay: () -> Void
 
-    /// Big enough to read as a portrait, small enough to leave the name a line.
-    private var portrait: CGFloat { compact ? 92 : 132 }
-    private let circle: CGFloat = 44
+    private var photoHeight: CGFloat { compact ? 200 : 390 }
+    private var titleSize: CGFloat { compact ? 30 : 44 }
+    private var playSize: CGFloat { compact ? 58 : 72 }
+    private let sideCircle: CGFloat = 44
 
     var body: some View {
         VStack(spacing: 0) {
-            portraitView
-
-            titleRow
-                .padding(.top, 16)
-                .padding(.horizontal, 24)
-
-            Text(metaLine)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .padding(.top, 4)
-                .padding(.horizontal, 24)
+            ZStack(alignment: .bottom) {
+                portrait
+                titleBlock
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 12)
+            }
+            .frame(height: photoHeight)
 
             actions
-                .padding(.top, 20)
+                .padding(.top, 18)
+                .padding(.bottom, compact ? 14 : 22)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, compact ? 0 : 6)
-        .padding(.bottom, compact ? 16 : 24)
-        .background(alignment: .top) { if !compact { backdrop } }
         .accessibilityElement(children: .contain)
     }
 
@@ -75,65 +66,101 @@ struct ArtistHeroHeader: View {
             .joined(separator: " · ")
     }
 
-    // MARK: - Pieces
+    // MARK: - Portrait
 
-    private var portraitView: some View {
-        AsyncImageView(url: thumbnailUrl, contentMode: .fill)
-            .frame(width: portrait, height: portrait)
-            .clipShape(Circle())
-            // A hairline ring keeps a dark portrait from melting into the blur.
-            .overlay { Circle().strokeBorder(.white.opacity(0.16), lineWidth: 1) }
-            .shadow(color: .black.opacity(0.32), radius: 20, y: 9)
-            // Long names are the only thing here that can push the layout around.
-            .accessibilityHidden(true)
+    /// Edge to edge, with the bottom third fading to black where the name sits.
+    /// A dark portrait would otherwise end on a hard line above the songs.
+    private var portrait: some View {
+        GeometryReader { geo in
+            ZStack {
+                // A profile with no picture still needs the same block of
+                // colour: an empty rectangle reads as a loading failure.
+                Color.primary.opacity(0.08)
+
+                if thumbnailUrl != nil {
+                    AsyncImageView(url: thumbnailUrl, contentMode: .fill)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                }
+            }
+            .overlay {
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0.34),
+                        .init(color: .black.opacity(0.5), location: 0.74),
+                        .init(color: .black.opacity(0.96), location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .overlay(alignment: .top) {
+                // Keeps the back button readable over a bright photograph.
+                LinearGradient(
+                    colors: [.black.opacity(0.38), .clear],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 150)
+            }
+        }
+        .accessibilityHidden(true)
     }
 
-    private var titleRow: some View {
-        HStack(alignment: .center, spacing: 8) {
-            Text(name)
-                .font(.system(size: compact ? 26 : 34, weight: .bold))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.72)
+    private var titleBlock: some View {
+        VStack(spacing: 6) {
+            HStack(alignment: .center, spacing: 10) {
+                Text(name)
+                    .font(.system(size: titleSize, weight: .bold))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
 
-            if crown {
-                ArtistCrown(size: compact ? 20 : 26)
-                    // Level with the cap height instead of hanging off the baseline.
-                    .padding(.bottom, 6)
+                if crown {
+                    ArtistCrown(size: titleSize * 0.52)
+                        .padding(.bottom, 6)
+                }
+            }
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.5), radius: 14, y: 3)
+
+            if !metaLine.isEmpty {
+                Text(metaLine)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.68))
+                    .lineLimit(1)
+                    .shadow(color: .black.opacity(0.5), radius: 8, y: 1)
             }
         }
         .frame(maxWidth: .infinity)
     }
 
+    // MARK: - Actions
+
     private var actions: some View {
-        HStack(spacing: 12) {
-            Button(action: onPlay) {
-                HStack(spacing: 8) {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 15, weight: .bold))
-                    Text("Play")
-                        .font(.system(size: 16, weight: .semibold))
-                }
-                .foregroundStyle(.black)
-                .padding(.horizontal, 24)
-                .frame(height: circle)
-                .background(Capsule().fill(.white))
-                .contentShape(Capsule())
+        HStack(spacing: compact ? 20 : 26) {
+            Button(action: onInfo) {
+                glyph("info")
             }
-            .buttonStyle(ZoomPressStyle(scale: 0.95))
+            .buttonStyle(ZoomPressStyle(scale: 0.92))
+            .accessibilityLabel("About the artist")
+
+            Button(action: onPlay) {
+                Image(systemName: "play.fill")
+                    .font(.system(size: playSize * 0.36, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: playSize, height: playSize)
+                    .background(Circle().fill(SettingsStore.shared.accentColor))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(ZoomPressStyle(scale: 0.94))
             .accessibilityLabel("Play songs")
             .opacity(canPlay ? 1 : 0)
             .disabled(!canPlay)
             .accessibilityHidden(!canPlay)
 
-            Button(action: onShuffle) {
-                glyph("shuffle")
-            }
-            .buttonStyle(ZoomPressStyle(scale: 0.92))
-            .accessibilityLabel("Shuffle artist")
-
             Button(action: onFollow) {
-                glyph(isSubscribed ? "person.fill.checkmark" : "person.badge.plus")
+                glyph(isSubscribed ? "star.fill" : "star")
                     .contentTransition(.symbolEffect(.replace))
                     .glyphMotion(
                         followTrigger ? (isSubscribed ? .followArtist : .deflate) : nil,
@@ -146,34 +173,71 @@ struct ArtistHeroHeader: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// The quiet circles: no fill accent, a tint that reads on the blur.
+    /// The quiet circles either side of Play: a faint fill that reads on black.
     private func glyph(_ systemName: String) -> some View {
         Image(systemName: systemName)
-            .font(.system(size: 17, weight: .semibold))
+            .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(.primary)
-            .frame(width: circle, height: circle)
-            .background(Circle().fill(.primary.opacity(0.12)))
+            .frame(width: sideCircle, height: sideCircle)
+            .background(Circle().fill(.primary.opacity(0.1)))
             .contentShape(Circle())
     }
+}
 
-    /// The page's own blur, plus two scrims: one at the top so the back button
-    /// keeps its contrast over a bright portrait, one at the bottom so the
-    /// portrait does not end on a hard line above the songs.
-    private var backdrop: some View {
-        ZStack(alignment: .top) {
-            BlurredArtworkBackdrop(url: thumbnailUrl, height: 460)
+// MARK: - About
 
-            LinearGradient(
-                stops: [
-                    .init(color: .black.opacity(0.22), location: 0),
-                    .init(color: .clear, location: 0.34)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .allowsHitTesting(false)
+/// What the "i" opens: who this is, how many listen, and the profile text.
+/// A sheet rather than a jump down the page, because the page is long and
+/// Apple Music keeps this one tap away.
+struct ArtistInfoSheet: View {
+    let name: String
+    let kind: String
+    let subscriberText: String?
+    let description: String?
+    let crown: Bool
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(alignment: .center, spacing: 8) {
+                            Text(name)
+                                .font(.title.bold())
+                            if crown {
+                                ArtistCrown(size: 22)
+                            }
+                        }
+
+                        Text([kind, subscriberText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    if let description, !description.isEmpty {
+                        Text(description)
+                            .font(.body)
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text("No profile text for this artist.")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20)
+            }
+            .navigationTitle("About")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
         }
-        .ignoresSafeArea(edges: .horizontal)
-        .accessibilityHidden(true)
+        .presentationDetents([.medium, .large])
     }
 }
