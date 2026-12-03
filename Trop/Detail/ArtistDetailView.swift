@@ -511,11 +511,11 @@ struct ArtistDetailView: View {
             canPlay: !artist.songs.isEmpty,
             followTrigger: tappedSubscribe ? artist.isSubscribed : false,
             compact: verticalSizeClass == .compact,
+            onInfo: { showInfo = true },
             onFollow: {
                 tappedSubscribe = true
                 toggleSubscribe(artist)
             },
-            onInfo: { showInfo = true },
             onPlay: { playAll(artist) }
         )
         .task(id: artist.name) {

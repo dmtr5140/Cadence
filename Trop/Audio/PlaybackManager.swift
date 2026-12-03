@@ -36,6 +36,40 @@ actor PlaybackManager {
     }
 
     private func resolveAndPlayUnflagged(videoId: String) async throws -> PlaybackResult {
+        // A file the listener imported is played straight from disk: no
+        // resolver, no network, no cache entry to expire.
+        if let fileURL = await LocalMusicStore.shared.url(for: videoId) {
+            let song = await MainActor.run { NowPlaying.shared.queueSongs.first { $0.videoId == videoId } }
+            if await isStillCurrent(videoId) {
+                await PlayerController.shared.play(
+                    url: fileURL.absoluteString,
+                    title: song?.title,
+                    artist: song?.artists.map(\.name).joined(separator: ", "),
+                    videoId: videoId,
+                    duration: song.map { TimeInterval($0.duration) },
+                    artists: song?.artists ?? [],
+                    thumbnailUrl: song?.thumbnailUrl
+                )
+            }
+            return PlaybackResult(
+                streamUrl: fileURL.absoluteString,
+                itag: 0,
+                mimeType: "audio/mpeg",
+                bitrate: 0,
+                audioQuality: "local",
+                videoId: videoId,
+                title: song?.title,
+                author: song?.artists.map(\.name).joined(separator: ", "),
+                duration: song?.duration,
+                expiresInSeconds: Int.max,
+                clientName: "local",
+                musicVideoType: nil,
+                hasVideoContent: false,
+                muxedStreamUrl: nil,
+                loudnessDb: nil
+            )
+        }
+
         if let localPath = await DownloadManager.shared.localURL(for: videoId) {
             let song = await MainActor.run { NowPlaying.shared.queueSongs.first { $0.videoId == videoId } }
             let artists = song?.artists ?? []

@@ -15,7 +15,6 @@ enum SourceID: String, CaseIterable, Codable, Sendable, Identifiable {
     case yandex
     case spotify
     case vk
-    case appleMusic
 
     var id: String { rawValue }
 
@@ -26,7 +25,6 @@ enum SourceID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .yandex: return String(localized: "Yandex Music")
         case .spotify: return String(localized: "Spotify")
         case .vk: return String(localized: "VK Music")
-        case .appleMusic: return String(localized: "Apple Music")
         }
     }
 
@@ -39,8 +37,6 @@ enum SourceID: String, CaseIterable, Codable, Sendable, Identifiable {
             return String(localized: "Spotify does not give its audio stream to third-party clients. Catalogue, import and search — yes; the sound comes from YouTube.")
         case .vk:
             return String(localized: "VK closed audio.* to third-party apps. Playlist import works, playback does not.")
-        case .appleMusic:
-            return String(localized: "An Apple Music subscription is required. The system MusicKit player does the playing, not our mpv.")
         case .soundcloud, .youtube:
             return nil
         }

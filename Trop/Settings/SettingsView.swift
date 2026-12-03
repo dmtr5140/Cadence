@@ -23,17 +23,7 @@ struct SettingsView: View {
                     AppearanceSettingsView()
                 }
             } header: {
-                Text("Appearance")
-            }
-
-            Section {
-                SettingsNavigationRow("Sources", icon: "square.stack.3d.up") {
-                    SourcesSettingsView()
-                }
-            } header: {
-                Text("Music Services")
-            } footer: {
-                Text("SoundCloud and Yandex Music play directly. Spotify, VK and Apple Music are catalogues or imports for now.")
+                Text("Design")
             }
 
             Section {
@@ -44,7 +34,7 @@ struct SettingsView: View {
                     DownloadSettingsView()
                 }
             } header: {
-                Text("Playback & Offline")
+                Text("Playback")
             }
 
             Section {
@@ -61,6 +51,8 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("Integrations")
+            } footer: {
+                Text("Music services, Discord, Last.fm and Listen Together live here.")
             }
 
             LanguageSection()

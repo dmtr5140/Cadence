@@ -807,7 +807,7 @@ private struct CascadeMotion {
 /// times a second, too often to ask mpv). An estimate off by a second or more
 /// means a seek or song change set `currentTime` directly; then that is used.
 @MainActor
-private func playbackClock() -> TimeInterval {
+func playbackClock() -> TimeInterval {
     let np = NowPlaying.shared
     guard np.isPlaying, let last = PlayerController.shared.lastProgress else { return np.currentTime }
     let live = last.position + Date().timeIntervalSince(last.at) * PlaybackSpeed.shared.rate
@@ -982,7 +982,11 @@ private struct LyricsLineView: View {
             VStack(alignment: alignment.textAlignment.horizontal, spacing: 4) {
                 Group {
                     if let karaokeWords {
-                        KaraokeLineText(words: karaokeWords, offset: lyricsOffset)
+                        // Word-by-word layout that wraps: one `Text` per word
+                        // instead of a single attribute-carrying run, which
+                        // lost its line breaks on long lines.
+                        KaraokeWrapLine(words: karaokeWords, offset: lyricsOffset,
+                                        fontSize: fontSize, alignment: alignment)
                     } else {
                         Text(textToDisplay)
                     }
