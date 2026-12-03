@@ -128,6 +128,8 @@ struct PlaylistHeaderView: View {
 struct DetailHeaderCard<Cover: View, Secondary: View, Buttons: View>: View {
     let meta: String
     let title: String
+    /// The artist page passes true when its channel wears the crown.
+    var crown: Bool = false
     @ViewBuilder var cover: () -> Cover
     @ViewBuilder var secondary: () -> Secondary
     @ViewBuilder var buttons: () -> Buttons
@@ -168,10 +170,13 @@ struct DetailHeaderCard<Cover: View, Secondary: View, Buttons: View>: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
-        Text(title)
-            .font(.title3.weight(.bold))
-            .lineLimit(2)
-            .multilineTextAlignment(.leading)
+        HStack(spacing: 6) {
+            Text(title)
+                .font(.title3.weight(.bold))
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+            if crown { ArtistCrown(size: 16) }
+        }
         secondary()
     }
 

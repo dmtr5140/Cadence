@@ -292,6 +292,10 @@ struct ArtistDetailView: View {
     /// Compact in phone landscape, where the header moves to a side column.
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
+    private var isCrowned: Bool {
+        CrownStore.shared.isCrowned(viewModel.artist?.name, id: browseId)
+    }
+
     init(browseId: String) {
         self.browseId = browseId
         _viewModel = State(initialValue: ArtistDetailViewModel(browseId: browseId))
@@ -315,6 +319,17 @@ struct ArtistDetailView: View {
         .detailBarTitle(viewModel.artist?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // A local mark, not a YouTube one: it only decorates the name here.
+            ToolbarItem(placement: .primaryAction) {
+                Button(
+                    isCrowned ? "Remove crown" : "Crown this artist",
+                    systemImage: isCrowned ? "crown.fill" : "crown"
+                ) {
+                    guard let name = viewModel.artist?.name else { return }
+                    CrownStore.shared.toggle(name: name, id: browseId)
+                }
+                .disabled(viewModel.artist == nil)
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button(
                     linkCopied ? "Artist link copied" : "Copy artist link",
@@ -391,7 +406,11 @@ struct ArtistDetailView: View {
     /// Header card over the blurred avatar: round avatar, subscribers, name,
     /// then Subscribe, Shuffle and Play. Same card as the playlist and album headers.
     private func header(for artist: ArtistDetailInfo) -> some View {
-        DetailHeaderCard(meta: kindLabel(for: artist), title: artist.name) {
+        DetailHeaderCard(
+            meta: kindLabel(for: artist),
+            title: artist.name,
+            crown: CrownStore.shared.isCrowned(artist.name, id: browseId)
+        ) {
             AsyncImageView(url: ArtworkURLs.sized(artist.thumbnailUrl, width: 1200, height: 1200))
                 .clipShape(Circle())
         } secondary: {

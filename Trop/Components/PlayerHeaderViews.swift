@@ -12,6 +12,9 @@ import SwiftUI
 struct PlayerTitleBlock: View {
     var title: String
     var artist: String
+    /// The channel behind the name, when the row still knows it. The crown is
+    /// matched by id first and by name second.
+    var artistID: String? = nil
     var spacing: CGFloat = 2
     var titleFont: Font = .body.weight(.semibold)
     var onArtistTap: (() -> Void)?
@@ -44,11 +47,16 @@ struct PlayerTitleBlock: View {
     }
 
     private var artistLabel: some View {
-        Text(artist)
-            .font(.subheadline)
-            .foregroundStyle(.white.opacity(0.7))
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(spacing: 4) {
+            Text(artist)
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.7))
+                .lineLimit(1)
+            if CrownStore.shared.isCrowned(artist, id: artistID) {
+                ArtistCrown(size: 11)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
