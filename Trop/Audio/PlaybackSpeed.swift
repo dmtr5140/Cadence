@@ -96,7 +96,7 @@ struct PlaybackSpeedDial: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Playback speed, \(PlaybackSpeed.label(speed.rate))")
-                .accessibilityHint("Closes the speed dial")
+                .accessibilityHint(Text("Closes the speed dial"))
                 SpeedTimeLeft(rate: speed.rate)
                 Spacer()
                 SpeedKnob(rate: speed.rate)

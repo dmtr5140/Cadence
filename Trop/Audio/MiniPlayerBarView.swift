@@ -124,7 +124,7 @@ struct MiniPlayerBarView: View {
             .onTapGesture { onExpand() }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(np.title), \(np.displayArtist)")
-            .accessibilityHint("Opens the player")
+            .accessibilityHint(Text("Opens the player"))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { onExpand() }
             .accessibilityAction(named: "Next song") { np.playNext() }

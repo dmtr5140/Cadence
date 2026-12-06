@@ -26,7 +26,7 @@ struct LibraryDownloadCard: View {
                 content(batch)
             }
             .buttonStyle(ZoomPressStyle(scale: 0.98))
-            .accessibilityHint("Opens Downloads")
+            .accessibilityHint(Text("Opens Downloads"))
             .overlay(alignment: .trailing) {
                 if batch.isDone { closeButton }
             }

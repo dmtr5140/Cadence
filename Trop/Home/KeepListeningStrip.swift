@@ -67,7 +67,7 @@ struct KeepListeningStrip: View {
             .buttonStyle(.plain)
             .allowsHitTesting(!isExpanded)
             .accessibilityHidden(isExpanded)
-            .accessibilityLabel("\(title), \(items.count) items")
+            .accessibilityLabel(Text("\(title), \(items.count) items"))
             .accessibilityHint("Expands the list")
         }
     }
@@ -95,7 +95,7 @@ struct KeepListeningStrip: View {
                 // Full 44pt target without making the header taller.
                 .padding(.vertical, -12)
                 .padding(.trailing, -14)
-                .accessibilityLabel("Collapse \(title)")
+                .accessibilityLabel(Text("Collapse \(title)"))
                 .transition(.opacity)
             } else {
                 Text("Tap to spread")

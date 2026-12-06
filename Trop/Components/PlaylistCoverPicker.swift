@@ -279,7 +279,7 @@ struct PlaylistEditHeader: View {
         .onTapGesture { isEditingName = true }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Renames the playlist")
+        .accessibilityHint(Text("Renames the playlist"))
     }
 
     private var cover: some View {

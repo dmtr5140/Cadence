@@ -1203,7 +1203,7 @@ private struct PlayerLyricPreview: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Current lyric: \(instrumentalPhrase ?? activeLyricText)")
-                .accessibilityHint("Opens the lyrics")
+                .accessibilityHint(Text("Opens the lyrics"))
             } else {
                 Color.clear
             }
@@ -1289,7 +1289,7 @@ private struct PlayerProgressSection: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Playback speed, \(PlaybackSpeed.label(rate))")
-        .accessibilityHint("Opens the speed dial")
+        .accessibilityHint(Text("Opens the speed dial"))
     }
 }
 

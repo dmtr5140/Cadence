@@ -153,11 +153,18 @@
       }
     },
     "%@, %lld items": {
+      "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld items"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, элементов: %2$lld"
+            "value": "%@, треков: %lld"
           }
         }
       }
@@ -453,6 +460,17 @@
         }
       }
     },
+    "Activity Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название активности"
+          }
+        }
+      }
+    },
     "Activity Type": {
       "localizations": {
         "ru": {
@@ -573,6 +591,17 @@
         }
       }
     },
+    "Album Art": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обложка"
+          }
+        }
+      }
+    },
     "Albums": {
       "extractionState": "manual",
       "localizations": {
@@ -586,6 +615,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Альбомы"
+          }
+        }
+      }
+    },
+    "Amber": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Янтарный"
           }
         }
       }
@@ -723,6 +763,17 @@
         }
       }
     },
+    "Artist Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имя артиста"
+          }
+        }
+      }
+    },
     "Artist link copied": {
       "extractionState": "manual",
       "localizations": {
@@ -770,12 +821,67 @@
         }
       }
     },
+    "Audio Normalization": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нормализация звука"
+          }
+        }
+      }
+    },
+    "Audio Quality": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Качество звука"
+          }
+        }
+      }
+    },
     "Authorizing…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Авторизация…"
+          }
+        }
+      }
+    },
+    "Auto": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Авто"
+          }
+        }
+      }
+    },
+    "Auto-Download New Episodes": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скачивать новые выпуски"
+          }
+        }
+      }
+    },
+    "Auto-Download on Like": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скачивать при лайке"
           }
         }
       }
@@ -810,12 +916,34 @@
         }
       }
     },
+    "Back for more, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё разок, %@?"
+          }
+        }
+      }
+    },
     "Back to the original cover": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Вернуть оригинальную обложку"
+          }
+        }
+      }
+    },
+    "Background": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фон"
           }
         }
       }
@@ -880,6 +1008,28 @@
         }
       }
     },
+    "Bottom": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снизу"
+          }
+        }
+      }
+    },
+    "Brown": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коричневый"
+          }
+        }
+      }
+    },
     "Built in": {
       "extractionState": "manual",
       "localizations": {
@@ -907,12 +1057,56 @@
         }
       }
     },
+    "Button 1 Label": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст кнопки 1"
+          }
+        }
+      }
+    },
+    "Button 1 URL": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ссылка кнопки 1"
+          }
+        }
+      }
+    },
     "Button 2": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Кнопка 2"
+          }
+        }
+      }
+    },
+    "Button 2 Label": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст кнопки 2"
+          }
+        }
+      }
+    },
+    "Button 2 URL": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ссылка кнопки 2"
           }
         }
       }
@@ -1008,6 +1202,17 @@
         }
       }
     },
+    "Card": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карточка"
+          }
+        }
+      }
+    },
     "Card preview. Drag stickers to move them, pinch to resize, tap to remove.": {
       "localizations": {
         "ru": {
@@ -1048,6 +1253,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Каталог и свои списки. Сторонним приложениям VK закрыл audio API."
+          }
+        }
+      }
+    },
+    "Center": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По центру"
           }
         }
       }
@@ -1156,6 +1372,17 @@
         }
       }
     },
+    "Choose Photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать фото"
+          }
+        }
+      }
+    },
     "Choose from Photos…": {
       "localizations": {
         "ru": {
@@ -1256,6 +1483,17 @@
         }
       }
     },
+    "Close Within": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыть через"
+          }
+        }
+      }
+    },
     "Close lyrics": {
       "localizations": {
         "ru": {
@@ -1272,6 +1510,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Закрыть очередь"
+          }
+        }
+      }
+    },
+    "Closes the speed dial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closes the speed dial"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрывает выбор скорости"
           }
         }
       }
@@ -1297,7 +1552,14 @@
       }
     },
     "Collapse %@": {
+      "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapse %@"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1430,6 +1692,17 @@
         }
       }
     },
+    "Connected to Last.fm": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключено к Last.fm"
+          }
+        }
+      }
+    },
     "Connected · %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1443,6 +1716,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подключён · %@"
+          }
+        }
+      }
+    },
+    "Connection error. Please try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ошибка соединения. Попробуй ещё раз."
           }
         }
       }
@@ -1494,6 +1778,17 @@
         }
       }
     },
+    "Copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировано"
+          }
+        }
+      }
+    },
     "Copy Line": {
       "localizations": {
         "ru": {
@@ -1510,6 +1805,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Копировать текст"
+          }
+        }
+      }
+    },
+    "Copy Report": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать отчёт"
           }
         }
       }
@@ -1608,6 +1914,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось загрузить участников плейлиста."
+          }
+        }
+      }
+    },
+    "Couldn't load your homescreen": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось загрузить главный экран"
           }
         }
       }
@@ -1750,12 +2067,34 @@
         }
       }
     },
+    "Custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свой"
+          }
+        }
+      }
+    },
     "Custom (OpenAI-compatible)": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Своё (совместимое с OpenAI)"
+          }
+        }
+      }
+    },
+    "Custom Colours": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свои цвета"
           }
         }
       }
@@ -1770,12 +2109,34 @@
         }
       }
     },
+    "Cyan": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голубой"
+          }
+        }
+      }
+    },
     "DND": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Не беспокоить"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тёмная"
           }
         }
       }
@@ -1806,6 +2167,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Глубокий заплыв"
+          }
+        }
+      }
+    },
+    "Default Blue": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синий по умолчанию"
           }
         }
       }
@@ -1850,12 +2222,34 @@
         }
       }
     },
+    "Design": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оформление"
+          }
+        }
+      }
+    },
     "Details": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Подробнее"
+          }
+        }
+      }
+    },
+    "Details Template": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаблон подробностей"
           }
         }
       }
@@ -1994,6 +2388,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скачать"
+          }
+        }
+      }
+    },
+    "Download Quality": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Качество загрузки"
           }
         }
       }
@@ -2175,12 +2580,45 @@
         }
       }
     },
+    "Episode": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выпуск"
+          }
+        }
+      }
+    },
     "Equalizer": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Эквалайзер"
+          }
+        }
+      }
+    },
+    "Equalizer Off": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эквалайзер выключен"
+          }
+        }
+      }
+    },
+    "Equalizer On": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эквалайзер включён"
           }
         }
       }
@@ -2201,6 +2639,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это видят все в комнате."
+          }
+        }
+      }
+    },
+    "Expands the list": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разворачивает список"
           }
         }
       }
@@ -2313,12 +2762,34 @@
         }
       }
     },
+    "Fresh finds, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свежие находки, %@?"
+          }
+        }
+      }
+    },
     "Fresh this week": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Новое на этой неделе"
+          }
+        }
+      }
+    },
+    "Gapless Playback": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без пауз между треками"
           }
         }
       }
@@ -2400,6 +2871,17 @@
         }
       }
     },
+    "Good to see you, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рад видеть, %@"
+          }
+        }
+      }
+    },
     "Google Gemini": {
       "localizations": {
         "ru": {
@@ -2427,12 +2909,67 @@
         }
       }
     },
+    "Gradient": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Градиент"
+          }
+        }
+      }
+    },
+    "Green": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зелёный"
+          }
+        }
+      }
+    },
+    "Grid": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сетка"
+          }
+        }
+      }
+    },
+    "Guest": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гость"
+          }
+        }
+      }
+    },
     "Halftone": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Полутон"
+          }
+        }
+      }
+    },
+    "Hello again, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снова привет, %@"
           }
         }
       }
@@ -2457,6 +2994,39 @@
         }
       }
     },
+    "Hide Explicit Content": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрывать нецензурное"
+          }
+        }
+      }
+    },
+    "High": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высокое"
+          }
+        }
+      }
+    },
+    "High (128–192 kbps)": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высокое (128–192 кбит/с)"
+          }
+        }
+      }
+    },
     "History": {
       "localizations": {
         "ru": {
@@ -2477,6 +3047,17 @@
         }
       }
     },
+    "Home Background": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фон главной"
+          }
+        }
+      }
+    },
     "Home Feed": {
       "localizations": {
         "ru": {
@@ -2493,6 +3074,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ведущий"
+          }
+        }
+      }
+    },
+    "How are you, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как поживаете, %@?"
+          }
+        }
+      }
+    },
+    "How's the day going, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как день, %@?"
           }
         }
       }
@@ -2527,12 +3130,34 @@
         }
       }
     },
+    "Immersive": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Погружение"
+          }
+        }
+      }
+    },
     "Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Иммерсивный режим растягивает обложку за кнопками. Карточка показывает её квадратом на одном из цветов обложки. Canvas играет зацикленный клип альбома за плеером, если он у трека есть."
+          }
+        }
+      }
+    },
+    "Import audio file": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт аудиофайла"
           }
         }
       }
@@ -2587,6 +3212,17 @@
         }
       }
     },
+    "Indigo": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Индиго"
+          }
+        }
+      }
+    },
     "Insomniac": {
       "localizations": {
         "ru": {
@@ -2603,6 +3239,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Интеграции"
+          }
+        }
+      }
+    },
+    "Invalid scope or state mismatch.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неверный scope или state."
           }
         }
       }
@@ -2697,6 +3344,17 @@
         }
       }
     },
+    "Label": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Метка"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "ru": {
@@ -2727,6 +3385,17 @@
         }
       }
     },
+    "Last.fm User": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пользователь Last.fm"
+          }
+        }
+      }
+    },
     "Latest Release": {
       "extractionState": "manual",
       "localizations": {
@@ -2744,6 +3413,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выйти из комнаты"
+          }
+        }
+      }
+    },
+    "Left": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слева"
           }
         }
       }
@@ -2778,12 +3458,45 @@
         }
       }
     },
+    "Let's find something good, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найдём что-нибудь хорошее, %@"
+          }
+        }
+      }
+    },
+    "Let's make some noise, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошумим, %@"
+          }
+        }
+      }
+    },
     "Library": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Медиатека"
+          }
+        }
+      }
+    },
+    "Library Layout": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вид медиатеки"
           }
         }
       }
@@ -2798,12 +3511,45 @@
         }
       }
     },
+    "Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Светлая"
+          }
+        }
+      }
+    },
+    "Lime": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лаймовый"
+          }
+        }
+      }
+    },
     "Limit": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Лимит"
+          }
+        }
+      }
+    },
+    "List": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Список"
           }
         }
       }
@@ -2854,6 +3600,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Слушает"
+          }
+        }
+      }
+    },
+    "Listening to {artist}": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слушает {artist}"
           }
         }
       }
@@ -2934,6 +3691,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Текст"
+          }
+        }
+      }
+    },
+    "Lyrics Alignment": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выравнивание текста"
+          }
+        }
+      }
+    },
+    "Lyrics Providers": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Источники текстов"
           }
         }
       }
@@ -3055,6 +3834,28 @@
         }
       }
     },
+    "Medium": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Среднее"
+          }
+        }
+      }
+    },
+    "Minimum Duration": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минимальная длительность"
+          }
+        }
+      }
+    },
     "Minimum Track Duration": {
       "localizations": {
         "ru": {
@@ -3161,6 +3962,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Музыкальные сервисы"
+          }
+        }
+      }
+    },
+    "Music services, Discord, Last.fm and Listen Together live here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь живут музыкальные сервисы, Discord, Last.fm и Listen Together."
+          }
+        }
+      }
+    },
+    "Music time, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Время музыки, %@?"
           }
         }
       }
@@ -3282,6 +4105,17 @@
         }
       }
     },
+    "No browser available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браузер недоступен."
+          }
+        }
+      }
+    },
     "No content found": {
       "extractionState": "manual",
       "localizations": {
@@ -3364,6 +4198,17 @@
         }
       }
     },
+    "No results found for \"%@\"": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не найдено по запросу \"%@\""
+          }
+        }
+      }
+    },
     "No results found for \\\"%@\\\"": {
       "localizations": {
         "ru": {
@@ -3394,12 +4239,34 @@
         }
       }
     },
+    "None": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет"
+          }
+        }
+      }
+    },
     "None yet": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Пока нет"
+          }
+        }
+      }
+    },
+    "Not Signed In": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход не выполнен"
           }
         }
       }
@@ -3608,6 +4475,17 @@
         }
       }
     },
+    "One more track, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё один трек, %@?"
+          }
+        }
+      }
+    },
     "Online": {
       "localizations": {
         "ru": {
@@ -3624,6 +4502,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Только один"
+          }
+        }
+      }
+    },
+    "Only the Home feed changes: a soft wash of the accent, your own two colours, or a photo blurred behind the cards.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меняется только главная: мягкий оттенок акцента, свои два цвета или фото, размытое под карточками."
           }
         }
       }
@@ -3688,6 +4577,85 @@
         }
       }
     },
+    "Opens Downloads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Downloads"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает загрузки"
+          }
+        }
+      }
+    },
+    "Opens the lyrics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the lyrics"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает текст песни"
+          }
+        }
+      }
+    },
+    "Opens the player": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the player"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает плеер"
+          }
+        }
+      }
+    },
+    "Opens the speed dial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the speed dial"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает выбор скорости"
+          }
+        }
+      }
+    },
+    "Opens your downloaded songs": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает скачанные песни"
+          }
+        }
+      }
+    },
     "Optional. Paste the sp_dc cookie from a signed-in open.spotify.com, and Canvas plays Spotify's own clip for the track; tracks without one fall back to Apple's motion artwork.": {
       "localizations": {
         "ru": {
@@ -3724,6 +4692,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Параметры"
+          }
+        }
+      }
+    },
+    "Orange": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оранжевый"
           }
         }
       }
@@ -3804,6 +4783,45 @@
           "stringUnit": {
             "state": "translated",
             "value": "Фото"
+          }
+        }
+      }
+    },
+    "Pick a song, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбери песню, %@"
+          }
+        }
+      }
+    },
+    "Picks a random look. Shaking the iPhone does the same.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picks a random look. Shaking the iPhone does the same."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбирает случайный вид. Встряхивание iPhone делает то же."
+          }
+        }
+      }
+    },
+    "Pink": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розовый"
           }
         }
       }
@@ -3955,12 +4973,45 @@
         }
       }
     },
+    "Player Background": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фон плеера"
+          }
+        }
+      }
+    },
+    "Player Style": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стиль плеера"
+          }
+        }
+      }
+    },
     "Playing": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Играет"
+          }
+        }
+      }
+    },
+    "Playlist": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плейлист"
           }
         }
       }
@@ -4036,6 +5087,17 @@
         }
       }
     },
+    "Podcast": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подкаст"
+          }
+        }
+      }
+    },
     "Podcast Fan": {
       "localizations": {
         "ru": {
@@ -4052,6 +5114,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Гуру подкастов"
+          }
+        }
+      }
+    },
+    "Podcasts": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подкасты"
           }
         }
       }
@@ -4146,6 +5219,17 @@
         }
       }
     },
+    "Purple": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фиолетовый"
+          }
+        }
+      }
+    },
     "Puts Search on the left, closer to your left thumb. Home, Library and Explore keep their order.": {
       "localizations": {
         "ru": {
@@ -4196,6 +5280,17 @@
         }
       }
     },
+    "Quiet or loud, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тихо или громко, %@?"
+          }
+        }
+      }
+    },
     "Rating": {
       "localizations": {
         "ru": {
@@ -4212,6 +5307,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Синхронизировать"
+          }
+        }
+      }
+    },
+    "Ready when you are, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готов, когда ты, %@"
           }
         }
       }
@@ -4356,6 +5462,17 @@
         }
       }
     },
+    "Remove Photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать фото"
+          }
+        }
+      }
+    },
     "Remove all stickers": {
       "localizations": {
         "ru": {
@@ -4437,6 +5554,23 @@
         }
       }
     },
+    "Renames the playlist": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renames the playlist"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переименовывает плейлист"
+          }
+        }
+      }
+    },
     "Repeat this song": {
       "localizations": {
         "ru": {
@@ -4487,6 +5621,17 @@
         }
       }
     },
+    "Reset to Accent": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть цвет акцента"
+          }
+        }
+      }
+    },
     "Results": {
       "localizations": {
         "ru": {
@@ -4503,6 +5648,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повторить"
+          }
+        }
+      }
+    },
+    "Right": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Справа"
           }
         }
       }
@@ -4633,6 +5789,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Настройка скробблинга"
+          }
+        }
+      }
+    },
+    "Scrobble Delay": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задержка скроббла"
           }
         }
       }
@@ -4777,6 +5944,17 @@
         }
       }
     },
+    "Selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрано"
+          }
+        }
+      }
+    },
     "Server": {
       "localizations": {
         "ru": {
@@ -4907,12 +6085,40 @@
         }
       }
     },
+    "Show Quick Picks": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать быстрый выбор"
+          }
+        }
+      }
+    },
     "Show off\nyour taste": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Покажи свой\nвкус"
+          }
+        }
+      }
+    },
+    "Show off\\nyour taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show off\\nyour taste"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покажи\\nсвой вкус"
           }
         }
       }
@@ -5014,6 +6220,17 @@
         }
       }
     },
+    "Sign in to sync your library": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войди, чтобы синхронизировать медиатеку"
+          }
+        }
+      }
+    },
     "Sign in to sync your library.": {
       "localizations": {
         "ru": {
@@ -5091,6 +6308,17 @@
         }
       }
     },
+    "Skip Non-Music Parts": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропускать не-музыку"
+          }
+        }
+      }
+    },
     "Skips talking intros and skits in music videos, using SponsorBlock's community data.": {
       "localizations": {
         "ru": {
@@ -5121,12 +6349,56 @@
         }
       }
     },
+    "Smart Crossfade": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Умный кроссфейд"
+          }
+        }
+      }
+    },
+    "Solid": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сплошной"
+          }
+        }
+      }
+    },
+    "Song": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Песня"
+          }
+        }
+      }
+    },
     "Song Details…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "О песне…"
+          }
+        }
+      }
+    },
+    "Song Title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название песни"
           }
         }
       }
@@ -5328,6 +6600,17 @@
         }
       }
     },
+    "Standard (64–96 kbps)": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стандартное (64–96 кбит/с)"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "ru": {
@@ -5402,6 +6685,17 @@
         }
       }
     },
+    "State Template": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаблон состояния"
+          }
+        }
+      }
+    },
     "Stats": {
       "localizations": {
         "ru": {
@@ -5428,6 +6722,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Стикер %@"
+          }
+        }
+      }
+    },
+    "Still listening, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё ещё слушаешь, %@?"
+          }
+        }
+      }
+    },
+    "Storage": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хранилище"
           }
         }
       }
@@ -5556,12 +6872,67 @@
         }
       }
     },
+    "Sync Albums": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизировать альбомы"
+          }
+        }
+      }
+    },
+    "Sync Artists": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизировать артистов"
+          }
+        }
+      }
+    },
+    "Sync Liked Songs": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизировать любимые песни"
+          }
+        }
+      }
+    },
     "Sync Likes to Last.fm": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Синхронизировать лайки с Last.fm"
+          }
+        }
+      }
+    },
+    "Sync Playlists": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизировать плейлисты"
+          }
+        }
+      }
+    },
+    "Sync Podcasts": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизировать подкасты"
           }
         }
       }
@@ -5632,6 +7003,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тапни, чтобы развернуть"
+          }
+        }
+      }
+    },
+    "Teal": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бирюзовый"
+          }
+        }
+      }
+    },
+    "Template": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаблон"
           }
         }
       }
@@ -5794,6 +7187,17 @@
         }
       }
     },
+    "Theme Mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тема"
+          }
+        }
+      }
+    },
     "This Month's Recap": {
       "localizations": {
         "ru": {
@@ -5844,6 +7248,28 @@
         }
       }
     },
+    "Token refresh failed — please login again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось обновить токен — войди снова."
+          }
+        }
+      }
+    },
+    "Top": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сверху"
+          }
+        }
+      }
+    },
     "Top Song": {
       "localizations": {
         "ru": {
@@ -5877,6 +7303,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Трек"
+          }
+        }
+      }
+    },
+    "Track Play History": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История прослушиваний"
+          }
+        }
+      }
+    },
+    "Track Search History": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История поиска"
           }
         }
       }
@@ -6045,6 +7493,28 @@
         }
       }
     },
+    "Turn Off Incognito": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выключить инкогнито"
+          }
+        }
+      }
+    },
+    "Turn On Incognito": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить инкогнито"
+          }
+        }
+      }
+    },
     "Turn on Track Play History in Settings to build your recap.": {
       "localizations": {
         "ru": {
@@ -6135,6 +7605,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обновить до %@"
+          }
+        }
+      }
+    },
+    "Update available": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступно обновление"
           }
         }
       }
@@ -6310,6 +7791,23 @@
         }
       }
     },
+    "Watch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смотреть"
+          }
+        }
+      }
+    },
     "Watching": {
       "localizations": {
         "ru": {
@@ -6340,6 +7838,61 @@
         }
       }
     },
+    "Welcome back, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С возвращением, %@"
+          }
+        }
+      }
+    },
+    "Well hello, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ну здравствуй, %@"
+          }
+        }
+      }
+    },
+    "What are we feeling, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что на душе, %@?"
+          }
+        }
+      }
+    },
+    "What are we playing, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что играем, %@?"
+          }
+        }
+      }
+    },
+    "What's the mood, %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какое настроение, %@?"
+          }
+        }
+      }
+    },
     "When off, searches and playback are not recorded locally.": {
       "localizations": {
         "ru": {
@@ -6356,6 +7909,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Почему через файл"
+          }
+        }
+      }
+    },
+    "Wi-Fi Only": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только по Wi-Fi"
           }
         }
       }
@@ -6521,6 +8085,17 @@
         }
       }
     },
+    "Your Playlists": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твои плейлисты"
+          }
+        }
+      }
+    },
     "Your Video": {
       "localizations": {
         "ru": {
@@ -6554,6 +8129,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Запуск Своей волны отменён."
+          }
+        }
+      }
+    },
+    "Your ears are waiting, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твои уши ждут, %@"
           }
         }
       }
@@ -6608,6 +8194,28 @@
         }
       }
     },
+    "daily discover": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ежедневные находки"
+          }
+        }
+      }
+    },
+    "dear listener": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "уважаемый"
+          }
+        }
+      }
+    },
     "from Downloads": {
       "localizations": {
         "ru": {
@@ -6624,6 +8232,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "из плейлиста"
+          }
+        }
+      }
+    },
+    "from your library": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "из твоей медиатеки"
+          }
+        }
+      }
+    },
+    "keep listening": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "продолжить слушать"
+          }
+        }
+      }
+    },
+    "listen again": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "послушать снова"
           }
         }
       }
@@ -6648,6 +8289,50 @@
         }
       }
     },
+    "music video": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "клип"
+          }
+        }
+      }
+    },
+    "new release": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "новый релиз"
+          }
+        }
+      }
+    },
+    "quick pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "быстрый выбор"
+          }
+        }
+      }
+    },
+    "quick picks": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "быстрый выбор"
+          }
+        }
+      }
+    },
     "s": {
       "localizations": {
         "ru": {
@@ -6664,6 +8349,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "cookie sp_dc"
+          }
+        }
+      }
+    },
+    "your playlist": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "твой плейлист"
           }
         }
       }
@@ -6884,1535 +8580,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "♫ Подожди немного"
-          }
-        }
-      }
-    },
-    "How are you, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Как поживаете, %@?"
-          }
-        }
-      }
-    },
-    "Good to see you, %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Рад видеть, %@"
-          }
-        }
-      }
-    },
-    "What are we playing, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Что играем, %@?"
-          }
-        }
-      }
-    },
-    "Ready when you are, %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Готов, когда ты, %@"
-          }
-        }
-      }
-    },
-    "Welcome back, %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "С возвращением, %@"
-          }
-        }
-      }
-    },
-    "Let's find something good, %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Найдём что-нибудь хорошее, %@"
-          }
-        }
-      }
-    },
-    "Still listening, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Всё ещё слушаешь, %@?"
-          }
-        }
-      }
-    },
-    "Hello again, %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Снова привет, %@"
-          }
-        }
-      }
-    },
-    "Music time, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Время музыки, %@?"
-          }
-        }
-      }
-    },
-    "How's the day going, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Как день, %@?"
-          }
-        }
-      }
-    },
-    "What's the mood, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Какое настроение, %@?"
-          }
-        }
-      }
-    },
-    "Pick a song, %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выбери песню, %@"
-          }
-        }
-      }
-    },
-    "Your ears are waiting, %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Твои уши ждут, %@"
-          }
-        }
-      }
-    },
-    "Fresh finds, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Свежие находки, %@?"
-          }
-        }
-      }
-    },
-    "Let's make some noise, %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пошумим, %@"
-          }
-        }
-      }
-    },
-    "Quiet or loud, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тихо или громко, %@?"
-          }
-        }
-      }
-    },
-    "One more track, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ещё один трек, %@?"
-          }
-        }
-      }
-    },
-    "Back for more, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ещё разок, %@?"
-          }
-        }
-      }
-    },
-    "Well hello, %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ну здравствуй, %@"
-          }
-        }
-      }
-    },
-    "What are we feeling, %@?": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Что на душе, %@?"
-          }
-        }
-      }
-    },
-    "dear listener": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "уважаемый"
-          }
-        }
-      }
-    },
-    "Couldn't load your homescreen": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось загрузить главный экран"
-          }
-        }
-      }
-    },
-    "Your Playlists": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Твои плейлисты"
-          }
-        }
-      }
-    },
-    "keep listening": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "продолжить слушать"
-          }
-        }
-      }
-    },
-    "quick picks": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "быстрый выбор"
-          }
-        }
-      }
-    },
-    "quick pick": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "быстрый выбор"
-          }
-        }
-      }
-    },
-    "listen again": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "послушать снова"
-          }
-        }
-      }
-    },
-    "music video": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "клип"
-          }
-        }
-      }
-    },
-    "new release": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "новый релиз"
-          }
-        }
-      }
-    },
-    "your playlist": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "твой плейлист"
-          }
-        }
-      }
-    },
-    "from your library": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "из твоей медиатеки"
-          }
-        }
-      }
-    },
-    "daily discover": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ежедневные находки"
-          }
-        }
-      }
-    },
-    "Podcast": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подкаст"
-          }
-        }
-      }
-    },
-    "Podcasts": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подкасты"
-          }
-        }
-      }
-    },
-    "Song": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Песня"
-          }
-        }
-      }
-    },
-    "Playlist": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Плейлист"
-          }
-        }
-      }
-    },
-    "Episode": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выпуск"
-          }
-        }
-      }
-    },
-    "Expands the list": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Разворачивает список"
-          }
-        }
-      }
-    },
-    "Design": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Оформление"
-          }
-        }
-      }
-    },
-    "Theme Mode": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тема"
-          }
-        }
-      }
-    },
-    "Player Style": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Стиль плеера"
-          }
-        }
-      }
-    },
-    "Player Background": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фон плеера"
-          }
-        }
-      }
-    },
-    "Library Layout": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вид медиатеки"
-          }
-        }
-      }
-    },
-    "Lyrics Alignment": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выравнивание текста"
-          }
-        }
-      }
-    },
-    "Home Background": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фон главной"
-          }
-        }
-      }
-    },
-    "Gradient": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Градиент"
-          }
-        }
-      }
-    },
-    "Choose Photo": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выбрать фото"
-          }
-        }
-      }
-    },
-    "Remove Photo": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Убрать фото"
-          }
-        }
-      }
-    },
-    "Custom Colours": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Свои цвета"
-          }
-        }
-      }
-    },
-    "Reset to Accent": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вернуть цвет акцента"
-          }
-        }
-      }
-    },
-    "Audio Normalization": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нормализация звука"
-          }
-        }
-      }
-    },
-    "Audio Quality": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Качество звука"
-          }
-        }
-      }
-    },
-    "Auto": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Авто"
-          }
-        }
-      }
-    },
-    "Gapless Playback": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Без пауз между треками"
-          }
-        }
-      }
-    },
-    "Smart Crossfade": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Умный кроссфейд"
-          }
-        }
-      }
-    },
-    "Download Quality": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Качество загрузки"
-          }
-        }
-      }
-    },
-    "Auto-Download New Episodes": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скачивать новые выпуски"
-          }
-        }
-      }
-    },
-    "Auto-Download on Like": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скачивать при лайке"
-          }
-        }
-      }
-    },
-    "Wi-Fi Only": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только по Wi-Fi"
-          }
-        }
-      }
-    },
-    "Opens your downloaded songs": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открывает скачанные песни"
-          }
-        }
-      }
-    },
-    "Hide Explicit Content": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скрывать нецензурное"
-          }
-        }
-      }
-    },
-    "Lyrics Providers": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Источники текстов"
-          }
-        }
-      }
-    },
-    "Show Quick Picks": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показывать быстрый выбор"
-          }
-        }
-      }
-    },
-    "Sync Albums": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронизировать альбомы"
-          }
-        }
-      }
-    },
-    "Sync Artists": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронизировать артистов"
-          }
-        }
-      }
-    },
-    "Sync Liked Songs": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронизировать любимые песни"
-          }
-        }
-      }
-    },
-    "Sync Playlists": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронизировать плейлисты"
-          }
-        }
-      }
-    },
-    "Sync Podcasts": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронизировать подкасты"
-          }
-        }
-      }
-    },
-    "Track Play History": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "История прослушиваний"
-          }
-        }
-      }
-    },
-    "Track Search History": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "История поиска"
-          }
-        }
-      }
-    },
-    "Skip Non-Music Parts": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пропускать не-музыку"
-          }
-        }
-      }
-    },
-    "Album Art": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Обложка"
-          }
-        }
-      }
-    },
-    "Artist Name": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Имя артиста"
-          }
-        }
-      }
-    },
-    "Song Title": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Название песни"
-          }
-        }
-      }
-    },
-    "Activity Name": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Название активности"
-          }
-        }
-      }
-    },
-    "Button 1 Label": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Текст кнопки 1"
-          }
-        }
-      }
-    },
-    "Button 2 Label": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Текст кнопки 2"
-          }
-        }
-      }
-    },
-    "Button 1 URL": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ссылка кнопки 1"
-          }
-        }
-      }
-    },
-    "Button 2 URL": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ссылка кнопки 2"
-          }
-        }
-      }
-    },
-    "Close Within": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скрыть через"
-          }
-        }
-      }
-    },
-    "Details Template": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Шаблон подробностей"
-          }
-        }
-      }
-    },
-    "State Template": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Шаблон состояния"
-          }
-        }
-      }
-    },
-    "Label": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Метка"
-          }
-        }
-      }
-    },
-    "Template": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Шаблон"
-          }
-        }
-      }
-    },
-    "Connected to Last.fm": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключено к Last.fm"
-          }
-        }
-      }
-    },
-    "Last.fm User": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пользователь Last.fm"
-          }
-        }
-      }
-    },
-    "Minimum Duration": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Минимальная длительность"
-          }
-        }
-      }
-    },
-    "Scrobble Delay": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Задержка скроббла"
-          }
-        }
-      }
-    },
-    "Connection error. Please try again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ошибка соединения. Попробуй ещё раз."
-          }
-        }
-      }
-    },
-    "Invalid scope or state mismatch.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Неверный scope или state."
-          }
-        }
-      }
-    },
-    "No browser available.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Браузер недоступен."
-          }
-        }
-      }
-    },
-    "Token refresh failed — please login again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось обновить токен — войди снова."
-          }
-        }
-      }
-    },
-    "Listening to {artist}": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Слушает {artist}"
-          }
-        }
-      }
-    },
-    "Equalizer On": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эквалайзер включён"
-          }
-        }
-      }
-    },
-    "Equalizer Off": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эквалайзер выключен"
-          }
-        }
-      }
-    },
-    "Custom": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Свой"
-          }
-        }
-      }
-    },
-    "Sign in to sync your library": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Войди, чтобы синхронизировать медиатеку"
-          }
-        }
-      }
-    },
-    "Not Signed In": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вход не выполнен"
-          }
-        }
-      }
-    },
-    "Update available": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Доступно обновление"
-          }
-        }
-      }
-    },
-    "Turn On Incognito": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Включить инкогнито"
-          }
-        }
-      }
-    },
-    "Turn Off Incognito": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выключить инкогнито"
-          }
-        }
-      }
-    },
-    "Guest": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Гость"
-          }
-        }
-      }
-    },
-    "Copy Report": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скопировать отчёт"
-          }
-        }
-      }
-    },
-    "Copied": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скопировано"
-          }
-        }
-      }
-    },
-    "Storage": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Хранилище"
-          }
-        }
-      }
-    },
-    "Default Blue": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синий по умолчанию"
-          }
-        }
-      }
-    },
-    "Amber": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Янтарный"
-          }
-        }
-      }
-    },
-    "Brown": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Коричневый"
-          }
-        }
-      }
-    },
-    "Cyan": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Голубой"
-          }
-        }
-      }
-    },
-    "Green": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Зелёный"
-          }
-        }
-      }
-    },
-    "Indigo": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Индиго"
-          }
-        }
-      }
-    },
-    "Lime": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Лаймовый"
-          }
-        }
-      }
-    },
-    "Orange": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Оранжевый"
-          }
-        }
-      }
-    },
-    "Pink": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Розовый"
-          }
-        }
-      }
-    },
-    "Purple": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фиолетовый"
-          }
-        }
-      }
-    },
-    "Teal": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бирюзовый"
-          }
-        }
-      }
-    },
-    "Light": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Светлая"
-          }
-        }
-      }
-    },
-    "Dark": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тёмная"
-          }
-        }
-      }
-    },
-    "Grid": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сетка"
-          }
-        }
-      }
-    },
-    "List": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Список"
-          }
-        }
-      }
-    },
-    "Solid": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сплошной"
-          }
-        }
-      }
-    },
-    "Immersive": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Погружение"
-          }
-        }
-      }
-    },
-    "Card": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Карточка"
-          }
-        }
-      }
-    },
-    "None": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нет"
-          }
-        }
-      }
-    },
-    "Left": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Слева"
-          }
-        }
-      }
-    },
-    "Center": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "По центру"
-          }
-        }
-      }
-    },
-    "Right": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Справа"
-          }
-        }
-      }
-    },
-    "High": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Высокое"
-          }
-        }
-      }
-    },
-    "Medium": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Среднее"
-          }
-        }
-      }
-    },
-    "Standard (64–96 kbps)": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Стандартное (64–96 кбит/с)"
-          }
-        }
-      }
-    },
-    "High (128–192 kbps)": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Высокое (128–192 кбит/с)"
-          }
-        }
-      }
-    },
-    "Background": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фон"
-          }
-        }
-      }
-    },
-    "Selected": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выбрано"
-          }
-        }
-      }
-    },
-    "Top": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сверху"
-          }
-        }
-      }
-    },
-    "Bottom": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Снизу"
-          }
-        }
-      }
-    },
-    "Import audio file": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Импорт аудиофайла"
-          }
-        }
-      }
-    },
-    "Music services, Discord, Last.fm and Listen Together live here.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Здесь живут музыкальные сервисы, Discord, Last.fm и Listen Together."
-          }
-        }
-      }
-    },
-    "Only the Home feed changes: a soft wash of the accent, your own two colours, or a photo blurred behind the cards.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Меняется только главная: мягкий оттенок акцента, свои два цвета или фото, размытое под карточками."
-          }
-        }
-      }
-    },
-    "No results found for \"%@\"": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ничего не найдено по запросу \"%@\""
           }
         }
       }
