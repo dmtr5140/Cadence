@@ -50,7 +50,7 @@ struct CanvasBackdrop: View {
                 playFile(cached, window: pick)
                 return
             }
-            guard let url = await CanvasYouTube.streamURL(for: pick.clipId) else { return }
+            guard let url = await CanvasYouTube.streamURL(for: pick.clipId), !Task.isCancelled else { return }
             CanvasClipCache.warm(key: "yt-" + pick.clipId, url: url)
             let player = AVPlayer(playerItem: AVPlayerItem(url: url))
             player.isMuted = true
@@ -68,7 +68,7 @@ struct CanvasBackdrop: View {
                 playFile(cached, window: pick)
                 return
             }
-            guard let url = await CanvasYouTube.streamURL(for: pick.clipId) else { return }
+            guard let url = await CanvasYouTube.streamURL(for: pick.clipId), !Task.isCancelled else { return }
             CanvasClipCache.warm(key: "yt-" + pick.clipId, url: url)
             let player = AVPlayer(playerItem: AVPlayerItem(url: url))
             player.isMuted = true
@@ -88,7 +88,7 @@ struct CanvasBackdrop: View {
         guard let url = await CanvasService.shared.canvas(videoId: videoId,
                                                           title: title,
                                                           artist: artist,
-                                                          album: album) else { return }
+                                                          album: album), !Task.isCancelled else { return }
 
         CanvasClipCache.warm(key: videoId, url: url)
         let item = AVPlayerItem(url: url)
@@ -139,7 +139,7 @@ struct CanvasBackdrop: View {
             try? await Task.sleep(for: .milliseconds(100))
             if Task.isCancelled { return }
         }
-        guard !Task.isCancelled, !didReportReady else { return }
+        guard !Task.isCancelled, self.player === player, player.currentItem?.status == .readyToPlay, !didReportReady else { return }
         didReportReady = true
         onReady()
     }

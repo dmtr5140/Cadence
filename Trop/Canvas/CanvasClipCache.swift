@@ -53,10 +53,9 @@ enum CanvasClipCache {
 
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
         URLSession.shared.downloadTask(with: request) { temp, response, _ in
-            lock.lock()
-            inFlight.remove(key)
-            lock.unlock()
-            guard let temp else { return }
+            defer { release(key) }
+            guard let temp, (response as? HTTPURLResponse)?.statusCode == 200,
+                  response?.mimeType?.hasPrefix("video/") == true || response?.mimeType == "application/octet-stream" else { return }
             if let expected = (response as? HTTPURLResponse)?.expectedContentLength,
                expected > 160 * 1024 * 1024 {
                 try? FileManager.default.removeItem(at: temp)
@@ -66,6 +65,46 @@ enum CanvasClipCache {
             try? FileManager.default.removeItem(at: target)
             try? FileManager.default.moveItem(at: temp, to: target)
         }.resume()
+    }
+
+    private static func reserve(_ key: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return inFlight.insert(key).inserted
+    }
+
+    private static func release(_ key: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        inFlight.remove(key)
+    }
+
+    /// Fetch only small complete files. HLS playback reuses the resolved URL.
+    static func prefetch(key: String, url: URL) async {
+        guard url.scheme == "https", url.pathExtension.lowercased() != "m3u8",
+              isEnabled, existing(for: key) == nil, reserve(key) else { return }
+        defer { release(key) }
+        let budget = min(12, SettingsStore.shared.cacheLimitMB) * 1024 * 1024
+        guard budget > 0 else { return }
+        var request = URLRequest(url: url, timeoutInterval: 12)
+        request.allowsCellularAccess = false
+        request.allowsExpensiveNetworkAccess = false
+        request.allowsConstrainedNetworkAccess = false
+        request.httpMethod = "HEAD"
+        do {
+            let (_, head) = try await URLSession.shared.data(for: request)
+            guard (head as? HTTPURLResponse)?.statusCode == 200,
+                  head.expectedContentLength > 0, head.expectedContentLength <= Int64(budget) else { return }
+            try Task.checkCancellation()
+            request.httpMethod = "GET"
+            let (temporary, response) = try await URLSession.shared.download(for: request)
+            defer { try? FileManager.default.removeItem(at: temporary) }
+            guard !Task.isCancelled, isEnabled, (response as? HTTPURLResponse)?.statusCode == 200,
+                  let size = try temporary.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+                  Int64(size) == head.expectedContentLength, size > 64 * 1024,
+                  response.mimeType?.hasPrefix("video/") == true || response.mimeType == "application/octet-stream" else { return }
+            try FileManager.default.moveItem(at: temporary, to: fileURL(for: key))
+        } catch { /* Playback can resolve the clip on demand. */ }
     }
 
     /// One download per clip, however many times the stage is rebuilt.

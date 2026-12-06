@@ -700,10 +700,11 @@ struct FullPlayerView: View {
         hasCanvas = false
         guard settings.showCanvas else { return }
         guard let id = np.videoId, !id.isEmpty else { return }
-        let cached = CanvasStore.url(for: id) != nil
         let url: URL?
-        if cached {
-            url = CanvasStore.url(for: id)
+        if let picked = CanvasStore.url(for: id) ?? CanvasClipCache.existing(for: id) {
+            url = picked
+        } else if CanvasStore.youTubePick(for: id) != nil {
+            url = nil
         } else {
             url = await CanvasService.shared.canvas(
                 videoId: id,

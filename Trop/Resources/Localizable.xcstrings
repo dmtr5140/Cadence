@@ -8583,6 +8583,26 @@
           }
         }
       }
+    },
+    "Preload next Canvas on Wi-Fi": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предзагружать следующий Canvas по Wi-Fi"
+          }
+        }
+      }
+    },
+    "Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one. Preloading fetches the next track's clip while this one plays, so it opens at once; it waits for Wi-Fi and needs the cache on.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immersive растягивает обложку за контролами. Card показывает её квадратом на одном цвете из обложки. Canvas проигрывает зацикленный клип альбома за плеером, когда он есть у трека. Предзагрузка качает клип следующего трека, пока играет этот, чтобы он открывался сразу; работает только по Wi-Fi и требует включённый кэш."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

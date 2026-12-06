@@ -64,6 +64,7 @@ struct ContentView: View {
                 .environment(scrollState)
                 .accessibilityAction(.escape, collapsePlayer)
             }
+        .background { CanvasPreloadObserver() }
         .onAppear { QuickAction.performPending() }
         .onChange(of: router.playerCollapseToken) { collapsePlayer() }
         .onChange(of: router.playerExpandToken) { expandPlayer() }

@@ -55,7 +55,7 @@ final class DownloadManager: ObservableObject {
 
     private let fileManager = FileManager.default
     private let pathMonitor = NWPathMonitor()
-    private var currentPath: NWPath?
+    @Published private var currentPath: NWPath?
     private var isReloading = false
     /// The current run of each download. `delete` drops the entry, so a run
     /// whose token is gone or replaced stops at its next check.
@@ -89,6 +89,11 @@ final class DownloadManager: ObservableObject {
         }
 
         Task { await reload() }
+    }
+
+    var allowsCanvasPreload: Bool {
+        guard let currentPath else { return false }
+        return currentPath.status == .satisfied && isOnWiFi && !currentPath.isExpensive && !currentPath.isConstrained
     }
 
     private var isOnWiFi: Bool {

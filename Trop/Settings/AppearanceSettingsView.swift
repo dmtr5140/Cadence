@@ -10,6 +10,7 @@ import SwiftUI
 
 struct AppearanceSettingsView: View {
     @Environment(SettingsStore.self) private var settings
+    @AppStorage("canvas.prefetch.wifi") private var preloadCanvas = true
     @State private var spotifyCookie = SpotifyCanvasSettings.sessionCookie ?? ""
     /// Home's own backdrop, edited here and read by the feed.
     private var background = HomeBackgroundStore.shared
@@ -124,6 +125,11 @@ struct AppearanceSettingsView: View {
                     Label("Canvas", systemImage: "play.rectangle.on.rectangle")
                 }
 
+                Toggle(isOn: $preloadCanvas) {
+                    Label("Preload next Canvas on Wi-Fi", systemImage: "arrow.down.circle")
+                }
+                .disabled(!settings.showCanvas || settings.cacheLimitMB == 0)
+
                 Toggle(isOn: $settings.canvasAutoFullscreen) {
                     Label("Canvas Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
                 }
@@ -131,7 +137,7 @@ struct AppearanceSettingsView: View {
             } header: {
                 Text("Player")
             } footer: {
-                Text("Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one.")
+                Text("Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one. Preloading fetches the next track's clip while this one plays, so it opens at once; it waits for Wi-Fi and needs the cache on.")
             }
 
             Section {
