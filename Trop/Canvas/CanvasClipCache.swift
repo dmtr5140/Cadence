@@ -55,7 +55,7 @@ enum CanvasClipCache {
         URLSession.shared.downloadTask(with: request) { temp, response, _ in
             defer { release(key) }
             guard let temp, (response as? HTTPURLResponse)?.statusCode == 200,
-                  response?.mimeType?.hasPrefix("video/") == true || response?.mimeType == "application/octet-stream" else { return }
+                  isClipType(response?.mimeType) else { return }
             if let expected = (response as? HTTPURLResponse)?.expectedContentLength,
                expected > 160 * 1024 * 1024 {
                 try? FileManager.default.removeItem(at: temp)
@@ -65,6 +65,13 @@ enum CanvasClipCache {
             try? FileManager.default.removeItem(at: target)
             try? FileManager.default.moveItem(at: temp, to: target)
         }.resume()
+    }
+
+    /// A clip, or a server that did not name a type at all. An HTML error
+    /// page is far under the size floor, so the length check already catches it.
+    private static func isClipType(_ mime: String?) -> Bool {
+        guard let mime else { return true }
+        return mime.hasPrefix("video/") || mime == "application/octet-stream"
     }
 
     private static func reserve(_ key: String) -> Bool {
@@ -102,8 +109,10 @@ enum CanvasClipCache {
             guard !Task.isCancelled, isEnabled, (response as? HTTPURLResponse)?.statusCode == 200,
                   let size = try temporary.resourceValues(forKeys: [.fileSizeKey]).fileSize,
                   Int64(size) == head.expectedContentLength, size > 64 * 1024,
-                  response.mimeType?.hasPrefix("video/") == true || response.mimeType == "application/octet-stream" else { return }
-            try FileManager.default.moveItem(at: temporary, to: fileURL(for: key))
+                  isClipType(response.mimeType) else { return }
+            let target = fileURL(for: key)
+            try? FileManager.default.removeItem(at: target)
+            try FileManager.default.moveItem(at: temporary, to: target)
         } catch { /* Playback can resolve the clip on demand. */ }
     }
 
