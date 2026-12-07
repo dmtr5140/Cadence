@@ -30,19 +30,18 @@ Yandex Music as well.
 | 📺 **Canvas** | The track's looping video behind the player: Spotify's own Canvas, Apple's motion artwork, a clip you pick yourself, or your own video from Photos. |
 | 🌊 **Your Wave** | A station built from your likes: what you play most comes first, then familiar artists, then discoveries. Two songs by one artist never sit back to back. |
 | 🔁 **Source fallback** | When YouTube refuses a track — region, age, deleted — the same song is looked up on the services that stream it themselves. |
-| 🎧 **Five services** | YouTube Music, SoundCloud, Yandex Music, Spotify and VK in one search, as a mix or one at a time. |
+| 🎧 **Three services, honestly counted** | YouTube Music, SoundCloud and Yandex Music in one search, as a mix or one at a time. |
 | 🧊 **Native iOS 26** | Liquid Glass controls, system menus, zoom transitions, and a player redrawn after Apple Music. |
 
 ## Where the music comes from
 
-| Service | Search and catalogue | Its own audio |
-| --- | --- | --- |
-| **YouTube Music** | yes, the app's home | yes |
-| **SoundCloud** | yes, no keys needed | yes, public tracks; Go+ is not unlocked |
-| **Yandex Music** | yes, with an account token | yes, with Yandex Plus; without it the catalogue and previews only |
-| **Spotify** | after signing in to the web player | no — matched onto YouTube, and the badge says so |
-| **VK** | after signing in | no — `audio.*` is closed to third-party apps |
-| **Apple Music** | planned, experimental | needs MusicKit, which sideloaded builds cannot use |
+| Service | Search and catalogue | Its own audio | In this build |
+| --- | --- | --- | --- |
+| **YouTube Music** | yes, the app's home | yes | search and playback |
+| **SoundCloud** | yes, no keys needed | yes, public tracks; Go+ is not unlocked | search and playback |
+| **Yandex Music** | yes, with an account token | yes, with Yandex Plus; without it the catalogue and previews only | search and playback |
+| **Spotify** | after signing in to the web player | no — matched onto YouTube, and the badge says so | used for Canvas and for falling back to a YouTube match, not listed as a search source |
+| **VK** | after signing in | no — `audio.*` is closed to third-party apps | sign-in only, not listed as a search source |
 
 Nothing is substituted silently: a track that plays from another service says which one.
 
@@ -95,7 +94,7 @@ Likes are the seed. The order is built from play counts: what you actually liste
 - **Siri and Shortcuts:** shuffle liked songs, play/pause, next song, search and play a song or artist.
 - **Widgets:** now playing, Quick Picks and monthly stats.
 - **Last.fm** and **ListenBrainz** scrobbling.
-- **Discord Rich Presence** (needs the Discord Social SDK, see [below](#discord-social-sdk)).
+- **Discord Rich Presence**: the bridge is in the code, but the proprietary SDK is not linked in release builds (see [below](#discord-rich-presence-and-the-gpl)).
 - **Links:** share a YouTube, YouTube Music or Shazam link into Cadence from any app.
 - **Look:** custom icons and accent colours, left-handed tab bar, VoiceOver, Reduce Motion.
 
@@ -136,25 +135,19 @@ You need Xcode.
 
 The IPA is written to `build/Cadence-<version>.ipa`. The version comes from `MARKETING_VERSION` in the Xcode project.
 
-### Discord Social SDK
+### Discord Rich Presence and the GPL
 
-Discord Rich Presence uses Discord's Social SDK, a proprietary binary that is not in this repository. Without it the app builds and runs, and Discord login shows an error.
+Cadence is GPLv3, and that is not a formality: a binary built from this source may
+not embed a proprietary component. Discord's Social SDK is exactly that, so the
+release build does **not** link it. `build_ipa.sh` links nothing proprietary and
+the workflow downloads nothing of the sort; Discord presence compiles as a stub and
+stays off, and Discord login reports an error instead of pretending.
 
-To enable it:
-1. Download `DiscordSocialSdk-<version>.zip` (the C++ one) from the Discord Developer Portal.
-2. Attach it to a release tagged `discord-sdk` in a **private** repository. A release in a public repository can be downloaded by anyone.
-   ```bash
-   gh release create discord-sdk --repo <owner>/<private-repo> DiscordSocialSdk-<version>.zip
-   ```
-3. Create a fine-grained personal access token with read-only **Contents** access to that private repository, then add it and the repository name to this repository's Actions settings:
-   ```bash
-   gh secret set DISCORD_SDK_TOKEN --repo <owner>/<repo>
-   ```
-   ```bash
-   gh variable set DISCORD_SDK_REPO --repo <owner>/<repo> --body <owner>/<private-repo>
-   ```
-   The workflow downloads the SDK from there. If it can't, the build continues without it and shows a warning.
-4. For a local build, put `discord_partner_sdk.xcframework` in `build/discord/`.
+If you build for yourself and accept the licence consequences of a local, private
+build, you can still place `discord_partner_sdk.xcframework` under `build/discord/`
+and link it by hand. Do not redistribute such a build: an IPA with the SDK inside
+is a GPL violation, and the licence also forbids adding a linking exception to
+cover it without the copyright holders' permission.
 
 ## Account risk
 

@@ -53,21 +53,37 @@ struct ServiceSession: Codable, Equatable {
 }
 
 enum ServiceSessionStore {
+    /// Tokens and cookies live in the Keychain: a session is a password, and
+    /// UserDefaults is a plain file inside the app container.
+    private static let store = SecureStore(service: "com.trop.service.sessions")
+
     private static func key(_ account: ServiceAccount) -> String {
         "service.session.v1.\(account.rawValue)"
     }
 
     static func session(_ account: ServiceAccount) -> ServiceSession? {
-        guard let data = UserDefaults.standard.data(forKey: key(account)) else { return nil }
-        return try? JSONDecoder().decode(ServiceSession.self, from: data)
+        if let data = try? store.load(for: key(account)),
+           let session = try? JSONDecoder().decode(ServiceSession.self, from: data) {
+            return session
+        }
+        // Sessions used to be written to UserDefaults in the clear; move the
+        // old one over and delete it.
+        guard let legacy = UserDefaults.standard.data(forKey: key(account)),
+              let session = try? JSONDecoder().decode(ServiceSession.self, from: legacy)
+        else { return nil }
+        save(session, for: account)
+        UserDefaults.standard.removeObject(forKey: key(account))
+        return session
     }
 
     static func save(_ session: ServiceSession, for account: ServiceAccount) {
         guard let data = try? JSONEncoder().encode(session) else { return }
-        UserDefaults.standard.set(data, forKey: key(account))
+        try? store.save(data, for: key(account))
+        UserDefaults.standard.removeObject(forKey: key(account))
     }
 
     static func clear(_ account: ServiceAccount) {
+        try? store.delete(for: key(account))
         UserDefaults.standard.removeObject(forKey: key(account))
     }
 

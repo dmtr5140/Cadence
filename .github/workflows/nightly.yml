@@ -33,28 +33,6 @@ jobs:
           path: build/ffmpeg-kit-xcframeworks
           key: ffmpeg-kit-${{ env.FFMPEG_KIT_TAG }}-arm64+sim-openssl-${{ runner.os }}
 
-      - name: Download Discord Social SDK
-        env:
-          # The SDK must not be public: it lives in a private repo (DISCORD_SDK_REPO)
-          # read with DISCORD_SDK_TOKEN. Without them this repo's own release is tried.
-          GH_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN || github.token }}
-          DISCORD_SDK_REPO: ${{ vars.DISCORD_SDK_REPO || github.repository }}
-        run: |
-          set -euo pipefail
-          ARCHIVE_DIR="$RUNNER_TEMP/discord-social-sdk-archive"
-          EXTRACT_PATH="$RUNNER_TEMP/discord-social-sdk"
-          rm -rf "$ARCHIVE_DIR" "$EXTRACT_PATH" build/discord
-          mkdir -p "$ARCHIVE_DIR" "$EXTRACT_PATH" build/discord
-          if ! gh release download discord-sdk --repo "$DISCORD_SDK_REPO" \
-              --pattern 'DiscordSocialSdk-*.zip' --dir "$ARCHIVE_DIR"; then
-            echo "::warning::Release 'discord-sdk' not found in $DISCORD_SDK_REPO - building without the Discord Social SDK."
-            exit 0
-          fi
-          unzip -q "$ARCHIVE_DIR"/DiscordSocialSdk-*.zip -d "$EXTRACT_PATH"
-          SDK_PATH="$(find "$EXTRACT_PATH" -type d -name 'discord_partner_sdk.xcframework' -print -quit)"
-          test -n "$SDK_PATH"
-          mv "$SDK_PATH" build/discord/discord_partner_sdk.xcframework
-
       - name: Build iOS IPA
         run: ./build_ipa.sh
         env:

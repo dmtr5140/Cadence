@@ -14,6 +14,10 @@ struct YandexSource: MusicSource {
     let id: SourceID = .yandex
 
     private static let tokenKey = "sources.yandex.token"
+    /// The token used to sit in UserDefaults in the clear. It is a Keychain
+    /// item now; the old entry is read once, moved, and erased.
+    private static let store = SecureStore(service: "com.trop.yandex.token")
+    private static let storeKey = "token"
     private static let api = "https://api.music.yandex.net"
     /// The community-known salt for the download-info signature. It has been
     /// stable for years; if it ever changes, streams answer 403 and the UI says
@@ -23,17 +27,26 @@ struct YandexSource: MusicSource {
     var isConfigured: Bool { Self.token != nil }
 
     static var token: String? {
-        let value = UserDefaults.standard.string(forKey: tokenKey)?
+        if let data = try? store.load(for: storeKey),
+           let value = String(data: data, encoding: .utf8),
+           !value.isEmpty {
+            return value
+        }
+        // One-time move out of the old plain-text entry.
+        let legacy = UserDefaults.standard.string(forKey: tokenKey)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        return (value?.isEmpty == false) ? value : nil
+        guard let legacy, !legacy.isEmpty else { return nil }
+        setToken(legacy)
+        return legacy
     }
 
     static func setToken(_ value: String) {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        UserDefaults.standard.removeObject(forKey: tokenKey)
         if trimmed.isEmpty {
-            UserDefaults.standard.removeObject(forKey: tokenKey)
+            try? store.delete(for: storeKey)
         } else {
-            UserDefaults.standard.set(trimmed, forKey: tokenKey)
+            try? store.save(Data(trimmed.utf8), for: storeKey)
         }
     }
 
