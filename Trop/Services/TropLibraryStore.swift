@@ -176,7 +176,8 @@ extension TropLibraryStore {
         // A guest-shaped answer lists nothing too: it must not unlike the whole library.
         guard !ids.isEmpty else { return }
         try await db.write { db in
-            var sql = "SELECT id FROM song WHERE liked = 1"
+            // Device files are never present in the remote YouTube playlist.
+            var sql = "SELECT id FROM song WHERE liked = 1 AND id NOT LIKE 'local:%'"
             sql += " AND id NOT IN (\(DatabaseService.placeholders(count: ids.count)))"
             sql += " AND modify_date < ?"
             let staleIds = try String.fetchAll(

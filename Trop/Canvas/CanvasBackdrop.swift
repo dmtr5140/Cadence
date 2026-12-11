@@ -29,8 +29,12 @@ struct CanvasBackdrop: View {
     var body: some View {
         ZStack {
             if let player {
-                CanvasPlayerLayer(player: player)
-                Color.black.opacity(dim)
+                CanvasPlayerLayer(player: player) {
+                    guard self.player === player, !didReportReady else { return }
+                    didReportReady = true
+                    onReady()
+                }
+                if didReportReady { Color.black.opacity(dim) }
             }
         }
         .allowsHitTesting(false)
@@ -41,7 +45,13 @@ struct CanvasBackdrop: View {
     private func load() async {
         stop()
         didReportReady = false
-        guard !videoId.isEmpty else { return }
+        guard !videoId.isEmpty, !LocalMusicStore.isLocal(videoId) else { return }
+
+        // A manual video file or URL must win over old cached automatic clips.
+        if let picked = CanvasStore.url(for: videoId) {
+            playLooping(picked)
+            return
+        }
 
         // A moment picked by hand wins over both automatic sources. Its link
         // expires between launches, so it is resolved here every time.
@@ -57,7 +67,6 @@ struct CanvasBackdrop: View {
             player.preventsDisplaySleepDuringVideoPlayback = false
             self.player = player
             playWindow(pick, on: player)
-            Task { await waitUntilPlayable(player) }
             return
         }
 
@@ -75,7 +84,6 @@ struct CanvasBackdrop: View {
             player.preventsDisplaySleepDuringVideoPlayback = false
             self.player = player
             playWindow(pick, on: player)
-            Task { await waitUntilPlayable(player) }
             return
         }
 
@@ -91,20 +99,7 @@ struct CanvasBackdrop: View {
                                                           album: album), !Task.isCancelled else { return }
 
         CanvasClipCache.warm(key: videoId, url: url)
-        let item = AVPlayerItem(url: url)
-        item.preferredForwardBufferDuration = 2
-        let queue = AVQueuePlayer()
-        queue.isMuted = true
-        queue.actionAtItemEnd = .advance
-        queue.preventsDisplaySleepDuringVideoPlayback = false
-        // The looper keeps the clip seamless; HLS clips from the catalogue are
-        // short VODs, so it loops the same way a local file would.
-        let loop = AVPlayerLooper(player: queue, templateItem: item)
-        queue.play()
-
-        player = queue
-        looper = loop
-        Task { await waitUntilPlayable(queue) }
+        playLooping(url)
     }
 
     /// A downloaded clip: the same looping window, no network at all.
@@ -114,12 +109,12 @@ struct CanvasBackdrop: View {
         player.preventsDisplaySleepDuringVideoPlayback = false
         self.player = player
         playWindow(pick, on: player)
-        Task { await waitUntilPlayable(player) }
     }
 
     /// A catalogue clip kept on disk: looped the way the stream is.
     private func playLooping(_ url: URL) {
         let item = AVPlayerItem(url: url)
+        if !url.isFileURL { item.preferredForwardBufferDuration = 2 }
         let queue = AVQueuePlayer()
         queue.isMuted = true
         queue.actionAtItemEnd = .advance
@@ -128,20 +123,6 @@ struct CanvasBackdrop: View {
         queue.play()
         player = queue
         looper = loop
-        Task { await waitUntilPlayable(queue) }
-    }
-
-    /// Waits for the item to become playable. The stage must not open on an
-    /// empty layer: the watcher tapped and got five seconds of black.
-    private func waitUntilPlayable(_ player: AVPlayer) async {
-        for _ in 0..<80 {
-            if player.currentItem?.status == .readyToPlay { break }
-            try? await Task.sleep(for: .milliseconds(100))
-            if Task.isCancelled { return }
-        }
-        guard !Task.isCancelled, self.player === player, player.currentItem?.status == .readyToPlay, !didReportReady else { return }
-        didReportReady = true
-        onReady()
     }
 
     private func stop() {
@@ -175,22 +156,39 @@ struct CanvasBackdrop: View {
 
 private struct CanvasPlayerLayer: UIViewRepresentable {
     let player: AVPlayer
+    let onReady: () -> Void
 
     func makeUIView(context: Context) -> PlayerView {
         let view = PlayerView()
         view.backgroundColor = .clear
         view.playerLayer.videoGravity = .resizeAspectFill
-        view.playerLayer.player = player
+        view.attach(player, onReady: onReady)
         return view
     }
 
     func updateUIView(_ view: PlayerView, context: Context) {
-        if view.playerLayer.player !== player {
-            view.playerLayer.player = player
-        }
+        view.attach(player, onReady: onReady)
     }
 
     final class PlayerView: UIView {
+        private var readiness: NSKeyValueObservation?
+        private var onReady: (() -> Void)?
+
+        func attach(_ player: AVPlayer, onReady: @escaping () -> Void) {
+            self.onReady = onReady
+            guard playerLayer.player !== player else { return }
+            readiness?.invalidate()
+            playerLayer.player = player
+            // An AVPlayerItem can be playable before its layer has a frame.
+            // KVO also handles streams that take longer than the old timeout.
+            readiness = playerLayer.observe(\.isReadyForDisplay, options: [.initial, .new]) { [weak self] _, _ in
+                Task { @MainActor [weak self] in
+                    guard let self, self.playerLayer.isReadyForDisplay else { return }
+                    self.onReady?()
+                }
+            }
+        }
+
         override static var layerClass: AnyClass { AVPlayerLayer.self }
 
         var playerLayer: AVPlayerLayer {

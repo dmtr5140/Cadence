@@ -72,40 +72,52 @@ enum ServiceSessionStore {
               let session = try? JSONDecoder().decode(ServiceSession.self, from: legacy)
         else { return nil }
         save(session, for: account)
-        UserDefaults.standard.removeObject(forKey: key(account))
         return session
     }
 
-    static func save(_ session: ServiceSession, for account: ServiceAccount) {
-        guard let data = try? JSONEncoder().encode(session) else { return }
-        try? store.save(data, for: key(account))
-        UserDefaults.standard.removeObject(forKey: key(account))
+    @discardableResult
+    static func save(_ session: ServiceSession, for account: ServiceAccount) -> Bool {
+        do {
+            let data = try JSONEncoder().encode(session)
+            try store.save(data, for: key(account))
+            UserDefaults.standard.removeObject(forKey: key(account))
+            return true
+        } catch {
+            // Preserve a legacy session when Keychain is temporarily unavailable.
+            return false
+        }
     }
 
-    static func clear(_ account: ServiceAccount) {
-        try? store.delete(for: key(account))
-        UserDefaults.standard.removeObject(forKey: key(account))
+    @discardableResult
+    static func clear(_ account: ServiceAccount) -> Bool {
+        do {
+            try store.delete(for: key(account))
+            UserDefaults.standard.removeObject(forKey: key(account))
+            return true
+        } catch {
+            return false
+        }
     }
 
     /// Pushes a fresh session into the source that actually uses it, so the
     /// next search does not need the user to retype anything.
-    static func apply(_ session: ServiceSession, to account: ServiceAccount) {
+    private static func apply(_ session: ServiceSession, to account: ServiceAccount) -> Bool {
         switch account {
         case .yandex:
-            if let token = session.token { YandexSource.setToken(token) }
+            if let token = session.token { return YandexSource.setToken(token) }
         case .soundcloud:
             if let id = session.token { SoundCloudSource.setClientID(id) }
         default:
             break
         }
+        return true
     }
 
-    static func adopt(_ outcome: ServiceLoginOutcome, for account: ServiceAccount, accountName: String? = nil) {
+    static func adopt(_ outcome: ServiceLoginOutcome, for account: ServiceAccount, accountName: String? = nil) -> Bool {
         var session = ServiceSession()
         session.token = outcome.token
         session.cookies = outcome.cookies
         session.accountName = accountName
-        save(session, for: account)
-        apply(session, to: account)
+        return save(session, for: account) && apply(session, to: account)
     }
 }

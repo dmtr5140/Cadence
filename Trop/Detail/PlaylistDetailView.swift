@@ -554,24 +554,26 @@ struct PlaylistDetailView: View {
 
     // MARK: - Import into Liked Songs
 
-    /// Each file is copied into the local library, then liked. The scope is
-    /// released per file, so a cancelled picker cannot leak it.
+    /// Persist the imported metadata and like together without a YouTube request.
     private func importIntoLiked(_ urls: [URL]) async {
         var failed: String?
         for url in urls {
-            let scoped = url.startAccessingSecurityScopedResource()
             do {
-                let entity = try await LocalMusicStore.shared.importFile(at: url)
-                if let item = [entity].toSongItems().first,
-                   !LikeStore.shared.isLiked(videoId: item.videoId) {
-                    await LikeStore.shared.toggle(song: item)
+                var entity = try await LocalMusicStore.shared.importFile(at: url)
+                entity.liked = true
+                do {
+                    _ = try await DatabaseService.shared.insert(entity)
+                } catch {
+                    LocalMusicStore.shared.discardImport(entity)
+                    throw error
                 }
             } catch {
+                if Task.isCancelled { break }
                 failed = error.localizedDescription
             }
-            if scoped { url.stopAccessingSecurityScopedResource() }
         }
         if let failed { editError = failed }
+        await LikeStore.shared.refresh()
         await viewModel.load()
     }
 
@@ -934,24 +936,38 @@ struct AddSongToPlaylistView: View {
         }
     }
 
-    /// Copies the picked files in, makes a song row for each and plays them
-    /// like any other track. The first one is added to the playlist right away;
-    /// the rest wait in the library list, since adding several at once would
-    /// close the sheet after the first.
     private func importFiles(_ urls: [URL]) async {
-        var first: SongEntity?
+        var added = false
+        var failure: String?
+        do {
+            try await PlaylistSongEdits.checkAllowsLocalFiles(playlistId)
+        } catch {
+            addError = error.localizedDescription
+            return
+        }
         for url in urls {
             do {
                 let song = try await LocalMusicStore.shared.importFile(at: url)
-                _ = try await DatabaseService.shared.insert(song)
-                if first == nil { first = song }
+                do {
+                    _ = try await DatabaseService.shared.insert(song)
+                } catch {
+                    LocalMusicStore.shared.discardImport(song)
+                    throw error
+                }
+                try await PlaylistSongEdits.add(songId: song.id, to: playlistId)
+                added = true
             } catch {
-                addError = error.localizedDescription
-                return
+                if Task.isCancelled { break }
+                failure = error.localizedDescription
             }
         }
-        guard let first else { return }
-        await addSong(first)
+        if added { await onDone() }
+        if let failure {
+            await loadSongs()
+            addError = failure
+        } else if added {
+            dismiss()
+        }
     }
 
     private func addSong(_ song: SongEntity) async {

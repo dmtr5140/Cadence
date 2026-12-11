@@ -119,20 +119,22 @@ enum CanvasStore {
     static func importVideo(from source: URL, for videoId: String) throws -> URL {
         var map = picks()
         var pick = map[videoId] ?? Pick()
-        if let old = pick.localFile { try? FileManager.default.removeItem(at: directory.appendingPathComponent(old)) }
-
-        let file = "\(videoId)-\(Int(Date().timeIntervalSince1970)).mov"
+        let old = pick.localFile
+        let file = "\(UUID().uuidString).mov"
         let destination = directory.appendingPathComponent(file)
-        if FileManager.default.fileExists(atPath: destination.path) {
-            try FileManager.default.removeItem(at: destination)
+        do {
+            try FileManager.default.copyItem(at: source, to: destination)
+        } catch {
+            try? FileManager.default.removeItem(at: destination)
+            throw error
         }
-        try FileManager.default.copyItem(at: source, to: destination)
 
         pick.localFile = file
         pick.remote = nil
         pick.youTube = nil
         map[videoId] = pick
         save(map)
+        if let old { try? FileManager.default.removeItem(at: directory.appendingPathComponent(old)) }
         return destination
     }
 

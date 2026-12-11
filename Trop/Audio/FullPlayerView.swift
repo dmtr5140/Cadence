@@ -699,7 +699,7 @@ struct FullPlayerView: View {
     private func showCanvasIfAvailable() async {
         hasCanvas = false
         guard settings.showCanvas else { return }
-        guard let id = np.videoId, !id.isEmpty else { return }
+        guard let id = np.videoId, !id.isEmpty, !LocalMusicStore.isLocal(id) else { return }
         let url: URL?
         if let picked = CanvasStore.url(for: id) ?? CanvasClipCache.existing(for: id) {
             url = picked
@@ -713,9 +713,8 @@ struct FullPlayerView: View {
                 album: np.albumTitle.isEmpty ? nil : np.albumTitle
             )
         }
-        guard id == np.videoId else { return }
-        // Every track here comes from YouTube, so its music video already
-        // exists. When Spotify and Apple Music have no clip, the middle of that
+        guard !Task.isCancelled, settings.showCanvas, id == np.videoId else { return }
+        // When Spotify and Apple Music have no clip, the middle of a YouTube
         // video plays instead — and the menu still offers another video or
         // another moment.
         // An auto-generated art track has no clip: drop a moment stored

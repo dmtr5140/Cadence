@@ -65,5 +65,6 @@ checks += [
 ]
 with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "main.swift"
-    path.write_text(source + "\n" + "\n".join(checks) + '\nprint("PASS: music links parse by shape, others are refused")\n')
+    networking = "#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\n"
+    path.write_text(networking + source + "\n" + "\n".join(checks) + '\nprint("PASS: music links parse by shape, others are refused")\n')
     subprocess.run([swift, str(path)], cwd=directory, check=True)

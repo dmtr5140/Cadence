@@ -102,12 +102,15 @@ struct SourcesSettingsView: View {
 
                     HStack {
                         Button("Save token") {
-                            YandexSource.setToken(yandexToken)
-                            yandexStatus = nil
+                            yandexStatus = YandexSource.setToken(yandexToken)
+                                ? nil : String(localized: "Could not save the session to Keychain.")
                         }
                         Spacer()
                         Button(isChecking ? "Checking…" : "Check") {
-                            YandexSource.setToken(yandexToken)
+                            guard YandexSource.setToken(yandexToken) else {
+                                yandexStatus = String(localized: "Could not save the session to Keychain.")
+                                return
+                            }
                             isChecking = true
                             Task {
                                 defer { Task { @MainActor in isChecking = false } }

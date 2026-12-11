@@ -821,6 +821,16 @@
         }
       }
     },
+    "Audio files can only be added to local playlists or Liked Songs.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аудиофайлы можно добавить только в локальные плейлисты или «Любимые»."
+          }
+        }
+      }
+    },
     "Audio Normalization": {
       "extractionState": "manual",
       "localizations": {
@@ -1837,6 +1847,16 @@
         }
       }
     },
+    "Could not clear the session from Keychain.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить сеанс из Связки ключей."
+          }
+        }
+      }
+    },
     "Could not open the media library.": {
       "extractionState": "manual",
       "localizations": {
@@ -1884,6 +1904,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось прочитать файл"
+          }
+        }
+      }
+    },
+    "Could not save the session to Keychain.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить сеанс в Связке ключей."
           }
         }
       }
@@ -6963,6 +6993,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Система"
+          }
+        }
+      }
+    },
+    "This file does not contain a readable audio track.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В файле нет аудиодорожки, которую можно прочитать."
           }
         }
       }

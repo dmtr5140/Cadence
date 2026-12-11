@@ -23,21 +23,7 @@ struct CanvasStage<Accessory: View>: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            // Black only until the clip can draw; before that the sleeve, blown
-            // up and blurred, so opening the stage never shows a black screen.
-            Group {
-                if !ready, let cover {
-                    cover
-                        .resizable()
-                        .scaledToFill()
-                        .blur(radius: 42)
-                        .overlay(Color.black.opacity(0.45))
-                } else {
-                    Color.black
-                }
-            }
-            .ignoresSafeArea()
-
+            Color.black.ignoresSafeArea()
             CanvasBackdrop(
                 videoId: videoId,
                 title: title,
@@ -48,8 +34,20 @@ struct CanvasStage<Accessory: View>: View {
                     withAnimation(.easeOut(duration: 0.4)) { ready = true }
                 }
             )
-            .opacity(ready ? 1 : 0)
             .ignoresSafeArea()
+
+            // Keep the layer attached and drawing behind the cover until the
+            // first frame arrives. A hidden layer need not render a frame.
+            if !ready, let cover {
+                cover
+                    .resizable()
+                    .scaledToFill()
+                    .blur(radius: 42)
+                    .overlay(Color.black.opacity(0.45))
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
 
             LinearGradient(
                 colors: [.clear, .black.opacity(0.55)],

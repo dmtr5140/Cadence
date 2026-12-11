@@ -12,11 +12,24 @@ import Foundation
 /// using `MutationService`. Callers reload the playlist afterwards, which
 /// rewrites the local song list.
 enum PlaylistSongEdits {
+    private enum LocalFilesError: LocalizedError {
+        case syncedPlaylist
+
+        var errorDescription: String? {
+            String(localized: "Audio files can only be added to local playlists or Liked Songs.")
+        }
+    }
+
+    static func checkAllowsLocalFiles(_ playlistId: String) async throws {
+        if try await isSynced(playlistId) { throw LocalFilesError.syncedPlaylist }
+    }
+
     static func add(songId: String, to playlistId: String) async throws {
         guard try await isSynced(playlistId) else {
             try await SyncBridge.mutations.addToPlaylist(playlistId: playlistId, songId: songId)
             return
         }
+        guard !LocalMusicStore.isLocal(songId) else { throw LocalFilesError.syncedPlaylist }
         _ = try await InnerTubeClient.tropShared.editPlaylist(
             playlistId: bareId(playlistId),
             actions: PlaylistEditAction.dictionaries([.addVideo(videoId: songId)])

@@ -19,13 +19,21 @@ final class LocalMusicStore {
     static let shared = LocalMusicStore()
 
     /// Prefix that marks a song row as a file on this device.
-    static let idPrefix = "local:"
+    nonisolated static let idPrefix = "local:"
+
+    private enum ImportError: LocalizedError {
+        case noAudio
+
+        var errorDescription: String? {
+            String(localized: "This file does not contain a readable audio track.")
+        }
+    }
 
     private let fileManager = FileManager.default
 
     private init() {}
 
-    static func isLocal(_ videoId: String) -> Bool {
+    nonisolated static func isLocal(_ videoId: String) -> Bool {
         videoId.hasPrefix(idPrefix)
     }
 
@@ -57,18 +65,21 @@ final class LocalMusicStore {
         let fileName = "\(uuid).\(ext)"
         let destination = directory.appendingPathComponent(fileName)
 
-        if fileManager.fileExists(atPath: destination.path) {
-            try fileManager.removeItem(at: destination)
-        }
+        var keepCopy = false
+        defer { if !keepCopy { try? fileManager.removeItem(at: destination) } }
         try fileManager.copyItem(at: source, to: destination)
 
         let asset = AVURLAsset(url: destination)
+        guard let tracks = try? await asset.loadTracks(withMediaType: .audio), !tracks.isEmpty else {
+            try Task.checkCancellation()
+            throw ImportError.noAudio
+        }
         var seconds = 0
         var title = source.deletingPathExtension().lastPathComponent
         var artist: String?
 
         if let duration = try? await asset.load(.duration) {
-            seconds = Int(CMTimeGetSeconds(duration).rounded())
+            seconds = LocalAudioDuration.seconds(CMTimeGetSeconds(duration))
         }
 
         // Tags first: a file named "01 - track.mp3" is rarely the real title.
@@ -87,6 +98,8 @@ final class LocalMusicStore {
             }
         }
 
+        try Task.checkCancellation()
+        keepCopy = true
         let now = Date()
         return SongEntity(
             id: Self.idPrefix + fileName,
@@ -106,6 +119,12 @@ final class LocalMusicStore {
             createDate: now,
             modifyDate: now
         )
+    }
+
+    /// Rolls back a new copy if no database row could be written for it.
+    func discardImport(_ song: SongEntity) {
+        guard let file = url(for: song.id) else { return }
+        try? fileManager.removeItem(at: file)
     }
 
     /// Files kept on disk. Used to clean up rows whose file is gone.

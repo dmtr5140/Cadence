@@ -150,8 +150,14 @@ struct ServiceAccountsView: View {
             message = String(localized: "YouTube Music: session cleared")
             return
         }
-        ServiceSessionStore.clear(account)
-        if account == .yandex { YandexSource.setToken("") }
+        if account == .yandex, !YandexSource.setToken("") {
+            message = String(localized: "Could not clear the session from Keychain.")
+            return
+        }
+        guard ServiceSessionStore.clear(account) else {
+            message = String(localized: "Could not clear the session from Keychain.")
+            return
+        }
         message = String(localized: "\(account.title): session cleared")
     }
 
@@ -211,7 +217,10 @@ struct ServiceAccountsView: View {
             var session = ServiceSession()
             session.token = nil
             session.cookies = ["sp_dc": cookie]
-            ServiceSessionStore.save(session, for: account)
+            guard ServiceSessionStore.save(session, for: account) else {
+                message = String(localized: "Could not save the session to Keychain.")
+                return
+            }
             message = String(localized: "Done: Spotify connected")
             return
         }
@@ -219,7 +228,10 @@ struct ServiceAccountsView: View {
             var session = ServiceSession()
             session.cookies = outcome.cookies
             if let id = outcome.cookies["client_id"] { session.token = id }
-            ServiceSessionStore.save(session, for: account)
+            guard ServiceSessionStore.save(session, for: account) else {
+                message = String(localized: "Could not save the session to Keychain.")
+                return
+            }
             message = String(localized: "Done: SoundCloud connected")
             return
         }
@@ -227,7 +239,10 @@ struct ServiceAccountsView: View {
             message = String(localized: "\(account.title): sign-in did not finish")
             return
         }
-        ServiceSessionStore.adopt(outcome, for: account)
+        guard ServiceSessionStore.adopt(outcome, for: account) else {
+            message = String(localized: "Could not save the session to Keychain.")
+            return
+        }
         message = String(localized: "Done: \(account.title) connected")
     }
 

@@ -24,7 +24,7 @@ class LikeStore: ObservableObject {
     }
 
     func refresh() async {
-        let ids = (try? await DatabaseService.shared.fetchLikedSongIds()) ?? []
+        guard let ids = try? await DatabaseService.shared.fetchLikedSongIds() else { return }
         liked = Dictionary(ids.map { ($0, true) }, uniquingKeysWith: { first, _ in first })
     }
 
@@ -37,6 +37,15 @@ class LikeStore: ObservableObject {
         liked = updated
 
         do {
+            if LocalMusicStore.isLocal(videoId) {
+                try await DatabaseService.shared.write { db in
+                    try db.execute(
+                        sql: "UPDATE song SET liked = ?, modify_date = ? WHERE id = ?",
+                        arguments: [target, Date(), videoId]
+                    )
+                }
+                return
+            }
             if target {
                 try await SyncBridge.mutations.likeSong(videoId: videoId)
                 // The download must not hold up the like (the widget heart waits on toggle).

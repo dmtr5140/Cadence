@@ -40,13 +40,19 @@ struct YandexSource: MusicSource {
         return legacy
     }
 
-    static func setToken(_ value: String) {
+    @discardableResult
+    static func setToken(_ value: String) -> Bool {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        UserDefaults.standard.removeObject(forKey: tokenKey)
-        if trimmed.isEmpty {
-            try? store.delete(for: storeKey)
-        } else {
-            try? store.save(Data(trimmed.utf8), for: storeKey)
+        do {
+            if trimmed.isEmpty {
+                try store.delete(for: storeKey)
+            } else {
+                try store.save(Data(trimmed.utf8), for: storeKey)
+            }
+            UserDefaults.standard.removeObject(forKey: tokenKey)
+            return true
+        } catch {
+            return false
         }
     }
 
