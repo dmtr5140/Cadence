@@ -76,6 +76,11 @@ import UIKit
         fatalError("Screenshot collection did not acknowledge " + phase)
     }
 }
+// This offline fixture exercises player transitions, not Canvas networking.
+@MainActor struct CanvasPreloadObserver: View {
+    var body: some View { EmptyView() }
+}
+
 @Observable @MainActor final class SettingsStore {
     static let shared = SettingsStore()
     enum Background { case solid, gradient }
@@ -298,5 +303,7 @@ finally:
             app_process.terminate()
         app_process.wait(timeout=15)
         app_log.close()
-    run("xcrun", "simctl", "shutdown", device)
-    run("xcrun", "simctl", "delete", device)
+    # A compile failure leaves the device shut down already. Still delete it,
+    # and don't let simctl's cleanup error hide the original failure.
+    for action in ("shutdown", "delete"):
+        subprocess.run(["xcrun", "simctl", action, device], check=False, capture_output=True)
