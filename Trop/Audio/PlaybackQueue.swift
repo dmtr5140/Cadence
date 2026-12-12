@@ -73,6 +73,7 @@ enum PlaybackQueue {
             NowPlaying.shared.setQueue([song], startIndex: 0)
             Task { try? await PlaybackManager.shared.resolveAndPlay(videoId: song.videoId) }
         }
+        guard SourceRegistry.shared.usesYouTube, !song.videoId.contains(":") else { return }
         let np = NowPlaying.shared
         let bloomId = np.radioBloom.id + 1
         np.radioBloom = RadioBloomEvent(id: bloomId, isLoading: true)
@@ -101,7 +102,8 @@ enum PlaybackQueue {
                 log.error("Playback failed: \(error)")
                 return
             }
-            guard let radio = try? await PersonalizationService.shared.fetchRadio(videoId: song.videoId),
+            guard SourceRegistry.shared.usesYouTube, !song.videoId.contains(":"),
+                  let radio = try? await PersonalizationService.shared.fetchRadio(videoId: song.videoId),
                   radio.songs.count > 1,
                   NowPlaying.shared.videoId == song.videoId else { return }
             let (songs, index) = available(preservingArtists(radio.songs, over: NowPlaying.shared.queueSongs), startIndex: radio.currentIndex)

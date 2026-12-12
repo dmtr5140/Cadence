@@ -76,11 +76,7 @@ struct SongRowView: View {
                     .foregroundColor(.primary)
                     .lineLimit(1)
 
-                if let kind = SourceBadge.kind(for: song.videoId) {
-                    SourceBadge(kind: kind, compact: true)
-                        .padding(.vertical, 1)
-                        .accessibilityLabel(Text("Found in \(kind.title)"))
-                }
+                SongSourceBadges(song: song, duration: durations.effectiveDuration(known: song.duration))
 
                 Text(song.subtitleLine(duration: durations.effectiveDuration(known: song.duration)))
                     .font(.caption)

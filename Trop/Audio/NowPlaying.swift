@@ -491,6 +491,7 @@ final class NowPlaying {
     /// Continues playback with a radio queue built from the last song when the
     /// queue runs out and "Autoplay Similar" is enabled.
     private func autoplaySimilar(from videoId: String) {
+        guard SourceRegistry.shared.usesYouTube, !videoId.contains(":") else { isPlaying = false; return }
         Task {
             do {
                 let radio = try await PersonalizationService.shared.fetchRadio(videoId: videoId)

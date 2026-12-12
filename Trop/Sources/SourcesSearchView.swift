@@ -30,7 +30,7 @@ struct SourcesSearchView: View {
 
                 if registry.mode == .only {
                     Picker("Service", selection: $registry.only) {
-                        ForEach(SourceID.allCases.filter { $0.isAvailable && $0 != .youtube }) { id in
+                        ForEach(SourceID.allCases.filter(\.isAvailable)) { id in
                             Text(id.title).tag(id)
                         }
                     }
@@ -86,8 +86,7 @@ struct SourcesSearchView: View {
         .onChange(of: query) { _, value in
             schedule(value)
         }
-        .onChange(of: registry.mode) { _, _ in schedule(query) }
-        .onChange(of: registry.only) { _, _ in schedule(query) }
+        .onChange(of: registry.searchSourceIDs) { _, _ in schedule(query) }
         .onDisappear { searchTask?.cancel() }
     }
 
@@ -135,7 +134,7 @@ private struct SourceTrackRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1)
                 Text(track.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                SourceBadge(kind: .service(track.source), compact: true)
+                SongSourceBadges(track: track)
             }
 
             Spacer()

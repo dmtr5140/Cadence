@@ -3,8 +3,8 @@
 // Trop
 //
 // Which services are on, what they need, and what they cannot do. The notes
-// are the honest part: Yandex needs Plus, Spotify has no stream, VK has no
-// access, Apple Music hands playback to the system player.
+// describe the services’ limits: Yandex needs Plus, Spotify and VK are
+// integrations rather than playable catalogues.
 //
 
 import SwiftUI
@@ -42,7 +42,7 @@ struct SourcesSettingsView: View {
 
                 if registry.mode == .only {
                     Picker("Service", selection: $registry.only) {
-                        ForEach(SourceID.allCases.filter { $0.isAvailable && $0 != .youtube }) { id in
+                        ForEach(SourceID.allCases.filter(\.isAvailable)) { id in
                             Text(id.title).tag(id)
                         }
                     }
@@ -50,22 +50,26 @@ struct SourcesSettingsView: View {
             } header: {
                 Text("Search")
             } footer: {
-                Text("Mixed queries every service that is on and shuffles the results; Only One asks just the chosen one.")
+                Text("Mixed keeps the other enabled services in search. Only One uses just the selected catalogue.")
             }
 
             Section {
-                Picker("Base service", selection: Binding(
-                    get: { registry.base },
-                    set: { registry.setBase($0) }
-                )) {
-                    ForEach(SourceID.allCases.filter(\.isAvailable)) { id in
-                        Text(id.title).tag(id)
+                if registry.mode == .mixed {
+                    Picker("Base service", selection: Binding(
+                        get: { registry.base },
+                        set: { registry.setBase($0) }
+                    )) {
+                        ForEach(SourceID.allCases.filter(\.isAvailable)) { id in
+                            Text(id.title).tag(id)
+                        }
                     }
+                } else {
+                    LabeledContent("Base service", value: registry.primary.title)
                 }
             } header: {
                 Text("Base service")
             } footer: {
-                Text("The base service answers first and its rows come before everyone else's. YouTube Music stays underneath as the second choice unless it is switched off.")
+                Text("The base service supplies Home and Explore. If you pick SoundCloud or Yandex Music, YouTube Music can still appear below it in search.")
             }
 
             Section {
@@ -75,10 +79,11 @@ struct SourcesSettingsView: View {
                 )) {
                     Text("YouTube Music")
                 }
+                .disabled(!registry.canDisable(.youtube))
             } header: {
                 Text("Built in")
             } footer: {
-                Text("YouTube Music is the app's own catalogue: home, library and covers come from it. With it off, the Search tab asks the services instead, and the catalogue screens stay empty until it is back on.")
+                Text("Turning off YouTube Music does not delete your library or downloads. Its online tracks won’t play while it is off.")
             }
 
             Section {
@@ -88,6 +93,7 @@ struct SourcesSettingsView: View {
                 )) {
                     Text("SoundCloud")
                 }
+                .disabled(!registry.canDisable(.soundcloud))
 
                 if registry.isEnabled(.soundcloud) {
                     TextField("client_id (optional)", text: $soundCloudID)
@@ -118,6 +124,7 @@ struct SourcesSettingsView: View {
                 )) {
                     Text("Yandex Music")
                 }
+                .disabled(!registry.canDisable(.yandex))
 
                 if registry.isEnabled(.yandex) {
                     SecureField("OAuth token", text: $yandexToken)

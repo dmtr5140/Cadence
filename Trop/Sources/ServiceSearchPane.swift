@@ -11,6 +11,7 @@ import SwiftUI
 
 struct ServiceSearchPane: View {
     private let registry = SourceRegistry.shared
+    private let router = AppRouter.shared
 
     @State private var query = ""
     @State private var sections: [SourceRegistry.SourceSection] = []
@@ -37,6 +38,7 @@ struct ServiceSearchPane: View {
                             sectionHeader(section)
                             ForEach(section.tracks) { track in
                                 Button {
+                                    fieldFocused = false
                                     Task { await SourcePlayback.play(section.tracks, at: section.tracks.firstIndex(of: track) ?? 0) }
                                 } label: {
                                     ServiceTrackRow(track: track)
@@ -49,7 +51,7 @@ struct ServiceSearchPane: View {
                             failuresBlock
                         }
 
-                        if sections.isEmpty && !isSearching && !query.isEmpty {
+                        if sections.isEmpty && !isSearching && query.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2, failures.isEmpty {
                             Text("Nothing found")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -72,7 +74,22 @@ struct ServiceSearchPane: View {
             .background(Color.clear)
         }
         .onChange(of: query) { _, value in schedule(value) }
+        .onChange(of: registry.searchSourceIDs) { _, _ in schedule(query) }
+        .onChange(of: router.pendingSearchQuery) { consumeRequests() }
+        .onChange(of: router.focusSearchField) { consumeRequests() }
+        .onAppear { consumeRequests() }
         .onDisappear { searchTask?.cancel() }
+    }
+
+    private func consumeRequests() {
+        if let pending = router.pendingSearchQuery {
+            router.pendingSearchQuery = nil
+            if query == pending { schedule(pending) } else { query = pending }
+        }
+        if router.focusSearchField {
+            router.focusSearchField = false
+            fieldFocused = true
+        }
     }
 
     // MARK: - Pieces
@@ -146,9 +163,9 @@ struct ServiceSearchPane: View {
             Image(systemName: "dot.radiowaves.left.and.right")
                 .font(.system(size: 34, weight: .light))
                 .foregroundStyle(.secondary)
-            Text("YouTube Music is off")
+            Text("Search across sources")
                 .font(.headline)
-            Text("Search asks the services you turned on, starting with the base one.")
+            Text("Search results are grouped by service, with the primary service first.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -169,17 +186,20 @@ struct ServiceSearchPane: View {
             isSearching = false
             return
         }
+        sections = []
+        failures = [:]
         isSearching = true
         searchTask = Task {
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
-            let result = await registry.searchGrouped(trimmed, limit: 25)
-            guard !Task.isCancelled else { return }
-            await MainActor.run {
-                sections = result.sections
-                failures = result.failures
-                isSearching = false
+            let result = await registry.searchGrouped(trimmed) { partial, errors in
+                sections = partial
+                failures = errors
             }
+            guard !Task.isCancelled else { return }
+            sections = result.sections
+            failures = result.failures
+            isSearching = false
         }
     }
 }
@@ -201,7 +221,7 @@ private struct ServiceTrackRow: View {
                 Text(track.title)
                     .font(.subheadline.weight(.medium))
                     .lineLimit(1)
-                SourceBadge(kind: .service(track.source), compact: true)
+                SongSourceBadges(track: track)
                 Text(track.artist)
                     .font(.caption)
                     .foregroundStyle(.secondary)

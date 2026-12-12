@@ -17,7 +17,7 @@ struct YouTubeGridItemView: View {
     @State private var durations = DurationResolver()
     static let artworkSize: CGFloat = DesignTokens.artLarge
     /// Fixed so captions of one or two lines keep a carousel's cards aligned.
-    static let cardHeight: CGFloat = 220
+    static let cardHeight: CGFloat = 232
 
     private var videoId: String? {
         switch item {
@@ -112,6 +112,9 @@ struct YouTubeGridItemView: View {
                     .lineLimit(2)
                     .multilineTextAlignment(isArtist ? .center : .leading)
 
+                if case .song(let song) = item {
+                    SongSourceBadges(song: song, duration: durations.effectiveDuration(known: song.duration))
+                }
                 let subtitle = subtitleText
                 if case .artist(let artist) = item {
                     ArtistKindLabel(name: artist.name)
@@ -189,6 +192,9 @@ struct YouTubeListItemView: View {
                     .foregroundStyle(.primary)
                     .lineLimit(1)
 
+                if case .song(let song) = item {
+                    SongSourceBadges(song: song, duration: durations.effectiveDuration(known: song.duration))
+                }
                 if !subtitle.isEmpty {
                     Text(subtitle)
                         .font(.subheadline)

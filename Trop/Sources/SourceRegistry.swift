@@ -27,91 +27,60 @@ final class SourceRegistry {
     private static let youtubeKey = "sources.youtube.enabled.v1"
     private static let baseKey = "sources.base.v1"
 
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
+    private(set) var selection: SourceSelection {
+        didSet {
+            defaults.set(selection.enabled.filter { $0 != .youtube }.map(\.rawValue).sorted(), forKey: Self.enabledKey)
+            defaults.set(selection.enabled.contains(.youtube), forKey: Self.youtubeKey)
+            defaults.set(selection.base.rawValue, forKey: Self.baseKey)
+            defaults.set(selection.only.rawValue, forKey: Self.onlyKey)
+            defaults.set(mode.rawValue, forKey: Self.modeKey)
+        }
+    }
 
-    private(set) var enabled: Set<SourceID>
-    /// YouTube Music is the app's own catalogue, not a `MusicSource`, but it is
-    /// a service like the others in one respect: it can be turned off, and then
-    /// the app leans on the ones that stream.
-    private(set) var youtubeEnabled: Bool
-    /// The service asked first. Its rows come before every other service's.
-    private(set) var base: SourceID {
-        didSet { defaults.set(base.rawValue, forKey: Self.baseKey) }
-    }
     var mode: Mode {
-        didSet { defaults.set(mode.rawValue, forKey: Self.modeKey) }
+        get { selection.onlyOne ? .only : .mixed }
+        set { selection.onlyOne = newValue == .only }
     }
-    /// The one service used when `mode == .only`.
     var only: SourceID {
-        didSet { defaults.set(only.rawValue, forKey: Self.onlyKey) }
+        get { selection.only }
+        set { selection.setOnly(newValue) }
     }
+    var base: SourceID { selection.base }
+    var primary: SourceID { selection.active[0] }
+    var usesYouTube: Bool { selection.active.contains(.youtube) }
+    var searchSourceIDs: [SourceID] { selection.active }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let raw = defaults.stringArray(forKey: Self.enabledKey)
+        var enabled = Set((raw ?? [SourceID.soundcloud.rawValue]).compactMap(SourceID.init(rawValue:)))
+        enabled.remove(.youtube)
+        if defaults.object(forKey: Self.youtubeKey) as? Bool ?? true { enabled.insert(.youtube) }
+        let base = defaults.string(forKey: Self.baseKey).flatMap(SourceID.init(rawValue:)) ?? .youtube
+        let only = defaults.string(forKey: Self.onlyKey).flatMap(SourceID.init(rawValue:)) ?? .soundcloud
+        selection = SourceSelection(enabled: enabled, base: base, only: only,
+                                    onlyOne: defaults.string(forKey: Self.modeKey) == Mode.only.rawValue)
+    }
+
+    func isEnabled(_ id: SourceID) -> Bool { selection.enabled.contains(id) }
+    func canDisable(_ id: SourceID) -> Bool { selection.enabled.count > 1 || !isEnabled(id) }
+    func setEnabled(_ id: SourceID, _ value: Bool) { selection.setEnabled(id, value) }
+    func setBase(_ id: SourceID) { selection.setBase(id) }
 
     let providers: [any MusicSource] = [SoundCloudSource(), YandexSource()]
-
-    private init() {
-        let raw = defaults.stringArray(forKey: Self.enabledKey) ?? []
-        let stored = Set(raw.compactMap(SourceID.init(rawValue:)))
-        enabled = stored.isEmpty ? [.soundcloud] : stored
-        mode = Mode(rawValue: defaults.string(forKey: Self.modeKey) ?? "") ?? .mixed
-        only = SourceID(rawValue: defaults.string(forKey: Self.onlyKey) ?? "") ?? .soundcloud
-        youtubeEnabled = defaults.object(forKey: Self.youtubeKey) as? Bool ?? true
-        base = SourceID(rawValue: defaults.string(forKey: Self.baseKey) ?? "") ?? .youtube
-    }
-
-    func isEnabled(_ id: SourceID) -> Bool {
-        if id == .youtube { return youtubeEnabled }
-        return enabled.contains(id)
-    }
-
-    func setEnabled(_ id: SourceID, _ value: Bool) {
-        if id == .youtube {
-            guard value != youtubeEnabled else { return }
-            youtubeEnabled = value
-            defaults.set(value, forKey: Self.youtubeKey)
-            // With the built-in catalogue gone, something else has to lead —
-            // and if nothing else is on, the base is switched on for the user
-            // rather than leaving the Search tab with no service at all.
-            if !value {
-                if base == .youtube || !enabled.contains(base) {
-                    base = enabled.sorted { $0.rawValue < $1.rawValue }.first ?? .soundcloud
-                }
-                if enabled.isEmpty { setEnabled(base, true) }
-            }
-            return
-        }
-        if value { enabled.insert(id) } else { enabled.remove(id) }
-        defaults.set(enabled.map(\.rawValue), forKey: Self.enabledKey)
-        if !enabled.isEmpty, !enabled.contains(only) {
-            only = enabled.sorted { $0.rawValue < $1.rawValue }.first ?? .soundcloud
-        }
-        // The base cannot stay on a service that was just switched off.
-        if !value, base == id { base = .youtube }
-    }
-
-    /// Makes `id` the service that answers first, turning it on if it was off.
-    func setBase(_ id: SourceID) {
-        guard id.isAvailable else { return }
-        if id == .youtube {
-            if !youtubeEnabled { setEnabled(.youtube, true) }
-        } else if !enabled.contains(id) {
-            setEnabled(id, true)
-        }
-        base = id
-    }
 
     func provider(_ id: SourceID) -> (any MusicSource)? {
         providers.first { $0.id == id }
     }
 
-    /// Services actually used by a search right now.
-    var activeSources: [any MusicSource] {
-        let wanted: [SourceID] = mode == .only ? [only] : Array(enabled)
-        return providers.filter { wanted.contains($0.id) }
+    func permitsNetworkPlayback(_ key: String) -> Bool {
+        if let native = SourceTrack.nativeID(for: key) { return searchSourceIDs.contains(native.source) }
+        return !key.contains(":") && usesYouTube
     }
 
-    /// Runs the search across the active services. One failure never sinks the
-    /// rest: results already gathered are returned, and the failure is reported
-    /// alongside them.
+    var activeSources: [any MusicSource] { searchSourceIDs.compactMap { provider($0) } }
+
     /// One service's answer. A `Result` with an `Error` is not `Sendable`,
     /// so the failure travels as a message instead.
     private struct SourceOutcome: Sendable {
@@ -127,84 +96,53 @@ final class SourceRegistry {
         var isBase: Bool = false
     }
 
-    func searchAll(_ query: String, limit: Int = 30) async -> (tracks: [SourceTrack], failures: [SourceID: String]) {
+    /// A late secondary result must not hide the primary result while it loads.
+    func searchGrouped(
+        _ query: String, limit: Int = 25,
+        onUpdate: (([SourceSection], [SourceID: String]) -> Void)? = nil
+    ) async -> (sections: [SourceSection], failures: [SourceID: String]) {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let ordered = searchSourceIDs
         guard !trimmed.isEmpty else { return ([], [:]) }
 
-        let sources = activeSources
         return await withTaskGroup(of: SourceOutcome.self) { group in
-            for source in sources {
+            for id in ordered {
+                let service = provider(id)
                 group.addTask {
                     do {
-                        let tracks = try await source.search(trimmed, limit: limit)
-                        return SourceOutcome(id: source.id, tracks: tracks, error: nil)
+                        let tracks: [SourceTrack]
+                        if let service {
+                            tracks = try await service.search(trimmed, limit: limit)
+                        } else {
+                            tracks = try await YouTubeTrackSearch.search(trimmed, limit: limit)
+                        }
+                        return SourceOutcome(id: id, tracks: tracks, error: nil)
                     } catch {
-                        return SourceOutcome(id: source.id, tracks: [], error: error.localizedDescription)
+                        return SourceOutcome(id: id, tracks: [], error: error.localizedDescription)
                     }
                 }
             }
 
             var buckets: [SourceID: [SourceTrack]] = [:]
             var failures: [SourceID: String] = [:]
+            var sections: [SourceSection] = []
             for await outcome in group {
-                buckets[outcome.id] = outcome.tracks
-                if let message = outcome.error { failures[outcome.id] = message }
-            }
-
-            // Interleave so the first screen is not one service's whole page.
-            var merged: [SourceTrack] = []
-            var index = 0
-            while true {
-                var added = false
-                for source in sources {
-                    let list = buckets[source.id] ?? []
-                    if index < list.count {
-                        merged.append(list[index])
-                        added = true
-                    }
+                guard !Task.isCancelled, searchSourceIDs == ordered else {
+                    group.cancelAll()
+                    return ([], [:])
                 }
-                if !added { break }
-                index += 1
-            }
-            return (merged, failures)
-        }
-    }
-
-    /// The same search, but grouped by service with the base one on top: the
-    /// caller draws a section per service instead of one interleaved list.
-    func searchGrouped(_ query: String, limit: Int = 25) async -> (sections: [SourceSection], failures: [SourceID: String]) {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return ([], [:]) }
-
-        let sources = activeSources
-        guard !sources.isEmpty else { return ([], [:]) }
-        // Base first; the rest keeps the order they were declared in.
-        let ordered = sources.filter { $0.id == base } + sources.filter { $0.id != base }
-
-        let outcomes = await withTaskGroup(of: SourceOutcome.self) { group -> [SourceID: SourceOutcome] in
-            for source in ordered {
-                group.addTask {
-                    do {
-                        return SourceOutcome(id: source.id, tracks: try await source.search(trimmed, limit: limit), error: nil)
-                    } catch {
-                        return SourceOutcome(id: source.id, tracks: [], error: error.localizedDescription)
-                    }
+                var seen = Set<String>()
+                buckets[outcome.id] = outcome.tracks.filter { seen.insert($0.playbackKey).inserted }
+                failures[outcome.id] = outcome.error
+                sections = ordered.compactMap { id in
+                    guard let tracks = buckets[id], !tracks.isEmpty else { return nil }
+                    return SourceSection(id: id, tracks: tracks, isBase: id == ordered.first)
                 }
+                SourceAvailability.shared.record(sections.flatMap(\.tracks))
+                onUpdate?(sections, failures)
             }
-            var collected: [SourceID: SourceOutcome] = [:]
-            for await outcome in group { collected[outcome.id] = outcome }
-            return collected
+            return (sections, failures)
         }
-
-        var sections: [SourceSection] = []
-        var failures: [SourceID: String] = [:]
-        for source in ordered {
-            guard let outcome = outcomes[source.id] else { continue }
-            if let message = outcome.error { failures[source.id] = message }
-            guard !outcome.tracks.isEmpty else { continue }
-            sections.append(SourceSection(id: source.id, tracks: outcome.tracks, isBase: source.id == base))
-        }
-        return (sections, failures)
     }
 
     /// Teaches the playback layer how to fetch a native stream for this row.

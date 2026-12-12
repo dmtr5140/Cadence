@@ -8,6 +8,14 @@
 import SwiftUI
 
 struct ExploreView: View {
+    var body: some View {
+        let primary = SourceRegistry.shared.primary
+        if primary == .youtube { YouTubeExploreView() }
+        else { ServiceDiscoveryScreen(source: primary, surface: .explore) }
+    }
+}
+
+private struct YouTubeExploreView: View {
     @Environment(SettingsStore.self) private var settings
     @State private var viewModel = ExploreViewModel()
     @Bindable private var router = AppRouter.shared

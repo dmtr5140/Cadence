@@ -8,6 +8,14 @@
 import SwiftUI
 
 struct HomeScreenView: View {
+    var body: some View {
+        let primary = SourceRegistry.shared.primary
+        if primary == .youtube { YouTubeHomeScreen() }
+        else { ServiceDiscoveryScreen(source: primary, surface: .home) }
+    }
+}
+
+private struct YouTubeHomeScreen: View {
     @Environment(SettingsStore.self) private var settings
     @Bindable private var router = AppRouter.shared
     @State private var viewModel = HomeViewModel()
@@ -197,8 +205,22 @@ struct HomeScreenView: View {
         .padding(.bottom, DesignTokens.sectionGap)
     }
 
-    @ViewBuilder
     private func sectionView(for section: HomeSection) -> some View {
+        let tracks = section.items.compactMap { item -> SongItem? in
+            if case .song(let song) = item { return song }
+            return nil
+        }
+        return sectionContent(for: section)
+            .task(id: tracks.prefix(4).map(\.videoId)) {
+                guard ["for you", "для вас"].contains(section.displayTitle.lowercased()) else { return }
+                try? await Task.sleep(for: .milliseconds(450))
+                guard !Task.isCancelled else { return }
+                await SourceAvailability.shared.checkAlternates(for: tracks)
+            }
+    }
+
+    @ViewBuilder
+    private func sectionContent(for section: HomeSection) -> some View {
         switch section {
         case .quickPicks:
             quickPicksSection(section)
@@ -444,6 +466,11 @@ private struct QuickPickCard: View {
                     .padding(.bottom, 6)
                     .padding(.top, 28)
                     .background(LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+                }
+                .overlay(alignment: .topLeading) {
+                    SongSourceBadges(song: song)
+                        .environment(\.colorScheme, .dark)
+                        .padding(5)
                 }
                 .overlay(alignment: .topTrailing) {
                     ZStack {

@@ -94,7 +94,15 @@ struct SourceTrack: Sendable, Hashable, Identifiable {
 
     /// The id used everywhere else in the app. The prefix keeps a SoundCloud
     /// numeric id from ever colliding with a YouTube one.
-    var playbackKey: String { "\(source.rawValue):\(id)" }
+    var playbackKey: String { source == .youtube ? id : "\(source.rawValue):\(id)" }
+
+    /// Native track IDs survive a restart without saving signed stream URLs.
+    static func nativeID(for key: String) -> (source: SourceID, id: String)? {
+        let parts = key.split(separator: ":", maxSplits: 1)
+        guard parts.count == 2, let source = SourceID(rawValue: String(parts[0])), source.hasNativeStream,
+              !parts[1].isEmpty, parts[1].utf8.allSatisfy({ (48...57).contains($0) }) else { return nil }
+        return (source, String(parts[1]))
+    }
 }
 
 /// A resolved audio URL, plus the few facts PlaybackResult needs.
@@ -128,6 +136,7 @@ struct NativeStream: Sendable, Hashable {
 
 enum SourceError: LocalizedError {
     case notConfigured(SourceID)
+    case disabled(SourceID)
     case needsPlus
     case unknownTrack(String)
     case badResponse
@@ -136,6 +145,7 @@ enum SourceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notConfigured(let id): return String(localized: "\(id.title) is not set up")
+        case .disabled(let id): return String(localized: "\(id.title) is turned off")
         case .needsPlus: return String(localized: "Yandex Plus is required")
         case .unknownTrack(let key): return String(localized: "Stream not found: \(key)")
         case .badResponse: return String(localized: "The service answered with something unexpected")

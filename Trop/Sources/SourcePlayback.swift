@@ -18,6 +18,6 @@ enum SourcePlayback {
         let registry = SourceRegistry.shared
         await registry.prepareNativePlayback(for: tracks)
         let songs = tracks.map(SongItem.init(source:))
-        NowPlaying.shared.setQueue(songs, startIndex: index)
+        PlaybackQueue.play(songs, startIndex: index, log: Log.nowPlaying, context: "Play service track")
     }
 }

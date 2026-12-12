@@ -104,6 +104,8 @@ actor PlaybackManager {
             )
         }
 
+        try await requireNetworkSource(videoId)
+
         if let cached = await StreamCache.shared.get(videoId: videoId) {
             let queueSong = await queueSong(for: videoId)
             if await isStillCurrent(videoId) {
@@ -146,13 +148,8 @@ actor PlaybackManager {
     /// Runs the client fallback chain for playback. Only called once per
     /// videoId by `resolveAndPlay`, which owns the in-flight dedup entry.
     private func resolveAndPlayFromNetwork(videoId: String) async throws -> PlaybackResult {
-        var request = StreamResolveRequest.playback(videoId: videoId)
-        request.options.audioQuality = SettingsStore.shared.audioQuality
-        let result = try await StreamFallback.resolveFirstValid(
-            request,
-            using: InnerTubeClient.tropShared,
-            providers: .tropLive
-        )
+        let result = try await resolveFromNetwork(videoId: videoId, preferredFormat: nil, forDownload: false)
+        try await requireNetworkSource(videoId)
         await playNetworkResult(result, videoId: videoId)
         return result
     }
@@ -204,6 +201,7 @@ actor PlaybackManager {
     static let sessionId: String = UUID().uuidString
     /// Resolve a video without playing. Useful for previews / testing.
     func resolve(videoId: String, preferredFormat: Format? = nil, forDownload: Bool = false) async throws -> PlaybackResult {
+        try await requireNetworkSource(videoId)
         if !forDownload, let cached = await StreamCache.shared.get(videoId: videoId) {
             return cached
         }
@@ -221,13 +219,28 @@ actor PlaybackManager {
         return try await task.value
     }
 
+    private func requireNetworkSource(_ key: String) async throws {
+        guard await SourceRegistry.shared.permitsNetworkPlayback(key) else {
+            if let native = SourceTrack.nativeID(for: key) { throw SourceError.disabled(native.source) }
+            if !key.contains(":") { throw SourceError.disabled(.youtube) }
+            throw SourceError.unknownTrack(key)
+        }
+    }
+
     private func resolveFromNetwork(videoId: String, preferredFormat: Format?, forDownload: Bool) async throws -> PlaybackResult {
-        // A SoundCloud or Yandex row carries its own id, prefixed with the
-        // service. Those services hand over a URL directly, so YouTube is
-        // never asked about them.
-        if !forDownload, await NativeStreamTable.shared.canHandle(videoId) {
-            let stream = try await NativeStreamTable.shared.stream(for: videoId)
-            return stream.playbackResult(key: videoId)
+        try await requireNetworkSource(videoId)
+        if let native = SourceTrack.nativeID(for: videoId) {
+            guard !forDownload else { throw SourceError.unknownTrack(videoId) }
+            if await NativeStreamTable.shared.canHandle(videoId) {
+                return try await NativeStreamTable.shared.stream(for: videoId).playbackResult(key: videoId)
+            }
+            guard let service = await SourceRegistry.shared.provider(native.source) else { throw SourceError.unknownTrack(videoId) }
+            let song = await queueSong(for: videoId)
+            let track = SourceTrack(source: native.source, id: native.id, title: song?.title ?? "",
+                                    artist: song?.artists.map(\.name).joined(separator: ", ") ?? "",
+                                    album: song?.album, duration: song?.duration ?? 0,
+                                    artwork: song?.thumbnailUrl, isExplicit: song?.isExplicit ?? false)
+            return try await service.stream(for: track).playbackResult(key: videoId)
         }
 
         var request = forDownload ? StreamResolveRequest.download(videoId: videoId) : .playback(videoId: videoId)
@@ -248,12 +261,13 @@ actor PlaybackManager {
             // YouTube refused this track: region, age gate, deleted video. Before
             // giving up, look for the same song on a service that streams on its
             // own. The badge in the UI says when that happened.
-            guard !forDownload,
+            guard !forDownload, !Task.isCancelled,
+                  let song = await queueSong(for: videoId), song.isAvailable,
                   let match = await SourceFallback.find(
-                      title: NowPlaying.shared.title,
-                      artist: NowPlaying.shared.displayArtist,
-                      duration: NowPlaying.shared.duration
-                  )
+                      title: song.title,
+                      artist: song.artists.map(\.name).joined(separator: ", "),
+                      duration: TimeInterval(song.duration)
+                  ), await SourceRegistry.shared.searchSourceIDs.contains(match.source)
             else { throw error }
             await MainActor.run { Substitutions.shared.note(match.source, for: videoId) }
             return match.stream.playbackResult(key: match.key)

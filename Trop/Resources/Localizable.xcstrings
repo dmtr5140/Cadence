@@ -1,6 +1,116 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Search results are grouped by service, with the primary service first." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результаты сгруппированы по сервисам. Основной показывается первым."
+          }
+        }
+      }
+    },
+    "Turning off YouTube Music does not delete your library or downloads. Its online tracks won’t play while it is off." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключение YouTube Music не удаляет медиатеку и загрузки. Пока сервис выключен, его треки без загрузки не воспроизводятся."
+          }
+        }
+      }
+    },
+    "The base service supplies Home and Explore. If you pick SoundCloud or Yandex Music, YouTube Music can still appear below it in search." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Основной сервис наполняет «Главную» и «Обзор». Если выбрать SoundCloud или Яндекс Музыку, YouTube Music может остаться в поиске ниже основного сервиса."
+          }
+        }
+      }
+    },
+    "Mixed keeps the other enabled services in search. Only One uses just the selected catalogue." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В смешанном режиме можно искать и в других включённых сервисах. В режиме «Только один» используется только выбранный каталог."
+          }
+        }
+      }
+    },
+    "Rock" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рок"
+          }
+        }
+      }
+    },
+    "Pop" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поп"
+          }
+        }
+      }
+    },
+    "Indie" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инди"
+          }
+        }
+      }
+    },
+    "Hip-Hop" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хип-хоп"
+          }
+        }
+      }
+    },
+    "Electronic" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Электронная музыка"
+          }
+        }
+      }
+    },
+    "Couldn’t load tracks" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить треки"
+          }
+        }
+      }
+    },
+    "%@ is turned off" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ отключён"
+          }
+        }
+      }
+    },
     "#1 %@": {
       "localizations": {
         "ru": {

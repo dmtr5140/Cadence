@@ -34,6 +34,9 @@ jobs:
       - name: Check session and local media regressions
         run: python3 scripts/check_stability.py
 
+      - name: Check catalogue modes and source badges
+        run: python3 scripts/check_source_modes.py
+
       - name: Check Play Next ordering
         run: python3 scripts/check_play_next.py
 

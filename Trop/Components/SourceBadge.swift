@@ -1,15 +1,3 @@
-//
-// SourceBadge.swift
-// Cadence
-//
-// Where a row actually comes from: the two-letter chip that sits under the
-// title, as in the reference screenshot. A YouTube row is left without one —
-// the built-in catalogue is the default, and marking every row would say
-// nothing. A row gets a chip when the sound is not YouTube's: a SoundCloud or
-// Yandex track, a file on this iPhone, or a song playback had to rescue from
-// another service because YouTube refused it.
-//
-
 import SwiftUI
 
 extension SourceID {
@@ -56,46 +44,67 @@ struct SourceBadge: View {
     let kind: Kind
     var compact = false
 
+    private var icon: String {
+        switch kind {
+        case .service(.youtube): "play.circle.fill"
+        case .service(.soundcloud): "cloud.fill"
+        case .local: "folder.fill"
+        default: "music.note"
+        }
+    }
+
     var body: some View {
         HStack(spacing: compact ? 3 : 4) {
-            Circle()
-                .fill(kind.tint.opacity(0.16))
-                .frame(width: compact ? 12 : 14, height: compact ? 12 : 14)
-                .overlay {
-                    Image(systemName: kind == .local ? "folder.fill" : "play.fill")
-                        .font(.system(size: compact ? 5 : 6, weight: .bold))
-                        .foregroundStyle(kind.tint)
-                }
+            Image(systemName: icon)
+                .font(.system(size: compact ? 9 : 11, weight: .bold))
+                .foregroundStyle(kind.tint)
 
             Text(kind.code)
                 .font(.system(size: compact ? 9 : 10, weight: .bold))
                 .kerning(0.3)
-                .foregroundStyle(kind.tint)
+                .foregroundStyle(.primary)
         }
         .padding(.horizontal, compact ? 5 : 6)
         .padding(.vertical, compact ? 1.5 : 2)
         .background(
             Capsule(style: .continuous)
-                .fill(.white.opacity(0.07))
+                .fill(kind.tint.opacity(0.16))
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(kind.title))
+        .accessibilityLabel(Text("Found in \(kind.title)"))
     }
 }
 
-extension SourceBadge {
-    /// The chip for a queue row, or nil when the sound is YouTube's own.
-    ///
-    /// The id prefix is the honest source for a service row. A plain YouTube id
-    /// only earns a chip once playback has actually fallen back, which
-    /// `Substitutions` records at the moment the stream is swapped.
-    static func kind(for videoId: String) -> Kind? {
-        if videoId.hasPrefix("soundcloud:") { return .service(.soundcloud) }
-        if videoId.hasPrefix("yandex:") { return .service(.yandex) }
-        if videoId.hasPrefix("spotify:") { return .service(.spotify) }
-        if videoId.hasPrefix("vk:") { return .service(.vk) }
-        if videoId.hasPrefix("local:") { return .local }
-        if let source = Substitutions.shared.source(for: videoId) { return .service(source) }
-        return nil
+/// Consistent placement in lists and cards. Only add secondary chips when the
+/// catalogue actually returned the same title, artist and similar duration.
+struct SongSourceBadges: View {
+    private let kinds: [SourceBadge.Kind]
+    var compact = true
+
+    init(track: SourceTrack) {
+        kinds = SourceAvailability.shared.sources(title: track.title, artist: track.artist,
+                                                  duration: track.duration, primary: track.source).map { .service($0) }
+    }
+
+    init(song: SongItem, duration: Int? = nil) {
+        if song.videoId.hasPrefix("local:") {
+            kinds = [.local]
+            return
+        }
+        let primary = SourceTrack.nativeID(for: song.videoId)?.source ?? .youtube
+        let found = SourceAvailability.shared.sources(title: song.title, artist: song.artists.map(\.name).joined(separator: ", "),
+                                                       duration: duration ?? song.duration, primary: primary)
+        var displayed = found
+        if let substitute = Substitutions.shared.source(for: song.videoId),
+           SourceRegistry.shared.searchSourceIDs.contains(substitute), !displayed.contains(substitute) {
+            displayed.append(substitute)
+        }
+        kinds = displayed.map { .service($0) }
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(kinds, id: \.self) { SourceBadge(kind: $0, compact: compact) }
+        }
     }
 }

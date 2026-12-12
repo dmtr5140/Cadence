@@ -130,8 +130,8 @@ struct SoundCloudSource: MusicSource {
         let title = (dictionary["title"] as? String)?.trimmingCharacters(in: .whitespaces)
         guard let title, !title.isEmpty else { return nil }
 
-        let artist = (dictionary["user"] as? [String: Any])?["username"] as? String
-            ?? (dictionary["publisher_metadata"] as? [String: Any])?["artist"] as? String
+        let artist = (dictionary["publisher_metadata"] as? [String: Any])?["artist"] as? String
+            ?? (dictionary["user"] as? [String: Any])?["username"] as? String
             ?? "SoundCloud"
 
         var artwork = dictionary["artwork_url"] as? String
