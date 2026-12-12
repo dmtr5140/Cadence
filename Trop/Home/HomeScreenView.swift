@@ -8,6 +8,10 @@
 import SwiftUI
 
 struct HomeScreenView: View {
+    /// How much of the next song column shows at the right edge. Shared with
+    /// the loading skeleton, which mirrors this layout before data arrives.
+    static let songColumnPeek: CGFloat = 40
+
     var body: some View {
         let primary = SourceRegistry.shared.primary
         if primary == .youtube { YouTubeHomeScreen() }
@@ -347,15 +351,12 @@ private struct YouTubeHomeScreen: View {
                             YouTubeListItemView(item: item, onTap: { handleItemTap(item) }, onNavigate: { pendingRoute = $0 })
                         }
                     }
-                    .containerRelativeFrame(.horizontal) { width, _ in width - Self.songColumnPeek }
+                    .containerRelativeFrame(.horizontal) { width, _ in width - HomeScreenView.songColumnPeek }
                 }
             }
             .scrollTargetLayout()
         }
     }
-
-    /// How much of the next song column shows at the right edge.
-    static let songColumnPeek: CGFloat = 40
 
     private func mixedSection(_ section: HomeSection) -> some View {
         let queue = section.items.compactMap { if case .song(let s) = $0 { return s } else { return nil } }
