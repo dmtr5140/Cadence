@@ -24,7 +24,19 @@ struct SearchView: View {
     /// Shared by this tab's covers and the pages they open, for the zoom transition.
     @Namespace private var coverZoom
 
+    /// Read through `@Observable`, so switching YouTube Music off in Settings
+    /// swaps this tab's whole surface without a restart.
+    private var registry = SourceRegistry.shared
+
     var body: some View {
+        if registry.isEnabled(.youtube) {
+            youTubeSearch
+        } else {
+            ServiceSearchPane()
+        }
+    }
+
+    private var youTubeSearch: some View {
         NavigationStack(path: $router.searchPath) {
             VStack(spacing: 0) {
                 TabHeaderView(

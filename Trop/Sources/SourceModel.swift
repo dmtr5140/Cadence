@@ -47,6 +47,17 @@ enum SourceID: String, CaseIterable, Codable, Sendable, Identifiable {
 
     /// Services with a working implementation in this build.
     var isAvailable: Bool { self == .youtube || self == .soundcloud || self == .yandex }
+
+    /// Two letters for the chip next to a row, as in the reference screenshot.
+    var shortCode: String {
+        switch self {
+        case .youtube: return "YT"
+        case .soundcloud: return "SC"
+        case .yandex: return "YM"
+        case .spotify: return "SP"
+        case .vk: return "VK"
+        }
+    }
 }
 
 /// One row from any service, normalised. Kept free of app types so the source

@@ -54,7 +54,31 @@ struct SourcesSettingsView: View {
             }
 
             Section {
-                LabeledContent("YouTube Music", value: String(localized: "Built in"))
+                Picker("Base service", selection: Binding(
+                    get: { registry.base },
+                    set: { registry.setBase($0) }
+                )) {
+                    ForEach(SourceID.allCases.filter(\.isAvailable)) { id in
+                        Text(id.title).tag(id)
+                    }
+                }
+            } header: {
+                Text("Base service")
+            } footer: {
+                Text("The base service answers first and its rows come before everyone else's. YouTube Music stays underneath as the second choice unless it is switched off.")
+            }
+
+            Section {
+                Toggle(isOn: Binding(
+                    get: { registry.isEnabled(.youtube) },
+                    set: { registry.setEnabled(.youtube, $0) }
+                )) {
+                    Text("YouTube Music")
+                }
+            } header: {
+                Text("Built in")
+            } footer: {
+                Text("YouTube Music is the app's own catalogue: home, library and covers come from it. With it off, the Search tab asks the services instead, and the catalogue screens stay empty until it is back on.")
             }
 
             Section {

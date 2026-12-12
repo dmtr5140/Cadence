@@ -11,7 +11,7 @@ import SwiftUI
 struct SourcesSearchView: View {
     @Environment(SourceRegistry.self) private var registry
     @State private var query = ""
-    @State private var tracks: [SourceTrack] = []
+    @State private var sections: [SourceRegistry.SourceSection] = []
     @State private var failures: [SourceID: String] = [:]
     @State private var isSearching = false
     @State private var searchTask: Task<Void, Never>?
@@ -37,17 +37,30 @@ struct SourcesSearchView: View {
                 }
             }
 
-            if isSearching && tracks.isEmpty {
+            if isSearching && sections.isEmpty {
                 Section { ProgressView() }
             }
 
-            ForEach(tracks) { track in
-                Button {
-                    play(track)
-                } label: {
-                    SourceTrackRow(track: track)
+            ForEach(sections) { section in
+                Section {
+                    ForEach(section.tracks) { track in
+                        Button {
+                            play(section.tracks, track: track)
+                        } label: {
+                            SourceTrackRow(track: track)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } header: {
+                    HStack(spacing: 6) {
+                        Text(section.id.title)
+                        if section.isBase {
+                            Text("Base")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
             }
 
             if !failures.isEmpty {
@@ -61,7 +74,7 @@ struct SourcesSearchView: View {
                 }
             }
 
-            if tracks.isEmpty && !isSearching && !query.isEmpty {
+            if sections.isEmpty && !isSearching && !query.isEmpty {
                 Section {
                     Text("Nothing found").foregroundStyle(.secondary)
                 }
@@ -82,7 +95,7 @@ struct SourcesSearchView: View {
         searchTask?.cancel()
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count >= 2 else {
-            tracks = []
+            sections = []
             failures = [:]
             isSearching = false
             return
@@ -91,25 +104,18 @@ struct SourcesSearchView: View {
         searchTask = Task {
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
-            let result = await registry.searchAll(trimmed, limit: 25)
+            let result = await registry.searchGrouped(trimmed, limit: 25)
             guard !Task.isCancelled else { return }
             await MainActor.run {
-                tracks = result.tracks
+                sections = result.sections
                 failures = result.failures
                 isSearching = false
             }
         }
     }
 
-    private func play(_ track: SourceTrack) {
-        Task {
-            await registry.prepareNativePlayback(for: [track])
-            let index = tracks.firstIndex(of: track) ?? 0
-            let songs = tracks.map(SongItem.init(source:))
-            await MainActor.run {
-                NowPlaying.shared.setQueue(songs, startIndex: index)
-            }
-        }
+    private func play(_ queue: [SourceTrack], track: SourceTrack) {
+        Task { await SourcePlayback.play(queue, at: queue.firstIndex(of: track) ?? 0) }
     }
 }
 
@@ -129,9 +135,7 @@ private struct SourceTrackRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1)
                 Text(track.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                Text(track.source.title)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                SourceBadge(kind: .service(track.source), compact: true)
             }
 
             Spacer()

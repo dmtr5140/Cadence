@@ -821,16 +821,6 @@
         }
       }
     },
-    "Audio files can only be added to local playlists or Liked Songs.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аудиофайлы можно добавить только в локальные плейлисты или «Любимые»."
-          }
-        }
-      }
-    },
     "Audio Normalization": {
       "extractionState": "manual",
       "localizations": {
@@ -849,6 +839,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Качество звука"
+          }
+        }
+      }
+    },
+    "Audio files can only be added to local playlists or Liked Songs.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аудиофайлы можно добавить только в локальные плейлисты или «Любимые»."
           }
         }
       }
@@ -988,12 +988,46 @@
         }
       }
     },
+    "Base": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Основа"
+          }
+        }
+      }
+    },
     "Base URL": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Базовый URL"
+          }
+        }
+      }
+    },
+    "Base service": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base service"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Основной сервис"
           }
         }
       }
@@ -2782,6 +2816,23 @@
         }
       }
     },
+    "Found in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found in %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найдено в %@"
+          }
+        }
+      }
+    },
     "French": {
       "localizations": {
         "ru": {
@@ -3177,6 +3228,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Иммерсивный режим растягивает обложку за кнопками. Карточка показывает её квадратом на одном из цветов обложки. Canvas играет зацикленный клип альбома за плеером, если он у трека есть."
+          }
+        }
+      }
+    },
+    "Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one. Preloading fetches the next track's clip while this one plays, so it opens at once; it waits for Wi-Fi and needs the cache on.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immersive растягивает обложку за контролами. Card показывает её квадратом на одном цвете из обложки. Canvas проигрывает зацикленный клип альбома за плеером, когда он есть у трека. Предзагрузка качает клип следующего трека, пока играет этот, чтобы он открывался сразу; работает только по Wi-Fi и требует включённый кэш."
           }
         }
       }
@@ -4495,6 +4556,23 @@
         }
       }
     },
+    "On this iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On this iPhone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом iPhone"
+          }
+        }
+      }
+    },
     "On: if the player is paused, a new song you pick stays paused. Off: the new song starts playing.": {
       "localizations": {
         "ru": {
@@ -5175,6 +5253,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Предпочтения"
+          }
+        }
+      }
+    },
+    "Preload next Canvas on Wi-Fi": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предзагружать следующий Canvas по Wi-Fi"
           }
         }
       }
@@ -5930,6 +6018,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Поиск по источникам"
+          }
+        }
+      }
+    },
+    "Search asks the services you turned on, starting with the base one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search asks the services you turned on, starting with the base one."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск спрашивает включённые сервисы, начиная с основного."
           }
         }
       }
@@ -6997,16 +7102,6 @@
         }
       }
     },
-    "This file does not contain a readable audio track.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В файле нет аудиодорожки, которую можно прочитать."
-          }
-        }
-      }
-    },
     "TOP ARTIST": {
       "localizations": {
         "ru": {
@@ -7095,6 +7190,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Страница артиста не нашлась. Попробуй снова при подключении."
+          }
+        }
+      }
+    },
+    "The base service answers first and its rows come before everyone else's. YouTube Music stays underneath as the second choice unless it is switched off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The base service answers first and its rows come before everyone else's. YouTube Music stays underneath as the second choice unless it is switched off."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Основной сервис отвечает первым, и его треки стоят выше остальных. YouTube Music остаётся вторым вариантом снизу, пока его не выключат."
           }
         }
       }
@@ -7244,6 +7356,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Итоги этого месяца"
+          }
+        }
+      }
+    },
+    "This file does not contain a readable audio track.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В файле нет аудиодорожки, которую можно прочитать."
           }
         }
       }
@@ -8058,6 +8180,40 @@
         }
       }
     },
+    "YouTube Music is off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music is off"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music выключен"
+          }
+        }
+      }
+    },
+    "YouTube Music is the app's own catalogue: home, library and covers come from it. With it off, the Search tab asks the services instead, and the catalogue screens stay empty until it is back on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music is the app's own catalogue: home, library and covers come from it. With it off, the Search tab asks the services instead, and the catalogue screens stay empty until it is back on."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music — собственный каталог приложения: из него приходят главная, медиатека и обложки. Если его выключить, вкладка поиска начнёт спрашивать сервисы, а экраны каталога будут пустыми до включения."
+          }
+        }
+      }
+    },
     "YouTube Music: session cleared": {
       "extractionState": "manual",
       "localizations": {
@@ -8620,26 +8776,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "♫ Подожди немного"
-          }
-        }
-      }
-    },
-    "Preload next Canvas on Wi-Fi": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Предзагружать следующий Canvas по Wi-Fi"
-          }
-        }
-      }
-    },
-    "Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one. Preloading fetches the next track's clip while this one plays, so it opens at once; it waits for Wi-Fi and needs the cache on.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Immersive растягивает обложку за контролами. Card показывает её квадратом на одном цвете из обложки. Canvas проигрывает зацикленный клип альбома за плеером, когда он есть у трека. Предзагрузка качает клип следующего трека, пока играет этот, чтобы он открывался сразу; работает только по Wi-Fi и требует включённый кэш."
           }
         }
       }

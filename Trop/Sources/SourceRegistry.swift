@@ -24,10 +24,20 @@ final class SourceRegistry {
     private static let enabledKey = "sources.enabled.v1"
     private static let modeKey = "sources.mode.v1"
     private static let onlyKey = "sources.only.v1"
+    private static let youtubeKey = "sources.youtube.enabled.v1"
+    private static let baseKey = "sources.base.v1"
 
     private let defaults = UserDefaults.standard
 
     private(set) var enabled: Set<SourceID>
+    /// YouTube Music is the app's own catalogue, not a `MusicSource`, but it is
+    /// a service like the others in one respect: it can be turned off, and then
+    /// the app leans on the ones that stream.
+    private(set) var youtubeEnabled: Bool
+    /// The service asked first. Its rows come before every other service's.
+    private(set) var base: SourceID {
+        didSet { defaults.set(base.rawValue, forKey: Self.baseKey) }
+    }
     var mode: Mode {
         didSet { defaults.set(mode.rawValue, forKey: Self.modeKey) }
     }
@@ -44,20 +54,49 @@ final class SourceRegistry {
         enabled = stored.isEmpty ? [.soundcloud] : stored
         mode = Mode(rawValue: defaults.string(forKey: Self.modeKey) ?? "") ?? .mixed
         only = SourceID(rawValue: defaults.string(forKey: Self.onlyKey) ?? "") ?? .soundcloud
+        youtubeEnabled = defaults.object(forKey: Self.youtubeKey) as? Bool ?? true
+        base = SourceID(rawValue: defaults.string(forKey: Self.baseKey) ?? "") ?? .youtube
     }
 
     func isEnabled(_ id: SourceID) -> Bool {
-        if id == .youtube { return true }
+        if id == .youtube { return youtubeEnabled }
         return enabled.contains(id)
     }
 
     func setEnabled(_ id: SourceID, _ value: Bool) {
-        guard id != .youtube else { return }
+        if id == .youtube {
+            guard value != youtubeEnabled else { return }
+            youtubeEnabled = value
+            defaults.set(value, forKey: Self.youtubeKey)
+            // With the built-in catalogue gone, something else has to lead —
+            // and if nothing else is on, the base is switched on for the user
+            // rather than leaving the Search tab with no service at all.
+            if !value {
+                if base == .youtube || !enabled.contains(base) {
+                    base = enabled.sorted { $0.rawValue < $1.rawValue }.first ?? .soundcloud
+                }
+                if enabled.isEmpty { setEnabled(base, true) }
+            }
+            return
+        }
         if value { enabled.insert(id) } else { enabled.remove(id) }
         defaults.set(enabled.map(\.rawValue), forKey: Self.enabledKey)
         if !enabled.isEmpty, !enabled.contains(only) {
             only = enabled.sorted { $0.rawValue < $1.rawValue }.first ?? .soundcloud
         }
+        // The base cannot stay on a service that was just switched off.
+        if !value, base == id { base = .youtube }
+    }
+
+    /// Makes `id` the service that answers first, turning it on if it was off.
+    func setBase(_ id: SourceID) {
+        guard id.isAvailable else { return }
+        if id == .youtube {
+            if !youtubeEnabled { setEnabled(.youtube, true) }
+        } else if !enabled.contains(id) {
+            setEnabled(id, true)
+        }
+        base = id
     }
 
     func provider(_ id: SourceID) -> (any MusicSource)? {
@@ -79,6 +118,13 @@ final class SourceRegistry {
         let id: SourceID
         let tracks: [SourceTrack]
         let error: String?
+    }
+
+    /// One service's rows, for a list grouped by where they were found.
+    struct SourceSection: Identifiable, Hashable {
+        let id: SourceID
+        let tracks: [SourceTrack]
+        var isBase: Bool = false
     }
 
     func searchAll(_ query: String, limit: Int = 30) async -> (tracks: [SourceTrack], failures: [SourceID: String]) {
@@ -122,6 +168,43 @@ final class SourceRegistry {
             }
             return (merged, failures)
         }
+    }
+
+    /// The same search, but grouped by service with the base one on top: the
+    /// caller draws a section per service instead of one interleaved list.
+    func searchGrouped(_ query: String, limit: Int = 25) async -> (sections: [SourceSection], failures: [SourceID: String]) {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return ([], [:]) }
+
+        let sources = activeSources
+        guard !sources.isEmpty else { return ([], [:]) }
+        // Base first; the rest keeps the order they were declared in.
+        let ordered = sources.filter { $0.id == base } + sources.filter { $0.id != base }
+
+        let outcomes = await withTaskGroup(of: SourceOutcome.self) { group -> [SourceID: SourceOutcome] in
+            for source in ordered {
+                group.addTask {
+                    do {
+                        return SourceOutcome(id: source.id, tracks: try await source.search(trimmed, limit: limit), error: nil)
+                    } catch {
+                        return SourceOutcome(id: source.id, tracks: [], error: error.localizedDescription)
+                    }
+                }
+            }
+            var collected: [SourceID: SourceOutcome] = [:]
+            for await outcome in group { collected[outcome.id] = outcome }
+            return collected
+        }
+
+        var sections: [SourceSection] = []
+        var failures: [SourceID: String] = [:]
+        for source in ordered {
+            guard let outcome = outcomes[source.id] else { continue }
+            if let message = outcome.error { failures[source.id] = message }
+            guard !outcome.tracks.isEmpty else { continue }
+            sections.append(SourceSection(id: source.id, tracks: outcome.tracks, isBase: source.id == base))
+        }
+        return (sections, failures)
     }
 
     /// Teaches the playback layer how to fetch a native stream for this row.
