@@ -31,22 +31,24 @@ struct TropApp: App {
         Task { @MainActor in DiscordIntegration.shared.start() }
         Task { @MainActor in LastFMIntegration.shared.start() }
         Task { @MainActor in WidgetSync.shared.syncAll() }
-        Self.removeSpotifyLeftovers()
+        Self.removeRetiredServiceSignIn()
     }
 
-    /// Spotify Canvas was removed; wipe the sign-in it may have left behind.
-    private static func removeSpotifyLeftovers() {
+    /// A new migration also covers sign-ins added after the old Spotify cleanup.
+    private static func removeRetiredServiceSignIn() {
         let defaults = UserDefaults.standard
-        let flag = "cleanup.spotifyRemoved"
-        guard !defaults.bool(forKey: flag) else { return }
-        try? SecureStore(service: "com.trop.spotify.canvas").delete(for: "spDc")
-        for key in ["spotify.userId", "spotify.displayName", "spotify.avatarURL", "spotify.product",
-                    "settings.canvasEnabled", "settings.canvasOverCellular"] {
-            defaults.removeObject(forKey: key)
-        }
-        WKWebsiteDataStore.default().fetchDataRecords(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes()) { records in
-            let spotify = records.filter { $0.displayName.contains("spotify") }
-            WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), for: spotify) {
+        let flag = "cleanup.retiredMusicServices.v1"
+        guard !defaults.bool(forKey: flag), ServiceSessionStore.removeRetiredCredentials() else { return }
+
+        let store = WKWebsiteDataStore.default()
+        let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        let domains = ["spotify.com", "vk.com", "vk.ru", "vkontakte.ru"]
+        store.fetchDataRecords(ofTypes: types) { records in
+            let retired = records.filter { record in
+                let host = record.displayName.lowercased()
+                return domains.contains { host == $0 || host.hasSuffix("." + $0) }
+            }
+            store.removeData(ofTypes: types, for: retired) {
                 defaults.set(true, forKey: flag)
             }
         }

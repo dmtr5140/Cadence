@@ -2,10 +2,8 @@
 //  ServiceLogin.swift
 //  Trop
 //
-//  One webview login for every service that hands out a token or a session
-//  cookie. Google refuses its own OAuth inside embedded browsers, but Yandex,
-//  VK, Spotify and SoundCloud all complete their round trip here, so the user
-//  never leaves the app and never copies anything by hand.
+//  In-app web sign-in for Yandex Music and SoundCloud. YouTube Music uses
+//  its own sign-in flow.
 //
 
 import SwiftUI

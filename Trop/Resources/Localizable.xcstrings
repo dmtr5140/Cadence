@@ -1377,40 +1377,6 @@
         }
       }
     },
-    "Catalogue and import. No sound: Spotify streams only to its own players.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Catalogue and import. No sound: Spotify streams only to its own players."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Каталог и импорт. Звука нет: Spotify отдаёт поток только своим плеерам."
-          }
-        }
-      }
-    },
-    "Catalogue and your playlists. VK closed the audio API to third-party apps.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Catalogue and your playlists. VK closed the audio API to third-party apps."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Каталог и свои списки. Сторонним приложениям VK закрыл audio API."
-          }
-        }
-      }
-    },
     "Center": {
       "extractionState": "manual",
       "localizations": {
@@ -2518,23 +2484,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово: SoundCloud подключён"
-          }
-        }
-      }
-    },
-    "Done: Spotify connected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done: Spotify connected"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Готово: Spotify подключён"
           }
         }
       }
@@ -4489,16 +4438,6 @@
         }
       }
     },
-    "Not connected yet": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пока не подключены"
-          }
-        }
-      }
-    },
     "Not logged in": {
       "localizations": {
         "ru": {
@@ -4870,16 +4809,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открывает скачанные песни"
-          }
-        }
-      }
-    },
-    "Optional. Paste the sp_dc cookie from a signed-in open.spotify.com, and Canvas plays Spotify's own clip for the track; tracks without one fall back to Apple's motion artwork.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необязательно. Вставь cookie sp_dc с открытого open.spotify.com, и Canvas будет играть родной клип Spotify, а треки без него откатятся к анимированной обложке Apple."
           }
         }
       }
@@ -6768,16 +6697,6 @@
         }
       }
     },
-    "SoundCloud and Yandex Music play directly. Spotify, VK and Apple Music are catalogues or imports for now.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SoundCloud и Яндекс Музыка играют напрямую. Spotify, VK и Apple Music пока только как каталог или импорт."
-          }
-        }
-      }
-    },
     "Source Order": {
       "localizations": {
         "ru": {
@@ -6804,43 +6723,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Испанский"
-          }
-        }
-      }
-    },
-    "Spotify": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotify"
-          }
-        }
-      }
-    },
-    "Spotify Canvas": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotify Canvas"
-          }
-        }
-      }
-    },
-    "Spotify does not give its audio stream to third-party clients. Catalogue, import and search — yes; the sound comes from YouTube.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotify does not give its audio stream to third-party clients. Catalogue, import and search — yes; the sound comes from YouTube."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotify не отдаёт аудиопоток сторонним клиентам. Каталог, импорт и поиск — да, звук — с YouTube."
           }
         }
       }
@@ -7969,33 +7851,6 @@
         }
       }
     },
-    "VK Music": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VK Музыка"
-          }
-        }
-      }
-    },
-    "VK closed audio.* to third-party apps. Playlist import works, playback does not.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VK closed audio.* to third-party apps. Playlist import works, playback does not."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VK закрыл audio.* для сторонних приложений. Импорт списков работает, воспроизведение — нет."
-          }
-        }
-      }
-    },
     "Variety Mix": {
       "localizations": {
         "ru": {
@@ -8239,23 +8094,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нужен Яндекс Плюс. Без подписки сервис отдаёт каталог и 30-секундные превью, полный поток — только подписчику. Токен хранится на устройстве."
-          }
-        }
-      }
-    },
-    "Yandex Plus is required: without a subscription the service gives only the catalogue and 30-second previews.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yandex Plus is required: without a subscription the service gives only the catalogue and 30-second previews."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нужен Яндекс Плюс: без подписки сервис отдаёт только каталог и 30-секундные превью."
           }
         }
       }
@@ -8645,16 +8483,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "с"
-          }
-        }
-      }
-    },
-    "sp_dc cookie": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "cookie sp_dc"
           }
         }
       }

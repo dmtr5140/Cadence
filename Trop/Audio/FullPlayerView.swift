@@ -714,9 +714,8 @@ struct FullPlayerView: View {
             )
         }
         guard !Task.isCancelled, settings.showCanvas, id == np.videoId else { return }
-        // When Spotify and Apple Music have no clip, the middle of a YouTube
-        // video plays instead — and the menu still offers another video or
-        // another moment.
+        // When there is no motion artwork, the middle of a YouTube video
+        // can play instead. The menu still offers another video or moment.
         // An auto-generated art track has no clip: drop a moment stored
         // before the type was known, so Canvas stops opening on a still.
         if !trackVideoIsAClip, CanvasStore.autoYouTubePick(for: id) != nil {

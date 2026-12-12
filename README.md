@@ -27,7 +27,7 @@ Yandex Music as well.
 | | |
 | --- | --- |
 | 🎤 **Lyrics like Apple Music** | Ten sources, Apple TTML with syllable timing, letter-by-letter karaoke, translations under each line, a per-track offset. |
-| 📺 **Canvas** | The track's looping video behind the player: Spotify's own Canvas, Apple's motion artwork, a clip you pick yourself, or your own video from Photos. |
+| 📺 **Canvas** | The track's looping video behind the player: Apple's motion artwork, a clip you pick yourself, or your own video from Photos. |
 | 🌊 **Your Wave** | A station built from your likes: what you play most comes first, then familiar artists, then discoveries. Two songs by one artist never sit back to back. |
 | 🔁 **Source fallback** | When YouTube refuses a track — region, age, deleted — the same song is looked up on the services that stream it themselves. |
 | 🎧 **Three services, honestly counted** | YouTube Music, SoundCloud and Yandex Music in one search, as a mix or one at a time. |
@@ -40,8 +40,6 @@ Yandex Music as well.
 | **YouTube Music** | yes, the app's home | yes | search and playback |
 | **SoundCloud** | yes, no keys needed | yes, public tracks; Go+ is not unlocked | search and playback |
 | **Yandex Music** | yes, with an account token | yes, with Yandex Plus; without it the catalogue and previews only | search and playback |
-| **Spotify** | after signing in to the web player | no — matched onto YouTube, and the badge says so | used for Canvas and for falling back to a YouTube match, not listed as a search source |
-| **VK** | after signing in | no — `audio.*` is closed to third-party apps | sign-in only, not listed as a search source |
 
 Nothing is substituted silently: a track that plays from another service says which one.
 
@@ -58,7 +56,7 @@ Nothing is substituted silently: a track that plays from another service says wh
 ## Canvas
 
 - Full screen: the clip runs behind, the cover and controls step aside, and the title, artist and like button stay on top. A tap brings the player back.
-- Sources in order: a clip you picked, Spotify Canvas (paste an `sp_dc` cookie from a signed-in open.spotify.com), Apple's motion artwork.
+- A clip you picked takes priority over Apple's automatic motion artwork.
 - **Clip from YouTube**: search a music video, drag to the moment, loop it. For tracks that have no Canvas anywhere — Big Brother and friends — this is the fix.
 - **Your own video** from Photos, stored on the device and taking priority over every automatic source.
 
@@ -84,7 +82,7 @@ Likes are the seed. The order is built from play counts: what you actually liste
 
 ## Sources and accounts
 
-- Each service signs in on its own from **Settings → Music Services**: Yandex through OAuth, VK through Kate Mobile, Spotify and SoundCloud through the web session, YouTube through Google in the app.
+- Each service signs in separately from **Settings → Integrations → Sources → Service Accounts**: Yandex Music through OAuth, SoundCloud through web sign-in and YouTube Music through the Google sign-in flow.
 - Google sometimes refuses sign-in inside embedded browsers, so the login screen offers three browser profiles and reloads itself when it is blocked; as a last resort a `cookies.txt` export can be imported.
 - Search runs over every enabled service at once, or over one of them.
 - **Listen Together** rooms work with Metrolist's metroserver.
@@ -110,7 +108,6 @@ Likes are the seed. The order is built from play counts: what you actually liste
 - The app has no analytics and no server of its own. It talks to YouTube Music directly.
 - SponsorBlock receives the ID of each song you play. Turn off the non-music skip in Settings to stop that.
 - Lyrics providers receive the title and artist of songs they look up.
-- Spotify receives the IDs of the tracks it is asked about only after you paste an `sp_dc` cookie for Canvas. The cookie stays on the iPhone and is never sent anywhere but Spotify.
 - YouTube Music receives each play while you are signed in, so it appears in your history.
 - Last.fm, ListenBrainz and Discord receive what you play only after you connect them.
 - The cache holds covers, clips, lyrics and translations; clearing it never touches your library.
@@ -166,4 +163,4 @@ Cadence is a fork of [Woof Music](https://github.com/LaskyWolf/WoofMusic), itsel
 
 ## License
 
-[GPLv3](LICENSE.txt), like Trop. Cadence is not affiliated with, endorsed or sponsored by Google, YouTube, Spotify, SoundCloud, VK or Yandex.
+[GPLv3](LICENSE.txt), like Trop. Cadence is not affiliated with, endorsed or sponsored by Google, YouTube, SoundCloud or Yandex.

@@ -11,7 +11,6 @@ import SwiftUI
 struct AppearanceSettingsView: View {
     @Environment(SettingsStore.self) private var settings
     @AppStorage("canvas.prefetch.wifi") private var preloadCanvas = true
-    @State private var spotifyCookie = SpotifyCanvasSettings.sessionCookie ?? ""
     /// Home's own backdrop, edited here and read by the feed.
     private var background = HomeBackgroundStore.shared
     @State private var pickedPhoto: PhotosPickerItem?
@@ -138,19 +137,6 @@ struct AppearanceSettingsView: View {
                 Text("Player")
             } footer: {
                 Text("Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one. Preloading fetches the next track's clip while this one plays, so it opens at once; it waits for Wi-Fi and needs the cache on.")
-            }
-
-            Section {
-                SecureField("sp_dc cookie", text: $spotifyCookie)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .onChange(of: spotifyCookie) { _, newValue in
-                        SpotifyCanvasSettings.setSessionCookie(newValue)
-                    }
-            } header: {
-                Text("Spotify Canvas")
-            } footer: {
-                Text("Optional. Paste the sp_dc cookie from a signed-in open.spotify.com, and Canvas plays Spotify's own clip for the track; tracks without one fall back to Apple's motion artwork.")
             }
 
             Section {

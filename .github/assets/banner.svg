@@ -31,13 +31,13 @@
 
 <text x="80" y="200" font-size="94" font-weight="800" fill="#fff" letter-spacing="-3.5">Cad<tspan fill="url(#title)">ence</tspan></text>
 <text x="82" y="256" font-size="30" font-weight="600" fill="#f2f2f6">YouTube Music, with the lyrics it deserved.</text>
-<text x="82" y="298" font-size="21" fill="#9d9daa">Syllable timing, karaoke, Canvas, five services and Siri — no ads.</text>
+<text x="82" y="298" font-size="21" fill="#9d9daa">Syllable timing, karaoke, Canvas, three services and Siri — no ads.</text>
 
 <g transform="translate(80 344)"><rect width="180" height="46" rx="23" fill="#ffffff0d" stroke="#ffffff1a"/><circle cx="22" cy="23" r="4" fill="#8b7cff"/><text x="38" y="29" font-size="15.5" font-weight="500" fill="#e8e8ee">10 lyric sources</text></g>
 <g transform="translate(276 344)"><rect width="104" height="46" rx="23" fill="#ffffff0d" stroke="#ffffff1a"/><circle cx="22" cy="23" r="4" fill="#8b7cff"/><text x="38" y="29" font-size="15.5" font-weight="500" fill="#e8e8ee">Karaoke</text></g>
 <g transform="translate(396 344)"><rect width="163" height="46" rx="23" fill="#ffffff0d" stroke="#ffffff1a"/><circle cx="22" cy="23" r="4" fill="#8b7cff"/><text x="38" y="29" font-size="15.5" font-weight="500" fill="#e8e8ee">AI translation</text></g>
 <g transform="translate(80 402)"><rect width="95" height="46" rx="23" fill="#ffffff0d" stroke="#ffffff1a"/><circle cx="22" cy="23" r="4" fill="#2fd8c8"/><text x="38" y="29" font-size="15.5" font-weight="500" fill="#e8e8ee">Canvas</text></g>
-<g transform="translate(191 402)"><rect width="169" height="46" rx="23" fill="#ffffff0d" stroke="#ffffff1a"/><circle cx="22" cy="23" r="4" fill="#2fd8c8"/><text x="38" y="29" font-size="15.5" font-weight="500" fill="#e8e8ee">5 music services</text></g>
+<g transform="translate(191 402)"><rect width="169" height="46" rx="23" fill="#ffffff0d" stroke="#ffffff1a"/><circle cx="22" cy="23" r="4" fill="#2fd8c8"/><text x="38" y="29" font-size="15.5" font-weight="500" fill="#e8e8ee">3 music services</text></g>
 <g transform="translate(376 402)"><rect width="180" height="46" rx="23" fill="#ffffff0d" stroke="#ffffff1a"/><circle cx="22" cy="23" r="4" fill="#2fd8c8"/><text x="38" y="29" font-size="15.5" font-weight="500" fill="#e8e8ee">Siri &amp; Shortcuts</text></g>
 
 <g transform="translate(776 30)">

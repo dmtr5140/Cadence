@@ -8,8 +8,6 @@ extension SourceID {
         case .youtube: return Color(hex: 0xFF0033)
         case .soundcloud: return Color(hex: 0xFF5500)
         case .yandex: return Color(hex: 0xFFCC00)
-        case .spotify: return Color(hex: 0x1DB954)
-        case .vk: return Color(hex: 0x0077FF)
         }
     }
 }
@@ -49,7 +47,7 @@ struct SourceBadge: View {
         case .service(.youtube): "play.circle.fill"
         case .service(.soundcloud): "cloud.fill"
         case .local: "folder.fill"
-        default: "music.note"
+        case .service(.yandex): "music.note"
         }
     }
 

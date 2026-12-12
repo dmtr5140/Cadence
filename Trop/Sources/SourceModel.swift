@@ -2,9 +2,7 @@
 // SourceModel.swift
 // Trop
 //
-// The services Cadence can read besides YouTube Music. A service either hands
-// over an audio URL we can feed to mpv, or only a catalog that has to be
-// matched onto YouTube. The badge in the UI always says which happened.
+// Cadence’s music catalogues and the shared models for search and playback.
 //
 
 import Foundation
@@ -13,8 +11,6 @@ enum SourceID: String, CaseIterable, Codable, Sendable, Identifiable {
     case youtube
     case soundcloud
     case yandex
-    case spotify
-    case vk
 
     var id: String { rawValue }
 
@@ -23,30 +19,11 @@ enum SourceID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .youtube: return String(localized: "YouTube Music")
         case .soundcloud: return String(localized: "SoundCloud")
         case .yandex: return String(localized: "Yandex Music")
-        case .spotify: return String(localized: "Spotify")
-        case .vk: return String(localized: "VK Music")
-        }
-    }
-
-    /// Shown under the toggle. Every caveat here is real, not legal boilerplate.
-    var note: String? {
-        switch self {
-        case .yandex:
-            return String(localized: "Yandex Plus is required: without a subscription the service gives only the catalogue and 30-second previews.")
-        case .spotify:
-            return String(localized: "Spotify does not give its audio stream to third-party clients. Catalogue, import and search — yes; the sound comes from YouTube.")
-        case .vk:
-            return String(localized: "VK closed audio.* to third-party apps. Playlist import works, playback does not.")
-        case .soundcloud, .youtube:
-            return nil
         }
     }
 
     /// True when the service can hand over a URL mpv plays directly.
     var hasNativeStream: Bool { self == .soundcloud || self == .yandex }
-
-    /// Services with a working implementation in this build.
-    var isAvailable: Bool { self == .youtube || self == .soundcloud || self == .yandex }
 
     /// Two letters for the chip next to a row, as in the reference screenshot.
     var shortCode: String {
@@ -54,8 +31,6 @@ enum SourceID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .youtube: return "YT"
         case .soundcloud: return "SC"
         case .yandex: return "YM"
-        case .spotify: return "SP"
-        case .vk: return "VK"
         }
     }
 }

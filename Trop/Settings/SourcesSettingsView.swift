@@ -2,9 +2,7 @@
 // SourcesSettingsView.swift
 // Trop
 //
-// Which services are on, what they need, and what they cannot do. The notes
-// describe the services’ limits: Yandex needs Plus, Spotify and VK are
-// integrations rather than playable catalogues.
+// Which catalogues are enabled and how to configure them.
 //
 
 import SwiftUI
@@ -42,7 +40,7 @@ struct SourcesSettingsView: View {
 
                 if registry.mode == .only {
                     Picker("Service", selection: $registry.only) {
-                        ForEach(SourceID.allCases.filter(\.isAvailable)) { id in
+                        ForEach(SourceID.allCases) { id in
                             Text(id.title).tag(id)
                         }
                     }
@@ -59,7 +57,7 @@ struct SourcesSettingsView: View {
                         get: { registry.base },
                         set: { registry.setBase($0) }
                     )) {
-                        ForEach(SourceID.allCases.filter(\.isAvailable)) { id in
+                        ForEach(SourceID.allCases) { id in
                             Text(id.title).tag(id)
                         }
                     }
@@ -170,25 +168,8 @@ struct SourcesSettingsView: View {
             } footer: {
                 Text("Yandex Plus is required. Without a subscription the service returns the catalogue and 30-second previews; the full stream is for subscribers only. The token stays on the device.")
             }
-
-            Section {
-                unavailableRow(.spotify)
-                unavailableRow(.vk)
-            } header: {
-                Text("Not connected yet")
-            }
         }
         .navigationTitle("Sources")
     }
 
-    @ViewBuilder
-    private func unavailableRow(_ id: SourceID) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(id.title)
-            if let note = id.note {
-                Text(note).font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 2)
-    }
 }

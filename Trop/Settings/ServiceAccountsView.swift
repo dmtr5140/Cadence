@@ -180,22 +180,6 @@ struct ServiceAccountsView: View {
                 tokenKeys: ["access_token"],
                 cookieHosts: ["yandex"]
             )
-        case .vk:
-            let url = URL(string: "https://oauth.vk.com/authorize?client_id=2685278&scope=audio,offline&redirect_uri=https%3A%2F%2Foauth.vk.com%2Fblank.html&display=mobile&response_type=token&v=5.199")!
-            return ServiceLoginRequest(
-                title: "VK Music",
-                startURL: url,
-                tokenKeys: ["access_token"]
-            )
-        case .spotify:
-            let url = URL(string: "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F")!
-            return ServiceLoginRequest(
-                title: "Spotify",
-                startURL: url,
-                finishHosts: ["open.spotify.com"],
-                cookieHosts: ["spotify.com"],
-                userAgent: ServiceUserAgents.desktop
-            )
         case .soundcloud:
             let url = URL(string: "https://soundcloud.com/signin")!
             return ServiceLoginRequest(
@@ -213,17 +197,6 @@ struct ServiceAccountsView: View {
     }
 
     private func handle(_ outcome: ServiceLoginOutcome, for account: ServiceAccount) {
-        if account == .spotify, let cookie = outcome.cookies["sp_dc"], !cookie.isEmpty {
-            var session = ServiceSession()
-            session.token = nil
-            session.cookies = ["sp_dc": cookie]
-            guard ServiceSessionStore.save(session, for: account) else {
-                message = String(localized: "Could not save the session to Keychain.")
-                return
-            }
-            message = String(localized: "Done: Spotify connected")
-            return
-        }
         if account == .soundcloud, !outcome.cookies.isEmpty {
             var session = ServiceSession()
             session.cookies = outcome.cookies
@@ -279,8 +252,7 @@ struct ServiceAccountsView: View {
 }
 
 enum ServiceUserAgents {
-    /// Desktop Safari: Spotify and SoundCloud both serve the full web player
-    /// (and its cookie) only to a desktop agent.
+    /// SoundCloud uses the desktop Safari profile for web sign-in.
     static let desktop = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
         + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 }

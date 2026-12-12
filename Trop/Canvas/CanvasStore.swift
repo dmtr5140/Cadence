@@ -4,8 +4,7 @@
 //
 //  Clips the listener picked by hand, per track. Two kinds: a URL found in the
 //  catalogue (or pasted) and a video imported from Photos and copied into the
-//  app's Documents. A pick beats both automatic sources, which is the only way
-//  to give a track a clip when Spotify and Apple Music both have none.
+//  app's Documents. A manual pick takes priority over automatic artwork.
 //
 
 import Foundation

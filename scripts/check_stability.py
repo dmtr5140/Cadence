@@ -19,16 +19,16 @@ struct SecureStore {
     let service: String
     func load(for key: String) throws -> Data {
         guard !Self.unavailable else { throw Failure.unavailable }
-        guard let value = Self.data[key] else { throw Failure.notFound }
+        guard let value = Self.data[service + ":" + key] else { throw Failure.notFound }
         return value
     }
     func save(_ value: Data, for key: String) throws {
         guard !Self.unavailable else { throw Failure.unavailable }
-        Self.data[key] = value
+        Self.data[service + ":" + key] = value
     }
     func delete(for key: String) throws {
         guard !Self.unavailable else { throw Failure.unavailable }
-        Self.data[key] = nil
+        Self.data[service + ":" + key] = nil
     }
 }
 struct ServiceLoginOutcome { var token: String?; var cookies: [String: String] }
@@ -46,7 +46,7 @@ precondition(LocalAudioDuration.seconds(182.6) == 183)
 precondition(LocalAudioDuration.seconds(0.4) == 0)
 precondition(LocalAudioDuration.seconds(Double(Int32.max)) == Int(Int32.max))
 
-let legacyKey = "service.session.v1.vk"
+let legacyKey = "service.session.v1.soundcloud"
 let defaults = UserDefaults.standard
 let before = defaults.object(forKey: legacyKey)
 defer { defaults.set(before, forKey: legacyKey) }
@@ -54,15 +54,44 @@ var legacy = ServiceSession()
 legacy.token = "fake-session"
 defaults.set(try JSONEncoder().encode(legacy), forKey: legacyKey)
 SecureStore.unavailable = true
-precondition(ServiceSessionStore.session(.vk)?.token == legacy.token)
+precondition(ServiceSessionStore.session(.soundcloud)?.token == legacy.token)
 precondition(defaults.data(forKey: legacyKey) != nil)
-precondition(!ServiceSessionStore.clear(.vk))
+precondition(!ServiceSessionStore.clear(.soundcloud))
 SecureStore.unavailable = false
-precondition(ServiceSessionStore.session(.vk)?.token == legacy.token)
+precondition(ServiceSessionStore.session(.soundcloud)?.token == legacy.token)
 precondition(defaults.data(forKey: legacyKey) == nil)
-precondition(ServiceSessionStore.session(.vk)?.token == legacy.token)
-precondition(ServiceSessionStore.clear(.vk))
-precondition(ServiceSessionStore.session(.vk) == nil)
+precondition(ServiceSessionStore.session(.soundcloud)?.token == legacy.token)
+precondition(ServiceSessionStore.clear(.soundcloud))
+precondition(ServiceSessionStore.session(.soundcloud) == nil)
+
+precondition(ServiceAccount.allCases == [.youtube, .soundcloud, .yandex])
+let retirementSuite = "check-retired-services-\(UUID().uuidString)"
+let migrationDefaults = UserDefaults(suiteName: retirementSuite)!
+defer { migrationDefaults.removePersistentDomain(forName: retirementSuite) }
+let sessions = SecureStore(service: "com.trop.service.sessions")
+let canvasCredentials = SecureStore(service: "com.trop.spotify.canvas")
+let retired = ["service.session.v1.spotify", "service.session.v1.vk"]
+let fake = Data("fixture".utf8)
+for key in retired {
+    try sessions.save(fake, for: key)
+    migrationDefaults.set(fake, forKey: key)
+}
+try sessions.save(fake, for: legacyKey)
+try canvasCredentials.save(fake, for: "spDc")
+migrationDefaults.set("fixture", forKey: "settings.spotifySessionCookie")
+migrationDefaults.set(true, forKey: "canvas.prefetch.wifi")
+SecureStore.unavailable = true
+precondition(!ServiceSessionStore.removeRetiredCredentials(defaults: migrationDefaults))
+precondition(retired.allSatisfy { migrationDefaults.object(forKey: $0) == nil })
+precondition(migrationDefaults.object(forKey: "settings.spotifySessionCookie") == nil)
+SecureStore.unavailable = false
+precondition((try? canvasCredentials.load(for: "spDc")) == fake)
+precondition(ServiceSessionStore.removeRetiredCredentials(defaults: migrationDefaults))
+precondition(ServiceSessionStore.removeRetiredCredentials(defaults: migrationDefaults))
+precondition(retired.allSatisfy { (try? sessions.load(for: $0)) == nil })
+precondition((try? canvasCredentials.load(for: "spDc")) == nil)
+precondition((try? sessions.load(for: legacyKey)) == fake)
+precondition(migrationDefaults.bool(forKey: "canvas.prefetch.wifi"))
 
 let videoID = UUID().uuidString
 let source = testDirectory.appendingPathComponent("source.mov")
@@ -83,7 +112,7 @@ let second = try CanvasStore.importVideo(from: source, for: videoID)
 let newData = try Data(contentsOf: second)
 precondition(newData == new && CanvasStore.url(for: videoID) == second && first != second)
 precondition(!FileManager.default.fileExists(atPath: first.path))
-print("PASS: audio duration boundaries, Keychain retry/logout, failed and successful Canvas replacement")
+print("PASS: audio duration boundaries, Keychain retry/logout and retired credentials, failed and successful Canvas replacement")
 '''
 
 with tempfile.TemporaryDirectory() as directory:

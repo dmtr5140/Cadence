@@ -13,8 +13,6 @@ enum ServiceAccount: String, CaseIterable, Identifiable {
     case youtube
     case soundcloud
     case yandex
-    case spotify
-    case vk
 
     var id: String { rawValue }
 
@@ -23,8 +21,6 @@ enum ServiceAccount: String, CaseIterable, Identifiable {
         case .youtube: return String(localized: "YouTube Music")
         case .soundcloud: return String(localized: "SoundCloud")
         case .yandex: return String(localized: "Yandex Music")
-        case .spotify: return String(localized: "Spotify")
-        case .vk: return String(localized: "VK Music")
         }
     }
 
@@ -34,8 +30,6 @@ enum ServiceAccount: String, CaseIterable, Identifiable {
         case .youtube: return String(localized: "Plays on its own. Google blocks sign-in inside an embedded browser — import cookies.txt from a regular one.")
         case .soundcloud: return String(localized: "Plays public tracks on its own. Sign-in is needed for likes and your own playlists.")
         case .yandex: return String(localized: "The catalogue always works; the sound needs Yandex Plus.")
-        case .spotify: return String(localized: "Catalogue and import. No sound: Spotify streams only to its own players.")
-        case .vk: return String(localized: "Catalogue and your playlists. VK closed the audio API to third-party apps.")
         }
     }
 }
@@ -97,6 +91,27 @@ enum ServiceSessionStore {
         } catch {
             return false
         }
+    }
+
+    /// Deletes credentials written by older builds without touching active sessions.
+    /// The caller retries on the next launch if Keychain is still locked.
+    static func removeRetiredCredentials(defaults: UserDefaults = .standard) -> Bool {
+        let retiredSessions = ["service.session.v1.spotify", "service.session.v1.vk"]
+        for key in retiredSessions + ["settings.spotifySessionCookie", "spotify.userId",
+                                      "spotify.displayName", "spotify.avatarURL", "spotify.product"] {
+            defaults.removeObject(forKey: key)
+        }
+
+        var complete = true
+        for key in retiredSessions {
+            do { try store.delete(for: key) } catch { complete = false }
+        }
+        do {
+            try SecureStore(service: "com.trop.spotify.canvas").delete(for: "spDc")
+        } catch {
+            complete = false
+        }
+        return complete
     }
 
     /// Pushes a fresh session into the source that actually uses it, so the

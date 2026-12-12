@@ -8,11 +8,11 @@ struct SourceSelection: Equatable {
     var onlyOne: Bool
 
     init(enabled: Set<SourceID>, base: SourceID, only: SourceID, onlyOne: Bool) {
-        self.enabled = enabled.filter(\.isAvailable)
+        self.enabled = enabled
         self.base = base
         self.only = only
         self.onlyOne = onlyOne
-        if self.enabled.isEmpty { self.enabled = [base.isAvailable && base != .youtube ? base : .soundcloud] }
+        if self.enabled.isEmpty { self.enabled = [base != .youtube ? base : .soundcloud] }
         repair()
     }
 
@@ -21,20 +21,17 @@ struct SourceSelection: Equatable {
     }
 
     mutating func setEnabled(_ id: SourceID, _ isOn: Bool) {
-        guard id.isAvailable else { return }
         if isOn { enabled.insert(id) }
         else if enabled.count > 1 { enabled.remove(id) }
         repair()
     }
 
     mutating func setBase(_ id: SourceID) {
-        guard id.isAvailable else { return }
         enabled.insert(id)
         base = id
     }
 
     mutating func setOnly(_ id: SourceID) {
-        guard id.isAvailable else { return }
         enabled.insert(id)
         only = id
     }

@@ -30,7 +30,7 @@ struct SourcesSearchView: View {
 
                 if registry.mode == .only {
                     Picker("Service", selection: $registry.only) {
-                        ForEach(SourceID.allCases.filter(\.isAvailable)) { id in
+                        ForEach(SourceID.allCases) { id in
                             Text(id.title).tag(id)
                         }
                     }
