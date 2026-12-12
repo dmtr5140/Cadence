@@ -2,8 +2,11 @@
 //  CanvasService.swift
 //  Trop
 //
-//  The short looping video behind a song, from a manual pick or Apple’s
-//  public motion artwork. YouTube clips are handled separately.
+//  The short looping video behind a song — what Spotify calls Canvas.
+//  Two sources sit behind `CanvasSource`: Spotify's own clips, which need the
+//  listener's session cookie (see SpotifyCanvasSource), and Apple Music's motion
+//  artwork, which needs no account and covers every track Spotify has no clip
+//  for. The service walks them in order and stops at the first clip.
 //
 
 import Foundation
@@ -14,8 +17,14 @@ enum CanvasError: Error {
 
 // MARK: - Source
 
+protocol CanvasSource: Sendable {
+    var name: String { get }
+    func canvasURL(title: String, artist: String, album: String?) async throws -> URL?
+}
+
 /// Apple Music's animated artwork: two HLS clips per album (square and 3:4).
-struct AppleMotionCanvas {
+struct AppleMotionCanvas: CanvasSource {
+    let name = "Apple Music"
     /// Apple's catalogue is reachable from one storefront; art is the same.
     var storefront = "us"
 
@@ -177,21 +186,33 @@ actor AppleWebToken {
 final class CanvasService {
     static let shared = CanvasService()
 
+    /// Spotify's own clips when a session cookie is set, Apple's motion
+    /// artwork for everything else — the second source needs no account.
+    private var sources: [CanvasSource] {
+        SpotifyCanvasSettings.isConfigured
+            ? [SpotifyCanvas(), AppleMotionCanvas()]
+            : [AppleMotionCanvas()]
+    }
     private var hits: [String: URL] = [:]
     /// Tracks without motion artwork: skip them for this session.
     private var misses: Set<String> = []
     private var running: [String: Task<URL?, Never>] = [:]
 
     func canvas(videoId: String, title: String, artist: String, album: String?) async -> URL? {
-        // A clip the listener picked by hand wins over automatic artwork.
+        // A clip the listener picked by hand wins over both sources: it is the
+        // only way to give a track a clip when neither service has one.
         if !videoId.isEmpty, let picked = CanvasStore.url(for: videoId) { return picked }
         guard !videoId.isEmpty, !title.isEmpty, !artist.isEmpty else { return nil }
         if let hit = hits[videoId] { return hit }
         if misses.contains(videoId) { return nil }
         if let running = running[videoId] { return await running.value }
 
-        let task = Task<URL?, Never> {
-            try? await AppleMotionCanvas().canvasURL(title: title, artist: artist, album: album)
+        let task = Task<URL?, Never> { [sources] in
+            for source in sources {
+                guard let url = (try? await source.canvasURL(title: title, artist: artist, album: album)) ?? nil else { continue }
+                return url
+            }
+            return nil
         }
         running[videoId] = task
         let found = await task.value
@@ -204,6 +225,13 @@ final class CanvasService {
             misses.insert(videoId)
         }
         return found
+    }
+
+    /// Drops every cached answer: after the Spotify cookie changes, tracks that
+    /// read as "nothing found" deserve a second look.
+    func forgetAll() {
+        hits.removeAll()
+        misses.removeAll()
     }
 
     /// Drops a track from the "nothing found" list, e.g. after a track was added.

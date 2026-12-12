@@ -70,26 +70,24 @@ let migrationDefaults = UserDefaults(suiteName: retirementSuite)!
 defer { migrationDefaults.removePersistentDomain(forName: retirementSuite) }
 let sessions = SecureStore(service: "com.trop.service.sessions")
 let canvasCredentials = SecureStore(service: "com.trop.spotify.canvas")
-let retired = ["service.session.v1.spotify", "service.session.v1.vk"]
+let retired = "service.session.v1.vk"
 let fake = Data("fixture".utf8)
-for key in retired {
-    try sessions.save(fake, for: key)
-    migrationDefaults.set(fake, forKey: key)
-}
+try sessions.save(fake, for: retired)
+migrationDefaults.set(fake, forKey: retired)
 try sessions.save(fake, for: legacyKey)
 try canvasCredentials.save(fake, for: "spDc")
 migrationDefaults.set("fixture", forKey: "settings.spotifySessionCookie")
 migrationDefaults.set(true, forKey: "canvas.prefetch.wifi")
 SecureStore.unavailable = true
 precondition(!ServiceSessionStore.removeRetiredCredentials(defaults: migrationDefaults))
-precondition(retired.allSatisfy { migrationDefaults.object(forKey: $0) == nil })
-precondition(migrationDefaults.object(forKey: "settings.spotifySessionCookie") == nil)
+precondition(migrationDefaults.object(forKey: retired) == nil)
+precondition(migrationDefaults.string(forKey: "settings.spotifySessionCookie") == "fixture")
 SecureStore.unavailable = false
 precondition((try? canvasCredentials.load(for: "spDc")) == fake)
 precondition(ServiceSessionStore.removeRetiredCredentials(defaults: migrationDefaults))
 precondition(ServiceSessionStore.removeRetiredCredentials(defaults: migrationDefaults))
-precondition(retired.allSatisfy { (try? sessions.load(for: $0)) == nil })
-precondition((try? canvasCredentials.load(for: "spDc")) == nil)
+precondition((try? sessions.load(for: retired)) == nil)
+precondition((try? canvasCredentials.load(for: "spDc")) == fake)
 precondition((try? sessions.load(for: legacyKey)) == fake)
 precondition(migrationDefaults.bool(forKey: "canvas.prefetch.wifi"))
 

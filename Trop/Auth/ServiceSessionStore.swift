@@ -96,22 +96,14 @@ enum ServiceSessionStore {
     /// Deletes credentials written by older builds without touching active sessions.
     /// The caller retries on the next launch if Keychain is still locked.
     static func removeRetiredCredentials(defaults: UserDefaults = .standard) -> Bool {
-        let retiredSessions = ["service.session.v1.spotify", "service.session.v1.vk"]
-        for key in retiredSessions + ["settings.spotifySessionCookie", "spotify.userId",
-                                      "spotify.displayName", "spotify.avatarURL", "spotify.product"] {
-            defaults.removeObject(forKey: key)
-        }
-
-        var complete = true
-        for key in retiredSessions {
-            do { try store.delete(for: key) } catch { complete = false }
-        }
+        let key = "service.session.v1.vk"
+        defaults.removeObject(forKey: key)
         do {
-            try SecureStore(service: "com.trop.spotify.canvas").delete(for: "spDc")
+            try store.delete(for: key)
+            return true
         } catch {
-            complete = false
+            return false
         }
-        return complete
     }
 
     /// Pushes a fresh session into the source that actually uses it, so the

@@ -27,7 +27,7 @@ Yandex Music as well.
 | | |
 | --- | --- |
 | 🎤 **Lyrics like Apple Music** | Ten sources, Apple TTML with syllable timing, letter-by-letter karaoke, translations under each line, a per-track offset. |
-| 📺 **Canvas** | The track's looping video behind the player: Apple's motion artwork, a clip you pick yourself, or your own video from Photos. |
+| 📺 **Canvas** | The track's looping video behind the player: Spotify Canvas, Apple's motion artwork, a clip you pick yourself, or your own video from Photos. |
 | 🌊 **Your Wave** | A station built from your likes: what you play most comes first, then familiar artists, then discoveries. Two songs by one artist never sit back to back. |
 | 🔁 **Source fallback** | When YouTube refuses a track — region, age, deleted — the same song is looked up on the services that stream it themselves. |
 | 🎧 **Three services, honestly counted** | YouTube Music, SoundCloud and Yandex Music in one search, as a mix or one at a time. |
@@ -56,7 +56,7 @@ Nothing is substituted silently: a track that plays from another service says wh
 ## Canvas
 
 - Full screen: the clip runs behind, the cover and controls step aside, and the title, artist and like button stay on top. A tap brings the player back.
-- A clip you picked takes priority over Apple's automatic motion artwork.
+- A clip you picked takes priority. Automatic sources are Spotify Canvas (optional, set up in **Settings → Appearance**) and Apple's motion artwork. Spotify supplies visuals only, not search or audio.
 - **Clip from YouTube**: search a music video, drag to the moment, loop it. For tracks that have no Canvas anywhere — Big Brother and friends — this is the fix.
 - **Your own video** from Photos, stored on the device and taking priority over every automatic source.
 
@@ -108,6 +108,7 @@ Likes are the seed. The order is built from play counts: what you actually liste
 - The app has no analytics and no server of its own. It talks to YouTube Music directly.
 - SponsorBlock receives the ID of each song you play. Turn off the non-music skip in Settings to stop that.
 - Lyrics providers receive the title and artist of songs they look up.
+- If you configure Spotify Canvas, Spotify receives lookups for the songs it is asked about. The optional Spotify Canvas cookie is stored in Keychain.
 - YouTube Music receives each play while you are signed in, so it appears in your history.
 - Last.fm, ListenBrainz and Discord receive what you play only after you connect them.
 - The cache holds covers, clips, lyrics and translations; clearing it never touches your library.
@@ -163,4 +164,4 @@ Cadence is a fork of [Woof Music](https://github.com/LaskyWolf/WoofMusic), itsel
 
 ## License
 
-[GPLv3](LICENSE.txt), like Trop. Cadence is not affiliated with, endorsed or sponsored by Google, YouTube, SoundCloud or Yandex.
+[GPLv3](LICENSE.txt), like Trop. Cadence is not affiliated with, endorsed or sponsored by Google, YouTube, SoundCloud, Spotify or Yandex.

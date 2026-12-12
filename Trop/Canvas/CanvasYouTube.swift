@@ -105,12 +105,16 @@ enum CanvasYouTube {
     // MARK: - Stream
 
     /// Resolved links live a few hours; the memo keeps scrolling cheap.
-    private static let memo = LinkMemo()
+    private static let resolver = CanvasStreamResolver()
 
     static func streamURL(for videoId: String) async -> URL? {
-        guard !videoId.isEmpty else { return nil }
-        if let cached = memo.value(for: videoId) { return cached }
+        guard !videoId.isEmpty, !Task.isCancelled else { return nil }
+        return await resolver.url(for: videoId) {
+            await Self.resolveStreamURL(for: videoId)
+        }
+    }
 
+    private static func resolveStreamURL(for videoId: String) async -> URL? {
         guard let stream = try? await StreamFallback.resolveVideo(
             .playback(videoId: videoId),
             using: InnerTubeClient.tropShared,
@@ -124,9 +128,7 @@ enum CanvasYouTube {
         case .split(let video, _, _): link = video
         }
 
-        guard let url = URL(string: link) else { return nil }
-        memo.store(url, for: videoId)
-        return url
+        return URL(string: link)
     }
 
     // MARK: - JSON helpers
@@ -246,6 +248,25 @@ enum CanvasYouTube {
 
 /// Tiny TTL cache for resolved links. A class with a lock, not an actor, so the
 /// backdrop can read it without an await hop inside its task.
+/// Opening the player while Wi-Fi preloading is resolving the same video
+/// must not start a second request. Either caller can leave without
+/// cancelling a lookup the other one still needs.
+private actor CanvasStreamResolver {
+    private let memo = LinkMemo()
+    private var running: [String: Task<URL?, Never>] = [:]
+
+    func url(for id: String, load: @escaping @Sendable () async -> URL?) async -> URL? {
+        if let cached = memo.value(for: id) { return cached }
+        if let task = running[id] { return await task.value }
+        let task = Task { await load() }
+        running[id] = task
+        let result = await task.value
+        if let result { memo.store(result, for: id) }
+        running[id] = nil
+        return result
+    }
+}
+
 private final class LinkMemo: @unchecked Sendable {
     private let lock = NSLock()
     private var items: [String: (url: URL, at: Date)] = [:]

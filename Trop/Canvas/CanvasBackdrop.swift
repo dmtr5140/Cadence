@@ -70,6 +70,23 @@ struct CanvasBackdrop: View {
             return
         }
 
+        // A clip already downloaded starts instantly.
+        if let cached = CanvasClipCache.existing(for: videoId) {
+            playLooping(cached)
+            return
+        }
+
+        if let url = await CanvasService.shared.canvas(videoId: videoId,
+                                                       title: title,
+                                                       artist: artist,
+                                                       album: album) {
+            guard !Task.isCancelled else { return }
+            CanvasClipCache.warm(key: videoId, url: url)
+            playLooping(url)
+            return
+        }
+        guard !Task.isCancelled else { return }
+
         // The stand-in: the middle of the track's own video, chosen when the
         // catalogue had nothing. A hand pick above wins over it.
         if let pick = CanvasStore.autoYouTubePick(for: videoId) {
@@ -86,20 +103,6 @@ struct CanvasBackdrop: View {
             playWindow(pick, on: player)
             return
         }
-
-        // A clip already downloaded starts instantly.
-        if let cached = CanvasClipCache.existing(for: videoId) {
-            playLooping(cached)
-            return
-        }
-
-        guard let url = await CanvasService.shared.canvas(videoId: videoId,
-                                                          title: title,
-                                                          artist: artist,
-                                                          album: album), !Task.isCancelled else { return }
-
-        CanvasClipCache.warm(key: videoId, url: url)
-        playLooping(url)
     }
 
     /// A downloaded clip: the same looping window, no network at all.

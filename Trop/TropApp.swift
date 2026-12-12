@@ -42,7 +42,7 @@ struct TropApp: App {
 
         let store = WKWebsiteDataStore.default()
         let types = WKWebsiteDataStore.allWebsiteDataTypes()
-        let domains = ["spotify.com", "vk.com", "vk.ru", "vkontakte.ru"]
+        let domains = ["vk.com", "vk.ru", "vkontakte.ru"]
         store.fetchDataRecords(ofTypes: types) { records in
             let retired = records.filter { record in
                 let host = record.displayName.lowercased()

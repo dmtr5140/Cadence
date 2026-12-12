@@ -2018,6 +2018,16 @@
         }
       }
     },
+    "Could not save the Spotify Canvas cookie.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить cookie для Spotify Canvas."
+          }
+        }
+      }
+    },
     "Could not save the session to Keychain.": {
       "localizations": {
         "ru": {
@@ -4813,6 +4823,16 @@
         }
       }
     },
+    "Optional. Paste the sp_dc cookie from a signed-in open.spotify.com, and Canvas plays Spotify's own clip for the track; tracks without one fall back to Apple's motion artwork.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необязательно. Вставь cookie sp_dc с открытого open.spotify.com, и Canvas будет играть родной клип Spotify, а треки без него откатятся к анимированной обложке Apple."
+          }
+        }
+      }
+    },
     "Optional. Paxsenix proxies Apple Music's own word-timed lyrics and needs an account key from api.paxsenix.org; without one the source stays off.": {
       "localizations": {
         "ru": {
@@ -6727,6 +6747,16 @@
         }
       }
     },
+    "Spotify Canvas": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify Canvas"
+          }
+        }
+      }
+    },
     "Standard (64–96 kbps)": {
       "extractionState": "manual",
       "localizations": {
@@ -8483,6 +8513,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "с"
+          }
+        }
+      }
+    },
+    "sp_dc cookie": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cookie sp_dc"
           }
         }
       }
