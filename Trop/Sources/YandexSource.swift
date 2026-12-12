@@ -193,11 +193,8 @@ extension YandexSource {
               let result = dictionary["result"] as? [String: Any] else {
             throw SourceError.http(401)
         }
-        let account = result["account"] as? [String: Any]
-        let name = account?["displayName"] as? String
-            ?? account?["login"] as? String
+        let name = YandexAccountStatus.displayName(in: result)
             ?? String(localized: "Yandex")
-        let plus = (account?["plus"] as? Bool) ?? false
-        return (name, plus)
+        return (name, YandexAccountStatus.hasPlus(in: result))
     }
 }
