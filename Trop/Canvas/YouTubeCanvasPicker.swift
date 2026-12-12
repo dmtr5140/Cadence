@@ -20,14 +20,20 @@ struct YouTubeCanvasPicker: View {
 
     @State private var query = ""
     @State private var clips: [CanvasYouTube.Clip] = []
+    @State private var searchRequest: UUID?
+    @State private var searched = false
     @State private var isSearching = false
+    @State private var searchFailed = false
     @State private var selected: CanvasYouTube.Clip?
     @State private var player: AVPlayer?
     @State private var observer: Any?
     @State private var start: Double = 0
     @State private var length: Double = 6
+    @State private var previewRequest: UUID?
+    @State private var mediaDuration: Double?
     @State private var isResolving = false
-    @State private var errorText: String?
+    @State private var previewFailed = false
+    @State private var previewHasFrame = false
 
     var body: some View {
         List {
@@ -36,10 +42,10 @@ struct YouTubeCanvasPicker: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .submitLabel(.search)
-                    .onSubmit { Task { await search() } }
+                    .onSubmit { submitSearch() }
 
                 Button {
-                    Task { await search() }
+                    submitSearch()
                 } label: {
                     HStack {
                         Text("Search YouTube")
@@ -47,11 +53,11 @@ struct YouTubeCanvasPicker: View {
                         if isSearching { ProgressView() }
                     }
                 }
-                .disabled(isSearching)
+                .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).count < 2)
             } header: {
                 Text("Search")
             } footer: {
-                Text("Music videos only. The clip plays muted and loops in the player.")
+                Text("The clip plays muted and loops in the player.")
             }
 
             if let selected {
@@ -67,9 +73,21 @@ struct YouTubeCanvasPicker: View {
                 }
             }
 
-            if let errorText {
+            if searched, !isSearching, clips.isEmpty {
                 Section {
-                    Text(errorText).foregroundStyle(.red)
+                    if searchFailed {
+                        Text("YouTube search failed. Try again.")
+                    } else {
+                        Text("No videos found. Try a different search.")
+                    }
+                }
+                .foregroundStyle(.secondary)
+            }
+
+            if let current = currentVideo, !clips.contains(where: { $0.id == current.id }) {
+                Section("Current Music Video") {
+                    Button { choose(current) } label: { row(current) }
+                        .buttonStyle(.plain)
                 }
             }
         }
@@ -80,12 +98,18 @@ struct YouTubeCanvasPicker: View {
                 Button("Close") { dismiss() }
             }
         }
-        .task {
-            guard clips.isEmpty else { return }
+        .onAppear {
+            guard searchRequest == nil else { return }
             query = suggestedQuery
-            if query.trimmingCharacters(in: .whitespaces).count >= 2 {
-                await search()
-            }
+            submitSearch()
+        }
+        .task(id: searchRequest) {
+            guard let request = searchRequest else { return }
+            await search(query, request: request)
+        }
+        .task(id: previewRequest) {
+            guard let request = previewRequest, let selected else { return }
+            await attach(selected, request: request)
         }
         .onDisappear { detach() }
     }
@@ -97,26 +121,42 @@ struct YouTubeCanvasPicker: View {
         Section {
             ZStack {
                 Color.black
+                AsyncImage(url: clip.thumbnail) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: { Color.clear }
                 if let player {
-                    CanvasVideoSurface(player: player)
-                } else if isResolving {
-                    ProgressView().tint(.white)
+                    CanvasVideoSurface(player: player) { ready in
+                        guard self.player === player, ready else { return }
+                        previewHasFrame = true
+                        isResolving = false
+                    }
                 }
+                if isResolving { ProgressView().tint(.white) }
             }
             .frame(height: 180)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .listRowInsets(EdgeInsets())
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Start at \(timecode(start))").font(.subheadline)
-                Slider(
-                    value: $start,
-                    in: 0...max(1, (clip.seconds ?? 180) - length),
-                    step: 0.5,
-                    onEditingChanged: { editing in
-                        if !editing { restart() }
-                    }
-                )
+                Text("Start at \(timecode(clampedStart))").font(.subheadline)
+                if let end = maxStart, end > 0 {
+                    Slider(
+                        value: $start,
+                        in: 0...end,
+                        onEditingChanged: { editing in
+                            if !editing { restart() }
+                        }
+                    )
+                } else if maxStart == nil {
+                    TextField("Start in seconds", value: $start, format: .number)
+                        .keyboardType(.numbersAndPunctuation)
+                        .onSubmit { restart() }
+                }
+            }
+
+            if previewFailed {
+                Text("The video preview couldn’t load.").foregroundStyle(.secondary)
+                Button("Retry Preview") { choose(clip, keepMoment: true) }
             }
 
             Picker("Loop length", selection: $length) {
@@ -126,7 +166,10 @@ struct YouTubeCanvasPicker: View {
                 Text("12 s").tag(12.0)
             }
             .pickerStyle(.segmented)
-            .onChange(of: length) { _, _ in restart() }
+            .onChange(of: length) { _, _ in
+                start = clampedStart
+                restart()
+            }
 
             Button {
                 apply(clip)
@@ -136,7 +179,7 @@ struct YouTubeCanvasPicker: View {
         } header: {
             Text(clip.title)
         } footer: {
-            Text("Tap a result to preview it, then drag to the moment you want.")
+            Text("Choose the start and length while the preview loads.")
         }
     }
 
@@ -174,55 +217,97 @@ struct YouTubeCanvasPicker: View {
 
     // MARK: - Actions
 
-    private func search() async {
-        isSearching = true
-        defer { isSearching = false }
-        // An empty field searches for the track itself instead of doing nothing.
-        if query.trimmingCharacters(in: .whitespaces).count < 2 {
-            query = [NowPlaying.shared.title, NowPlaying.shared.displayArtist]
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-        }
-        errorText = nil
-        var found = await CanvasYouTube.search(query)
-        // Keep the track's own video in the list even when it is not among the
-        // hits, so the current clip is always reachable.
-        if !found.contains(where: { $0.id == trackId }), trackId.count == 11 {
-            found = [CanvasYouTube.Clip(
-                id: trackId,
-                title: NowPlaying.shared.title,
-                channel: NowPlaying.shared.displayArtist,
-                duration: "",
-                seconds: NowPlaying.shared.duration,
-                thumbnail: nil
-            )]
-        }
-        clips = found
-        errorText = found.isEmpty ? "Nothing found. Try the artist name." : nil
+    private var currentVideo: CanvasYouTube.Clip? {
+        let np = NowPlaying.shared
+        guard trackId.utf8.count == 11, trackId == np.videoId else { return nil }
+        if let type = np.musicVideoType {
+            guard type != "MUSIC_VIDEO_TYPE_ATV", type != "MUSIC_VIDEO_TYPE_PODCAST_EPISODE" else { return nil }
+        } else if np.currentSong?.isMusicVideo != true { return nil }
+        return CanvasYouTube.Clip(id: trackId, title: np.title, channel: np.displayArtist, duration: "",
+                                  seconds: np.duration, thumbnail: URL(string: "https://i.ytimg.com/vi/\(trackId)/mqdefault.jpg"))
     }
 
-    private func choose(_ clip: CanvasYouTube.Clip) {
+    private var maxStart: Double? {
+        mediaDuration.map { max(0, $0 - length) }
+    }
+
+    private var clampedStart: Double {
+        let safe = start.isFinite ? max(0, start) : 0
+        return min(safe, maxStart ?? 86_400)
+    }
+
+    private func submitSearch() {
+        guard query.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 else { return }
+        searchFailed = false
+        isSearching = true
+        searchRequest = UUID()
+    }
+
+    private func search(_ term: String, request: UUID) async {
+        do {
+            let found = try await CanvasYouTube.search(term)
+            guard !Task.isCancelled, searchRequest == request else { return }
+            clips = found
+        } catch {
+            guard !Task.isCancelled, searchRequest == request else { return }
+            clips = []
+            searchFailed = true
+        }
+        searched = true
+        isSearching = false
+    }
+
+    private func choose(_ clip: CanvasYouTube.Clip, keepMoment: Bool = false) {
         detach()
         selected = clip
-        start = 0
-        Task { await attach(clip) }
+        if !keepMoment {
+            mediaDuration = clip.seconds.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+            start = 0
+        }
+        previewFailed = false
+        previewHasFrame = false
+        isResolving = true
+        previewRequest = UUID()
     }
 
-    private func attach(_ clip: CanvasYouTube.Clip) async {
-        isResolving = true
-        defer { isResolving = false }
-        guard let url = await CanvasYouTube.streamURL(for: clip.id) else {
-            errorText = "This video cannot be played here. Try another result."
-            return
-        }
+    private func attach(_ clip: CanvasYouTube.Clip, request: UUID) async {
+        let cached = CanvasClipCache.existing(for: "yt-" + clip.id)
+        let url: URL?
+        if let cached { url = cached } else { url = await CanvasYouTube.streamURL(for: clip.id) }
+        guard !Task.isCancelled, previewRequest == request else { return }
+        guard let url else { finishPreview(failed: true); return }
 
         let item = AVPlayerItem(url: url)
-        item.preferredForwardBufferDuration = 3
+        item.preferredForwardBufferDuration = 1
         let player = AVPlayer(playerItem: item)
+        player.automaticallyWaitsToMinimizeStalling = false
         player.isMuted = true
         player.preventsDisplaySleepDuringVideoPlayback = false
         self.player = player
         restart()
+
+        for _ in 0..<48 {
+            guard !Task.isCancelled, previewRequest == request else { return }
+            if item.status == .failed { finishPreview(failed: true); return }
+            if item.status == .readyToPlay {
+                let duration = item.duration.seconds
+                if duration.isFinite, duration > 0, mediaDuration != duration {
+                    let original = start
+                    mediaDuration = duration
+                    start = clampedStart
+                    if original != start { restart() }
+                }
+            }
+            if previewHasFrame { return }
+            do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+        }
+        if !previewHasFrame { finishPreview(failed: true) }
+    }
+
+    private func finishPreview(failed: Bool) {
+        isResolving = false
+        previewFailed = failed
+        if failed { detach() }
     }
 
     /// Seeks to the chosen moment and jumps back once the window ends, so the
@@ -230,15 +315,17 @@ struct YouTubeCanvasPicker: View {
     private func restart() {
         guard let player else { return }
         removeObserver()
-        let begin = CMTime(seconds: max(0, start), preferredTimescale: 600)
-        let finish = start + max(2, length)
-        player.seek(to: begin, toleranceBefore: .zero, toleranceAfter: .zero)
+        let begin = CMTime(seconds: clampedStart, preferredTimescale: 600)
+        let finish = begin.seconds + length
+        let tolerance = CMTime(seconds: 0.2, preferredTimescale: 600)
+        player.currentItem?.cancelPendingSeeks()
+        player.seek(to: begin, toleranceBefore: tolerance, toleranceAfter: tolerance)
         observer = player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 0.15, preferredTimescale: 600),
             queue: .main
         ) { time in
-            if time.seconds >= finish || time.seconds < start - 0.5 {
-                player.seek(to: begin, toleranceBefore: .zero, toleranceAfter: .zero)
+            if time.seconds >= finish {
+                player.seek(to: begin, toleranceBefore: tolerance, toleranceAfter: tolerance)
             }
         }
         player.play()
@@ -248,8 +335,8 @@ struct YouTubeCanvasPicker: View {
         CanvasStore.setYouTube(
             CanvasStore.YouTubePick(
                 clipId: clip.id,
-                start: max(0, start),
-                length: max(2, length)
+                start: clampedStart,
+                length: mediaDuration.map { min(length, $0) } ?? length
             ),
             for: trackId
         )
@@ -265,7 +352,9 @@ struct YouTubeCanvasPicker: View {
 
     private func detach() {
         removeObserver()
+        player?.currentItem?.cancelPendingSeeks()
         player?.pause()
+        player?.replaceCurrentItem(with: nil)
         player = nil
     }
 
@@ -280,23 +369,37 @@ struct YouTubeCanvasPicker: View {
 /// Bare AVPlayerLayer, aspect-filled, no controls.
 private struct CanvasVideoSurface: UIViewRepresentable {
     let player: AVPlayer
+    let onReady: (Bool) -> Void
 
     func makeUIView(context: Context) -> PlayerView {
         let view = PlayerView()
-        view.backgroundColor = .black
-        view.playerLayer.player = player
-        view.playerLayer.videoGravity = .resizeAspectFill
+        view.backgroundColor = .clear
+        view.display(player, onReady: onReady)
         return view
     }
 
     func updateUIView(_ view: PlayerView, context: Context) {
-        if view.playerLayer.player !== player {
-            view.playerLayer.player = player
-        }
+        view.display(player, onReady: onReady)
     }
 
     final class PlayerView: UIView {
+        private var readiness: NSKeyValueObservation?
         override static var layerClass: AnyClass { AVPlayerLayer.self }
+
+        func display(_ player: AVPlayer, onReady: @escaping (Bool) -> Void) {
+            guard playerLayer.player !== player else { return }
+            playerLayer.opacity = 0
+            playerLayer.videoGravity = .resizeAspectFill
+            playerLayer.player = player
+            readiness = playerLayer.observe(\.isReadyForDisplay, options: [.initial, .new]) { [weak self] layer, _ in
+                DispatchQueue.main.async {
+                    guard let self, self.playerLayer.player === player else { return }
+                    let ready = layer.isReadyForDisplay
+                    self.playerLayer.opacity = ready ? 1 : 0
+                    onReady(ready)
+                }
+            }
+        }
 
         var playerLayer: AVPlayerLayer {
             layer as! AVPlayerLayer

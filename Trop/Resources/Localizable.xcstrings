@@ -1,6 +1,86 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "The clip plays muted and loops in the player." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клип повторяется в плеере без звука."
+          }
+        }
+      }
+    },
+    "YouTube search failed. Try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выполнить поиск на YouTube. Попробуй ещё раз."
+          }
+        }
+      }
+    },
+    "No videos found. Try a different search." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видео не найдены. Попробуй другой запрос."
+          }
+        }
+      }
+    },
+    "Current Music Video" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клип текущего трека"
+          }
+        }
+      }
+    },
+    "Start in seconds" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начало в секундах"
+          }
+        }
+      }
+    },
+    "The video preview couldn’t load." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить предпросмотр."
+          }
+        }
+      }
+    },
+    "Retry Preview" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить загрузку"
+          }
+        }
+      }
+    },
+    "Choose the start and length while the preview loads." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начало и длину можно выбрать, пока загружается видео."
+          }
+        }
+      }
+    },
     "Search results are grouped by service, with the primary service first." : {
       "localizations" : {
         "ru" : {

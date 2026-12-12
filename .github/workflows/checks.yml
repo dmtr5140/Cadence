@@ -31,6 +31,9 @@ jobs:
       - name: Check privacy regressions
         run: python3 scripts/check_privacy.py
 
+      - name: Check YouTube Canvas search
+        run: python3 scripts/check_canvas_search.py
+
       - name: Check session and local media regressions
         run: python3 scripts/check_stability.py
 

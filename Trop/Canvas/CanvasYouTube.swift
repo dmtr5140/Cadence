@@ -24,34 +24,42 @@ enum CanvasYouTube {
 
     // MARK: - Search
 
-    /// Music-video search. The service answers with deeply nested JSON and
-    /// changes its shape between builds: older pages wrap every hit in a
-    /// `videoRenderer`, current ones in a `lockupViewModel` whose id sits in
-    /// `contentId`. Both are read, and the parser walks the tree instead of
-    /// naming every wrapper, so an unknown layer costs nothing.
-    static func search(_ query: String, limit: Int = 24) async -> [Clip] {
-        var term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if term.isEmpty {
-            // The screen opens with the track's name already typed in; if the
-            // field was cleared, fall back to it rather than searching nothing.
-            // NowPlaying lives on the main actor; read it there instead of
-            // touching the properties from this detached search.
-            let current = await MainActor.run { (NowPlaying.shared.title, NowPlaying.shared.displayArtist) }
-            term = [current.0, current.1]
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
+    private static let videoSearchClient = InnerTubeClient(config: SwiftyTubeConfig(
+        service: .youtube, defaultClient: .web, timeoutSeconds: 8
+    ))
+
+    /// Search regular YouTube, not just the Music catalogue. Keep Music as a
+    /// fallback when the video endpoint returns no usable results.
+    static func search(_ term: String, limit: Int = 24) async throws -> [Clip] {
+        let term = term.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard term.count >= 2, limit > 0 else { return [] }
+        let locale = await InnerTubeClient.tropShared.config.defaultLocale
+        var webSucceeded = false
+        do {
+            let json = try await videoSearchClient.search(query: term, locale: locale)
+            try Task.checkCancellation()
+            webSucceeded = true
+            let results = clips(in: json, limit: limit)
+            if !results.isEmpty { return results }
+        } catch {
+            try Task.checkCancellation()
         }
-        guard term.count >= 2 else { return [] }
 
-        guard let json = try? await InnerTubeClient.tropShared.search(
-            query: term,
-            params: nil,
-            client: .webRemix
-        ) else { return [] }
+        do {
+            let json = try await InnerTubeClient.tropShared.search(query: term, locale: locale)
+            try Task.checkCancellation()
+            return clips(in: json, limit: limit)
+        } catch {
+            try Task.checkCancellation()
+            if webSucceeded { return [] }
+            throw error
+        }
+    }
 
+    static func clips(in response: [String: Any], limit: Int) -> [Clip] {
         var seen = Set<String>()
         var clips: [Clip] = []
-        collect(json, clips: &clips, seen: &seen, limit: limit)
+        collect(response["contents"] ?? response, clips: &clips, seen: &seen, limit: limit)
         return clips
     }
 
@@ -59,19 +67,24 @@ enum CanvasYouTube {
         guard clips.count < limit else { return }
 
         if let dictionary = node as? [String: Any] {
-            if let id = videoId(dictionary), !seen.contains(id) {
-                seen.insert(id)
-                let length = lengthText(dictionary)
-                clips.append(Clip(
-                    id: id,
-                    title: titleText(dictionary) ?? "Untitled",
-                    channel: channelText(dictionary),
-                    duration: length.text,
-                    seconds: length.seconds,
-                    thumbnail: thumbnailURL(dictionary)
-                ))
+            // Read only result renderers. A bare videoId often belongs to a
+            // menu, tracking payload or continuation, not to a search result.
+            for (key, value) in dictionary {
+                guard clips.count < limit else { return }
+                switch key {
+                case "videoRenderer", "compactVideoRenderer", "gridVideoRenderer",
+                     "lockupViewModel", "musicResponsiveListItemRenderer":
+                    guard let row = value as? [String: Any],
+                          let id = videoId(row), let title = titleText(row),
+                          seen.insert(id).inserted else { continue }
+                    let length = lengthText(row)
+                    clips.append(Clip(id: id, title: title, channel: channelText(row),
+                                      duration: length.text, seconds: length.seconds,
+                                      thumbnail: thumbnailURL(row)))
+                default:
+                    collect(value, clips: &clips, seen: &seen, limit: limit)
+                }
             }
-            for value in dictionary.values { collect(value, clips: &clips, seen: &seen, limit: limit) }
             return
         }
 
@@ -82,13 +95,14 @@ enum CanvasYouTube {
 
     /// The id of a playable video, in either the old or the current shape.
     private static func videoId(_ dictionary: [String: Any]) -> String? {
-        if let id = dictionary["videoId"] as? String, !id.isEmpty { return id }
-        // Current pages: a lockup that describes a video, not a playlist,
-        // channel or album.
-        if let type = dictionary["contentType"] as? String,
-           !type.contains("VIDEO") { return nil }
-        if let id = dictionary["contentId"] as? String, id.count == 11, !id.isEmpty { return id }
-        return nil
+        if let type = dictionary["contentType"] as? String, !type.contains("VIDEO") { return nil }
+        let item = dictionary["playlistItemData"] as? [String: Any]
+        let id = dictionary["videoId"] as? String ?? dictionary["contentId"] as? String
+            ?? item?["videoId"] as? String
+        guard let id, id.utf8.count == 11,
+              id.utf8.allSatisfy({ (48...57).contains($0) || (65...90).contains($0)
+                    || (97...122).contains($0) || $0 == 45 || $0 == 95 }) else { return nil }
+        return id
     }
 
     /// Walks `metadata.lockupMetadataViewModel.title.content`, the place the
@@ -149,7 +163,15 @@ enum CanvasYouTube {
         for key in ["title", "headline", "primaryText"] {
             if let value = text(dictionary[key]), !value.isEmpty { return value }
         }
-        return lockupTitle(dictionary)
+        return flexText(dictionary, column: 0) ?? lockupTitle(dictionary)
+    }
+
+    private static func flexText(_ dictionary: [String: Any], column: Int) -> String? {
+        guard let columns = dictionary["flexColumns"] as? [[String: Any]],
+              columns.indices.contains(column),
+              let renderer = columns[column]["musicResponsiveListItemFlexColumnRenderer"] as? [String: Any]
+        else { return nil }
+        return text(renderer["text"])
     }
 
     /// The first non-empty `content`/`simpleText` anywhere under the node.
@@ -170,6 +192,7 @@ enum CanvasYouTube {
         for key in ["ownerText", "longBylineText", "shortBylineText", "subtitle", "secondaryText"] {
             if let value = text(dictionary[key]), !value.isEmpty { return value }
         }
+        if let value = flexText(dictionary, column: 1) { return value }
         // Current pages list the uploader as the first metadata row.
         guard let metadata = dictionary["metadata"] as? [String: Any],
               let lockup = metadata["lockupMetadataViewModel"] as? [String: Any],
@@ -183,6 +206,7 @@ enum CanvasYouTube {
         let raw = text(dictionary["lengthText"])
             ?? text(dictionary["duration"])
             ?? durationFromOverlays(dictionary)
+            ?? firstTimecode(dictionary["fixedColumns"] ?? [])
         guard let raw, !raw.isEmpty else { return ("", nil) }
         return (raw, seconds(from: raw))
     }
@@ -211,9 +235,12 @@ enum CanvasYouTube {
 
     /// "3:45" or "1:02:11" into seconds.
     private static func seconds(from text: String) -> Double? {
-        let parts = text.split(separator: ":").compactMap { Double($0) }
-        guard !parts.isEmpty else { return nil }
-        return parts.reduce(0) { $0 * 60 + $1 }
+        let fields = text.split(separator: ":", omittingEmptySubsequences: false)
+        let parts = fields.compactMap { Int($0) }
+        guard (2...3).contains(fields.count), parts.count == fields.count,
+              parts.first.map({ (0...10_000).contains($0) }) == true,
+              parts.dropFirst().allSatisfy({ (0..<60).contains($0) }) else { return nil }
+        return Double(parts.reduce(0) { $0 * 60 + $1 })
     }
 
     private static func thumbnailURL(_ dictionary: [String: Any]) -> URL? {
@@ -240,7 +267,7 @@ enum CanvasYouTube {
                 if let value = entry["url"] as? String, let url = URL(string: value) { return url }
             }
         }
-        return nil
+        return videoId(dictionary).flatMap { URL(string: "https://i.ytimg.com/vi/\($0)/mqdefault.jpg") }
     }
 }
 
