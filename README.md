@@ -165,3 +165,5 @@ Cadence is a fork of [Woof Music](https://github.com/LaskyWolf/WoofMusic), itsel
 ## License
 
 [GPLv3](LICENSE.txt), like Trop. Cadence is not affiliated with, endorsed or sponsored by Google, YouTube, SoundCloud, Spotify or Yandex.
+
+SwiftyTube is vendored in `Vendor/SwiftyTube` under GPL-3.0; see its license and `UPSTREAM_COMMIT`. This local package keeps builds independent of upstream repository availability.

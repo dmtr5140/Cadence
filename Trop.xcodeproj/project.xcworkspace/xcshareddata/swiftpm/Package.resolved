@@ -36,15 +36,6 @@
         "revision" : "83e19143355b02e9261edb2323b3e1e93287ebb9",
         "version" : "12.9.0"
       }
-    },
-    {
-      "identity" : "swiftytube",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/686udjie/SwiftyTube.git",
-      "state" : {
-        "revision" : "ad6ec0ce9d4116801fee0951e37179cfca27c188",
-        "version" : "0.0.6"
-      }
     }
   ],
   "version" : 3
