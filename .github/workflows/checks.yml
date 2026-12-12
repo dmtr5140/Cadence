@@ -35,9 +35,9 @@ jobs:
         run: python3 scripts/check_canvas_search.py
 
       - name: Check Yandex account status parsing
- run: python3 scripts/check_yandex_status.py
+        run: python3 scripts/check_yandex_status.py
 
- - name: Check session and local media regressions
+      - name: Check session and local media regressions
         run: python3 scripts/check_stability.py
 
       - name: Check catalogue modes and source badges
