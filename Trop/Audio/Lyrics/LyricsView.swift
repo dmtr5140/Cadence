@@ -569,8 +569,18 @@ struct LyricsView: View {
             )
             // Depth of field only on nearby visible rows to keep GPU cost low.
             .animation(.smooth(duration: 0.48), value: index == activeIndex)
-            .blur(radius: depthBlur(for: distance))
-            .animation(.smooth(duration: 0.48), value: activeIndex)
+            .modifier(LegacySafeLyricsEffectsModifier(
+                depthBlur: Self.supportsPerLineBlur ? depthBlur(for: distance) : 0,
+                entranceBlur: Self.supportsPerLineBlur ? entranceBlur(for: index) : 0,
+                entranceRise: entranceRise(for: index),
+                entranceDelay: entranceDelay(for: index),
+                entranceProgress: entranceProgress,
+                activeIndex: activeIndex,
+                cascadeTrigger: cascadeTrigger,
+                cascadeDelay: cascadeDelay,
+                wag: wag,
+                supportsCascade: Self.supportsPerLineBlur
+            ))
             .contextMenu {
                 Button("Share Card", systemImage: "quote.bubble") { shareCardLine = line }
                 Button("Copy Line", systemImage: "doc.on.doc") { UIPasteboard.general.string = line.text }
@@ -592,35 +602,11 @@ struct LyricsView: View {
                 )
             }
         }
-        // Karaoke start: the line rises from below with a little wag.
-        .keyframeAnimator(initialValue: CascadeMotion(), trigger: cascadeTrigger) { content, motion in
-            content
-                .rotationEffect(.degrees(motion.angle))
-                .offset(y: motion.drop)
-                .opacity(motion.opacity)
-        } keyframes: { _ in
-            KeyframeTrack(\.drop) {
-                MoveKeyframe(40)
-                LinearKeyframe(40, duration: max(cascadeDelay, 0.01))
-                SpringKeyframe(0, duration: 0.55, spring: .bouncy)
-            }
-            KeyframeTrack(\.angle) {
-                MoveKeyframe(wag)
-                LinearKeyframe(wag, duration: max(cascadeDelay, 0.01))
-                CubicKeyframe(wag * -0.6, duration: 0.18)
-                SpringKeyframe(0, duration: 0.4, spring: .bouncy)
-            }
-            KeyframeTrack(\.opacity) {
-                MoveKeyframe(0)
-                LinearKeyframe(0, duration: max(cascadeDelay, 0.01))
-                LinearKeyframe(1, duration: 0.2)
-            }
-        }
-        // Blur-in: the visible lines arrive out of focus and settle, staggered
-        // from the active one outwards. Runs on first show and on a new track.
-        .blur(radius: entranceBlur(for: index))
-        .offset(y: entranceRise(for: index))
-        .animation(.spring(response: 0.7, dampingFraction: 0.82).delay(entranceDelay(for: index)), value: entranceProgress)
+    }
+
+    private static var supportsPerLineBlur: Bool {
+        if #available(iOS 18, *) { return true }
+        return false
     }
 
     /// Metrolist's expressiveAccent: white on dynamic (album art) backgrounds,
@@ -819,7 +805,7 @@ private struct LyricsTimeTracker: View {
     let onTimeChange: () -> Void
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.05, paused: !NowPlaying.shared.isPlaying)) { context in
+        TimelineView(.animation(minimumInterval: 0.1, paused: !NowPlaying.shared.isPlaying)) { context in
             Color.clear
                 .onChange(of: context.date) { _, _ in onTimeChange() }
         }
@@ -1150,6 +1136,58 @@ private struct LyricsScrollDragTracker: ViewModifier {
             content.simultaneousGesture(
                 DragGesture(minimumDistance: 10).onChanged { _ in onDrag() }
             )
+        }
+    }
+}
+
+private struct LegacySafeLyricsEffectsModifier: ViewModifier {
+    let depthBlur: CGFloat
+    let entranceBlur: CGFloat
+    let entranceRise: CGFloat
+    let entranceDelay: Double
+    let entranceProgress: Double
+    let activeIndex: Int
+    let cascadeTrigger: Int
+    let cascadeDelay: Double
+    let wag: Double
+    let supportsCascade: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if supportsCascade {
+            content
+                .blur(radius: depthBlur)
+                .animation(.smooth(duration: 0.48), value: activeIndex)
+                .keyframeAnimator(initialValue: CascadeMotion(), trigger: cascadeTrigger) { view, motion in
+                    view
+                        .rotationEffect(.degrees(motion.angle))
+                        .offset(y: motion.drop)
+                        .opacity(motion.opacity)
+                } keyframes: { _ in
+                    KeyframeTrack(\.drop) {
+                        MoveKeyframe(40)
+                        LinearKeyframe(40, duration: max(cascadeDelay, 0.01))
+                        SpringKeyframe(0, duration: 0.55, spring: .bouncy)
+                    }
+                    KeyframeTrack(\.angle) {
+                        MoveKeyframe(wag)
+                        LinearKeyframe(wag, duration: max(cascadeDelay, 0.01))
+                        CubicKeyframe(wag * -0.6, duration: 0.18)
+                        SpringKeyframe(0, duration: 0.4, spring: .bouncy)
+                    }
+                    KeyframeTrack(\.opacity) {
+                        MoveKeyframe(0)
+                        LinearKeyframe(0, duration: max(cascadeDelay, 0.01))
+                        LinearKeyframe(1, duration: 0.2)
+                    }
+                }
+                .blur(radius: entranceBlur)
+                .offset(y: entranceRise)
+                .animation(.spring(response: 0.7, dampingFraction: 0.82).delay(entranceDelay), value: entranceProgress)
+        } else {
+            content
+                .offset(y: entranceRise)
+                .animation(.easeOut(duration: 0.35).delay(entranceDelay), value: entranceProgress)
         }
     }
 }

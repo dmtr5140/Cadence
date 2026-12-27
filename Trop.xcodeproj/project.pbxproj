@@ -104,6 +104,7 @@
 		14B578EA2FF30001006B3990 /* Exceptions for "Trop" folder in "Trop" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"App Icons",
 				Resources/Info.plist,
 				Trop.entitlements,
 			);

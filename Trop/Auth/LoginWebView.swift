@@ -108,11 +108,23 @@ private final class LoginNavigationDelegate: NSObject, WKNavigationDelegate {
         }
     }
 
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        if LoginBrowserProfile.isRejected(webView.url) {
+            promptAnotherBrowser(webView)
+            return
+        }
+        tryHarvestSession(webView)
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if LoginBrowserProfile.isRejected(webView.url) {
             promptAnotherBrowser(webView)
             return
         }
+        tryHarvestSession(webView)
+    }
+
+    private func tryHarvestSession(_ webView: WKWebView) {
         guard let url = webView.url, url.host?.contains("music.youtube.com") == true else {
             return
         }

@@ -325,8 +325,9 @@ struct FullPlayerView: View {
                         image
                             .resizable()
                             .scaledToFill()
-                            .blur(radius: 55)
+                            .blur(radius: 40)
                             .overlay(Color.black.opacity(0.5))
+                            .drawingGroup()
                     }
                 }
                 .frame(maxWidth: size.width, maxHeight: .infinity)

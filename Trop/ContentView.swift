@@ -113,7 +113,6 @@ struct ContentView: View {
                     artworkTopInset: proxy.safeAreaInsets.top
                 )
             }
-            .presentationBackground(.clear)
             .environment(scrollState)
             .accessibilityAction(.escape, collapsePlayer)
         }

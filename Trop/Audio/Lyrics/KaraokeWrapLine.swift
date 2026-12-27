@@ -25,7 +25,8 @@ struct KaraokeWrapLine: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: !np.isPlaying)) { _ in
+        let interval = Self.frameInterval
+        TimelineView(.animation(minimumInterval: interval, paused: !np.isPlaying)) { _ in
             let time = playbackClock() + offset
             WrappingWordsLayout(
                 spacing: fontSize * 0.26,
@@ -38,6 +39,11 @@ struct KaraokeWrapLine: View {
             }
             .frame(maxWidth: .infinity)
         }
+    }
+
+    private static var frameInterval: TimeInterval {
+        if #available(iOS 18, *) { return 1 / 60 }
+        return 1 / 24
     }
 }
 
@@ -178,7 +184,12 @@ private struct KaraokeWord: View {
             }
             .fixedSize()
             .offset(y: liftY)
-            .shadow(color: .white.opacity(glowAlpha), radius: 7)
+            .shadow(color: .white.opacity(Self.usesGlowShadow ? glowAlpha : 0), radius: 7)
+    }
+
+    private static var usesGlowShadow: Bool {
+        if #available(iOS 18, *) { return true }
+        return false
     }
 }
 

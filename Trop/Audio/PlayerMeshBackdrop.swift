@@ -50,7 +50,6 @@ struct PlayerMeshBackdrop: View {
             baseColor
             MeshBlobsCanvas(slots: activeSlots, drift: drift)
                 .scaleEffect(1.3)
-                .blur(radius: 64)
                 .clipped()
         }
         .ignoresSafeArea()
@@ -64,8 +63,14 @@ struct PlayerMeshBackdrop: View {
             drift = 0
             return
         }
-        withAnimation(.easeInOut(duration: 8)) {
-            drift += 1.9
+        if #available(iOS 18, *) {
+            withAnimation(.easeInOut(duration: 8)) {
+                drift += 1.9
+            }
+        } else {
+            withAnimation(.easeInOut(duration: 1.6)) {
+                drift += 0.9
+            }
         }
     }
 
