@@ -92,11 +92,11 @@ struct ContentView: View {
         TabView(selection: tabSelection) {
             if settings.leftHandedTabBar {
                 legacyTab(title: "Explore", icon: "flame", tag: 2) { ExploreView() }
-                legacyTab(title: "Library", icon: "music.note.square.stack", tag: 1) { LibraryView() }
+                legacyTab(title: "Library", icon: "music.note.list", tag: 1) { LibraryView() }
                 legacyTab(title: "Home", icon: "house.fill", tag: 0) { HomeScreenView() }
             } else {
                 legacyTab(title: "Home", icon: "house.fill", tag: 0) { HomeScreenView() }
-                legacyTab(title: "Library", icon: "music.note.square.stack", tag: 1) { LibraryView() }
+                legacyTab(title: "Library", icon: "music.note.list", tag: 1) { LibraryView() }
                 legacyTab(title: "Explore", icon: "flame", tag: 2) { ExploreView() }
             }
 
