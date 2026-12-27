@@ -104,7 +104,18 @@
 		14B578EA2FF30001006B3990 /* Exceptions for "Trop" folder in "Trop" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				"App Icons",
+				"App Icons/Amber.icon",
+				"App Icons/AppIcon.icon",
+				"App Icons/Brown.icon",
+				"App Icons/Cyan.icon",
+				"App Icons/Green.icon",
+				"App Icons/Indigo.icon",
+				"App Icons/Lime.icon",
+				"App Icons/Orange.icon",
+				"App Icons/Pink.icon",
+				"App Icons/Purple.icon",
+				"App Icons/Red.icon",
+				"App Icons/Teal.icon",
 				Resources/Info.plist,
 				Trop.entitlements,
 			);
