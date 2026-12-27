@@ -120,7 +120,7 @@ PAYLOAD_DIR="$STAGE_DIR/Payload"
 MARKETING_VERSION="${MARKETING_VERSION:-$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' "$WORKING_LOCATION/Trop.xcodeproj/project.pbxproj" | head -1)}"
 IPA_PATH="$BUILD_DIR/Cadence-$MARKETING_VERSION.ipa"
 FFMPEG_KIT_DIR="$BUILD_DIR/ffmpeg-kit-next"
-FFMPEG_KIT_XCF="$BUILD_DIR/ffmpeg-kit-xcframeworks"
+FFMPEG_KIT_XCF="$WORKING_LOCATION/Vendor/ffmpeg-kit-xcframeworks"
 # v8.1.x tags are Nix-only (no ios.sh). v9.0.0+ ships the classic ios.sh entrypoint.
 FFMPEG_KIT_TAG="${FFMPEG_KIT_TAG:-v9.0.0}"
 

@@ -515,16 +515,28 @@ final class NowPlaying {
         }
     }
 
+    /// Called once mpv confirms `FILE_LOADED`, so future mid-play drops for this
+    /// track are allowed to recover again.
+    func clearFailureCooldown(for videoId: String) {
+        lastFailureAt.removeValue(forKey: videoId)
+    }
+
     /// A stream that died mid-play (not EOF, not a manual skip): drop the
     /// possibly-expired cached URL and re-resolve once. Repeated failures for
     /// the same video are only retried after a cooldown to avoid a loop.
     private func recoverFromPlaybackFailure(videoId: String?) {
         guard let videoId else {
             isPlaying = false
+            isLoadingTrack = false
             return
         }
         if let last = lastFailureAt[videoId], Date().timeIntervalSince(last) < 30 {
+            PlayerController.shared.desiredPlaying = false
+            PlayerController.shared.playState.send(.stopped)
             isPlaying = false
+            isLoadingTrack = false
+            stallWatch = nil
+            stopTimer()
             return
         }
         lastFailureAt[videoId] = Date()
@@ -536,12 +548,12 @@ final class NowPlaying {
             await StreamCache.shared.remove(videoId: videoId)
             do {
                 try await PlaybackManager.shared.resolveAndPlay(videoId: videoId)
-                // Success – allow future retries for this video
-                _ = await MainActor.run { self.lastFailureAt.removeValue(forKey: videoId) }
             } catch {
                 Log.nowPlaying.error("Mid-play recovery failed: \(error)")
                 if self.videoId == videoId {
+                    PlayerController.shared.desiredPlaying = false
                     isPlaying = false
+                    isLoadingTrack = false
                 }
             }
         }

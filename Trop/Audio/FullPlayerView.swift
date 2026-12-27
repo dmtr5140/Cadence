@@ -32,10 +32,8 @@ struct FullPlayerView: View {
         return LikeFlavor.guess(videoId: song.videoId, title: song.title, artists: song.artists.map(\.name), album: song.album)
     }
     @State private var showLyrics = false
-    @AppStorage(LyricsState.karaokeEnabledKey) private var karaokeEnabled = false
-    /// Karaoke lyrics drop their glass panel; the artwork and title step aside
-    /// so only the lyrics sit over the player background.
-    private var showsKaraoke: Bool { showLyrics && karaokeEnabled && LyricsState.shared.hasWordTiming }
+    /// Unified morph header stays visible for both synced lyrics and karaoke.
+    private var showsKaraoke: Bool { false }
     @State private var showQueue = false
     /// The speed dial under the progress bar, opened from its chip.
     @State private var showsSpeedDial = false
@@ -61,9 +59,15 @@ struct FullPlayerView: View {
     /// The sleeve and the title move into the lyrics header instead of
     /// being swapped for a second copy.
     @Namespace private var nowPlaying
-    /// A clip exists for this track: the sleeve steps aside so the video is
-    /// what you see, and comes back if the clip never loads.
+    /// A clip exists for this track: the sleeve steps aside once the first
+    /// video frame arrives, and comes back if the clip never loads.
     @State private var hasCanvas = false
+    /// True once `CanvasBackdrop` has rendered its first frame. Keeps the
+    /// still cover visible instead of showing a blank backdrop while buffering.
+    @State private var canvasFrameReady = false
+    /// BitChord-style lyrics mode: scrolling lyrics tucks the controls away
+    /// so more lines stay legible; tapping brings them right back.
+    @State private var lyricsControlsVisible = true
     /// The track the stage opened for, so a re-render does not reopen it.
     @State private var canvasAutoShownFor: String?
     /// The stage is shrinking into the sleeve; dismissal animates this, not the flag.
@@ -83,6 +87,7 @@ struct FullPlayerView: View {
     @State private var karaokeReplacesPlay = false
     @State private var isLandscape = false
     @State private var radioReplacesPlay = false
+    @State private var canvasRevision = 0
     private var playerBackgroundColors: [Color] { np.dominantColors }
     private var showsCardCover: Bool { settings.playerStyle == .card }
 
@@ -90,8 +95,6 @@ struct FullPlayerView: View {
     private func landscapeCoverWidth(_ geometry: GeometryProxy) -> CGFloat {
         geometry.safeAreaInsets.leading + geometry.size.width * 0.54
     }
-    /// Dark enough for the white controls, at a 4.5:1 contrast, on a pale cover too.
-    private var readableBackgroundColors: [Color] { playerBackgroundColors.map { $0.darkened(toLuminance: 0.18) } }
 
     var body: some View {
         GeometryReader { geometry in
@@ -147,27 +150,46 @@ struct FullPlayerView: View {
     /// The layers themselves plus the animations that follow the panel state.
     private func playerVisuals(_ geometry: GeometryProxy) -> some View {
         ZStack {
-            playerBackground
-            canvasBackdropLayer
-            lyricsBackdrop
             artworkLayer(geometry)
-                .opacity(hasCanvas || showLyrics ? 0 : 1)
+                .opacity((hasCanvas && canvasFrameReady) || showLyrics || showQueue ? 0 : 1)
             playerContent(geometry)
         }
-        .task(id: np.videoId) { await showCanvasIfAvailable() }
+        .frame(width: geometry.size.width, height: geometry.size.height)
+        .background {
+            ZStack {
+                playerBackground
+                canvasBackdropLayer(in: geometry.size)
+                lyricsBackdrop(in: geometry.size)
+            }
+            .ignoresSafeArea()
+        }
+        .task(id: "\(np.videoId ?? ""):\(canvasRevision)") { await showCanvasIfAvailable() }
+        .onReceive(NotificationCenter.default.publisher(for: .canvasStoreDidChange)) { _ in
+            canvasRevision &+= 1
+        }
+        .onChange(of: settings.autoCanvas) { _, _ in
+            canvasRevision &+= 1
+        }
         .animation(
             reduceMotion ? .easeInOut(duration: 0.15) : .easeInOut(duration: 0.35),
-            value: hasCanvas
+            value: hasCanvas && canvasFrameReady
         )
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
         .overlay(alignment: .top) { sleepEndedOverlay(geometry) }
         .overlay { radioBloomLayer }
-        .animation(.easeInOut(duration: reduceMotion ? 0.15 : 0.25), value: showQueue)
+        .animation(
+            reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.44, dampingFraction: 0.88),
+            value: showQueue
+        )
         .animation(
             reduceMotion
                 ? .easeInOut(duration: 0.15)
-                : .spring(response: 0.42, dampingFraction: 0.9),
+                : .spring(response: 0.44, dampingFraction: 0.88),
             value: showLyrics
+        )
+        .animation(
+            reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.38, dampingFraction: 0.9),
+            value: lyricsControlsVisible
         )
         .animation(
             reduceMotion
@@ -192,6 +214,7 @@ struct FullPlayerView: View {
     private func handleShowQueue(_ value: Bool) {
         if value {
             showLyrics = false
+            lyricsControlsVisible = true
             np.preloadNeighborArtwork()
         }
     }
@@ -199,10 +222,14 @@ struct FullPlayerView: View {
     private func handleShowLyrics(_ value: Bool) {
         if value {
             showQueue = false
+            lyricsControlsVisible = true
             canvasAutoTask?.cancel()
             if showsCanvasStage { dismissCanvasStage() }
-        } else if hasCanvas {
-            scheduleCanvasFullscreen(after: 5)
+        } else {
+            lyricsControlsVisible = true
+            if hasCanvas {
+                scheduleCanvasFullscreen(after: 5)
+            }
         }
     }
 
@@ -221,63 +248,24 @@ struct FullPlayerView: View {
         }
     }
 
-    /// The gradient behind everything: solid black, the cover's palette in card
-    /// mode, or the readable two-stop gradient with its glow.
+    /// BitChord-style 4-blob radial mesh gradient behind everything, or solid
+    /// black when the listener chose the solid backdrop.
     @ViewBuilder
     private var playerBackground: some View {
-        ZStack {
         if settings.playerBackgroundStyle == .solid {
             Color.black
                 .ignoresSafeArea()
-        } else if settings.playerStyle == .card {
-            // The cover's colour, brighter at the top and dark enough for
-            // white text from the middle down, where the controls sit.
-            let base = playerBackgroundColors.first ?? .black
-            LinearGradient(
-                stops: [
-                    .init(color: base.mix(with: .black, by: 0.15), location: 0),
-                    .init(color: base.mix(with: .black, by: 0.6), location: 0.55)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-            .id(playerBackgroundColors)
-            .transition(.opacity)
         } else {
-            LinearGradient(
-                colors: [
-                    readableBackgroundColors.first ?? Color(red: 0.15, green: 0.15, blue: 0.2),
-                    readableBackgroundColors.last ?? Color(red: 0.05, green: 0.05, blue: 0.08)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            // An overlay, not a ZStack sibling: on a screen narrower than
-            // 400 points the glow's fixed width would widen the player,
-            // shift it right and show the previous cover at the left edge.
-            .overlay {
-                Circle()
-                    .fill(readableBackgroundColors.first ?? .blue)
-                    .frame(width: 400, height: 400)
-                    .blur(radius: 120)
-                    .opacity(0.45)
-                    .offset(y: -150)
-            }
-            .ignoresSafeArea()
-            .id(playerBackgroundColors)
-            .transition(.opacity)
+            PlayerMeshBackdrop(colors: playerBackgroundColors, trackKey: np.videoId)
         }
-        }
-        .animation(.easeInOut(duration: 0.8), value: playerBackgroundColors)
     }
 
     /// The canvas clip, dimmed, behind the cover and the lyrics.
     @ViewBuilder
-    private var canvasBackdropLayer: some View {
+    private func canvasBackdropLayer(in size: CGSize) -> some View {
         // Canvas: the album's looping clip behind the cover and the
-        // lyrics, dimmed so white text keeps its contrast. A track
-        // without a clip leaves the gradient untouched.
+        // lyrics, dimmed so white text keeps its contrast. Paused while the
+        // fullscreen stage owns the screen so only one AVPlayer runs.
         if settings.showCanvas,
            settings.playerBackgroundStyle != .solid,
            let videoId = np.videoId {
@@ -286,33 +274,62 @@ struct FullPlayerView: View {
                 title: np.title,
                 artist: np.displayArtist,
                 album: np.albumTitle.isEmpty ? nil : np.albumTitle,
-                dim: 0.55
+                dim: showLyrics ? 0.58 : (showsCardCover ? 0.45 : 0.35),
+                onReady: {
+                    withAnimation(.easeOut(duration: 0.35)) {
+                        canvasFrameReady = true
+                    }
+                },
+                isPaused: showsCanvasStage
             )
-            .ignoresSafeArea()
-        }
-
-    }
-
-    /// The quiet backdrop for the words: the sleeve, pushed far out of focus
-    /// and dimmed. Without it the cover shows through the gap the lyrics leave
-    /// and the screen looks half-loaded.
-    @ViewBuilder
-    private var lyricsBackdrop: some View {
-        if showLyrics, !showsKaraoke {
-            ZStack {
-                if let image = np.thumbnailImage {
-                    image
-                        .resizable()
-                        .scaledToFill()
-                        .blur(radius: 55)
-                        .overlay(Color.black.opacity(0.5))
+            .frame(maxWidth: size.width, maxHeight: .infinity)
+            .clipped()
+            .mask {
+                if !showsCardCover && !showLyrics && !showQueue {
+                    // BitChord's hero bottom dissolve (~42% fade into the mesh).
+                    LinearGradient(
+                        stops: [
+                            .init(color: .white, location: 0),
+                            .init(color: .white, location: 0.58),
+                            .init(color: .clear, location: 1)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
                 } else {
-                    Color.black
+                    Color.white
                 }
             }
             .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .transition(.opacity)
+        }
+    }
+
+    private var showsCanvasBehindLyrics: Bool {
+        settings.showCanvas && settings.playerBackgroundStyle != .solid && hasCanvas && canvasFrameReady
+    }
+
+    /// The quiet backdrop for the words: the sleeve, pushed far out of focus
+    /// and dimmed when no Canvas frame is visible. Bounded in `.background` so
+    /// `.scaledToFill()` on a square cover never widens the player past the
+    /// screen width in portrait.
+    @ViewBuilder
+    private func lyricsBackdrop(in size: CGSize) -> some View {
+        if showLyrics && !showsCanvasBehindLyrics {
+            Color.black
+                .overlay {
+                    if let image = np.thumbnailImage {
+                        image
+                            .resizable()
+                            .scaledToFill()
+                            .blur(radius: 55)
+                            .overlay(Color.black.opacity(0.5))
+                    }
+                }
+                .frame(maxWidth: size.width, maxHeight: .infinity)
+                .clipped()
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+                .transition(.opacity)
         }
     }
 
@@ -348,8 +365,7 @@ struct FullPlayerView: View {
         } else if !showsCardCover {
             // Shorter while the speed dial is open, so the title stays on the faded part.
             let artworkHeight = (geometry.size.height + artworkTopInset) * (showsSpeedDial ? 0.48 : 0.58)
-            // Clipped to the screen width, so a neighbour shows only the
-            // part dragged in from the edge.
+            // BitChord's hero bottom dissolve (~42% fade into the mesh).
             artworkPager(pageSize: CGSize(width: geometry.size.width, height: artworkHeight))
                 .frame(maxWidth: .infinity)
                 .frame(height: artworkHeight)
@@ -359,7 +375,7 @@ struct FullPlayerView: View {
                     LinearGradient(
                         stops: [
                             .init(color: .white, location: 0),
-                            .init(color: .white, location: 0.86),
+                            .init(color: .white, location: 0.58),
                             .init(color: .clear, location: 1)
                         ],
                         startPoint: .top,
@@ -420,6 +436,8 @@ struct FullPlayerView: View {
                 VStack(spacing: 0) {
                     if showLyrics {
                         embeddedLyrics
+                    } else if showQueue {
+                        embeddedQueue
                     } else {
                         artworkArea(pageWidth: geometry.size.width)
                             .matchedGeometryEffect(id: "nowArtwork", in: nowPlaying)
@@ -436,60 +454,103 @@ struct FullPlayerView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                // No bottom padding: the panel covers the lyric line and the
-                // progress bar's touch area leaves the gap above its track.
-                .overlay {
-                    playerPanel
-                        .padding(.horizontal, 20)
-                }
 
-                controlsSection
+                if !showLyrics || lyricsControlsVisible {
+                    controlsSection
+                        .transition(
+                            reduceMotion
+                                ? .opacity
+                                : .move(edge: .bottom).combined(with: .opacity)
+                        )
+                }
             }
         }
     }
 
-    // MARK: - Lyrics inside the player
+    // MARK: - Lyrics & Queue inside the player
 
-    /// Apple Music keeps one screen: the sleeve, the title and the liked state
-    /// move up into a compact header, the words take the middle, and the
-    /// transport stays where it was. Nothing is presented on top.
+    /// BitChord & Apple Music keep one screen: the sleeve morphs into the
+    /// 54pt thumbnail in the top header, the words or queue take the middle,
+    /// and the transport stays anchored below.
     @ViewBuilder
     private var embeddedLyrics: some View {
         VStack(spacing: 0) {
-            compactNowPlayingHeader
+            compactNowPlayingHeader(forQueue: false)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 4)
-            LyricsView(showLyrics: $showLyrics, embedded: true)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            LyricsView(
+                showLyrics: $showLyrics,
+                embedded: true,
+                onControlsVisibilityChange: { visible in
+                    lyricsControlsVisible = visible
+                }
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .transition(
             reduceMotion
                 ? .opacity
-                : .opacity.combined(with: .offset(y: 14))
+                : .opacity.combined(with: .offset(y: 12))
         )
     }
 
-    private var compactNowPlayingHeader: some View {
-        HStack(spacing: 10) {
-            Group {
-                if let image = np.thumbnailImage {
-                    image.resizable().scaledToFill()
-                } else {
-                    Color.white.opacity(0.12)
-                }
+    @ViewBuilder
+    private var embeddedQueue: some View {
+        VStack(spacing: 0) {
+            compactNowPlayingHeader(forQueue: true)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 10)
+            QueueView(
+                showQueue: $showQueue,
+                isShuffleOn: $np.isShuffleOn,
+                isRepeatOn: $np.isRepeatOn,
+                embedded: true
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(.white.opacity(0.12), lineWidth: 1)
             }
-            .frame(width: 40, height: 40)
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .matchedGeometryEffect(id: "nowArtwork", in: nowPlaying)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+            .environment(\.colorScheme, .dark)
+        }
+        .transition(
+            reduceMotion
+                ? .opacity
+                : .opacity.combined(with: .offset(y: 12))
+        )
+    }
 
-            VStack(alignment: .leading, spacing: 1) {
+    private func compactNowPlayingHeader(forQueue: Bool) -> some View {
+        HStack(spacing: 12) {
+            Button {
+                if forQueue { showQueue = false } else { showLyrics = false }
+            } label: {
+                Group {
+                    if let image = np.thumbnailImage {
+                        image.resizable().scaledToFill()
+                    } else {
+                        Color.white.opacity(0.12)
+                    }
+                }
+                .frame(width: 54, height: 54)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .shadow(color: .black.opacity(0.28), radius: 8, y: 4)
+            }
+            .buttonStyle(.plain)
+            .matchedGeometryEffect(id: "nowArtwork", in: nowPlaying)
+            .accessibilityLabel(forQueue ? "Close queue" : "Close lyrics")
+
+            VStack(alignment: .leading, spacing: 2) {
                 Text(np.title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 16, weight: .semibold))
                     .lineLimit(1)
                 HStack(spacing: 4) {
                     Text(np.displayArtist)
-                        .font(.system(size: 13))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.65))
                         .lineLimit(1)
                     if CrownStore.shared.isCrowned(np.displayArtist, id: currentArtistID) {
                         ArtistCrown(size: 10)
@@ -504,26 +565,37 @@ struct FullPlayerView: View {
                 guard let song = np.queueSongs.indices.contains(np.queueIndex) ? np.queueSongs[np.queueIndex] : nil else { return }
                 Task { await likeStore.toggle(song: song) }
             }
-            .frame(width: 32, height: 32)
+            .frame(width: 34, height: 34)
             .background(.white.opacity(isLiked ? 0 : 0.14), in: Circle())
 
-            LyricsOptionsMenu {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(width: 32, height: 32)
-                    .background(.white.opacity(0.14), in: Circle())
-                    .contentShape(Circle())
+            if forQueue {
+                if np.queueSongs.indices.contains(np.queueIndex) {
+                    PlayerSongMenu(song: np.queueSongs[np.queueIndex], onCollapse: { onCollapse() })
+                        .equatable()
+                        .frame(width: 34, height: 34)
+                        .background(.white.opacity(0.14), in: Circle())
+                }
+            } else {
+                LyricsOptionsMenu {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 15, weight: .semibold))
+                        .frame(width: 34, height: 34)
+                        .background(.white.opacity(0.14), in: Circle())
+                        .contentShape(Circle())
+                }
             }
 
-            Button { showLyrics = false } label: {
+            Button {
+                if forQueue { showQueue = false } else { showLyrics = false }
+            } label: {
                 Image(systemName: "chevron.down")
                     .font(.system(size: 14, weight: .semibold))
-                    .frame(width: 32, height: 32)
+                    .frame(width: 34, height: 34)
                     .background(.white.opacity(0.14), in: Circle())
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Close lyrics")
+            .accessibilityLabel(forQueue ? "Close queue" : "Close lyrics")
         }
         .foregroundStyle(.white)
     }
@@ -698,6 +770,7 @@ struct FullPlayerView: View {
     @MainActor
     private func showCanvasIfAvailable() async {
         hasCanvas = false
+        canvasFrameReady = false
         guard settings.showCanvas else { return }
         guard let id = np.videoId, !id.isEmpty, !LocalMusicStore.isLocal(id) else { return }
         let url: URL?
@@ -721,7 +794,8 @@ struct FullPlayerView: View {
         if !trackVideoIsAClip, CanvasStore.autoYouTubePick(for: id) != nil {
             CanvasStore.clearAutoYouTube(for: id)
         }
-        if url == nil, CanvasStore.youTubePick(for: id) == nil,
+        if settings.autoCanvas,
+           url == nil, CanvasStore.youTubePick(for: id) == nil,
            CanvasStore.autoYouTubePick(for: id) == nil,
            id.count == 11, np.duration > 60, trackVideoIsAClip {
             CanvasStore.setAutoYouTube(
@@ -731,7 +805,7 @@ struct FullPlayerView: View {
         }
         let hasClip = url != nil
             || CanvasStore.youTubePick(for: id) != nil
-            || CanvasStore.autoYouTubePick(for: id) != nil
+            || (settings.autoCanvas && CanvasStore.autoYouTubePick(for: id) != nil)
         guard hasClip else {
             hasCanvas = false
             if showsCanvasStage {
@@ -1160,7 +1234,7 @@ private struct PlayerLyricPreview: View {
         }
         let start = line.startTime ?? 0
         let estimate = Double(line.text.count) * 0.09
-        return start + min(max(estimate, 1.2), 6.0)
+        return start + min(max(estimate, 1.2), 6)
     }
 
     var body: some View {
@@ -1247,7 +1321,7 @@ private struct PlayerProgressSection: View {
             HStack {
                 Text(DurationFormat.playbackTime(elapsed))
                     .font(.system(size: 11, weight: .medium).monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.white.opacity(0.62))
 
                 Spacer()
 
@@ -1256,8 +1330,9 @@ private struct PlayerProgressSection: View {
                     ? DurationFormat.playbackTime(np.duration)
                     : "−\(DurationFormat.playbackTime(max(0, np.duration - elapsed) / rate))")
                     .font(.system(size: 11, weight: .medium).monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.white.opacity(0.62))
             }
+            .blendMode(.plusLighter)
             // The dial takes the chip's place while open; its header closes it.
             .overlay {
                 speedChip(rate: rate)

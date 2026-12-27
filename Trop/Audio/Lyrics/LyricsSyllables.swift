@@ -48,6 +48,33 @@ enum LyricsSyllables {
         return out
     }
 
+    /// Synthesizes smooth word timings for line-synced lyrics that carry only a
+    /// line timestamp, so karaoke sweep works even when no syllable provider hit.
+    static func fallbackWords(text: String, startTime: TimeInterval, endTime: TimeInterval) -> [LyricWord]? {
+        let tokens = text.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !tokens.isEmpty, endTime > startTime + 0.2 else { return nil }
+
+        let duration = endTime - startTime
+        let weights = tokens.map { token -> Double in
+            let charWeight = token.map(weight).reduce(0, +)
+            return max(0.8, charWeight)
+        }
+        let total = weights.reduce(0, +)
+        guard total > 0 else { return nil }
+
+        var result: [LyricWord] = []
+        result.reserveCapacity(tokens.count)
+        var cursor = startTime
+        for (index, token) in tokens.enumerated() {
+            let isLast = index == tokens.count - 1
+            let next = isLast ? endTime : cursor + duration * (weights[index] / total)
+            let piece = isLast ? token : token + " "
+            result.append(LyricWord(text: piece, startTime: cursor, endTime: next))
+            cursor = next
+        }
+        return result
+    }
+
     /// A last word with no end tag fills over a fixed 0.6 s, like the line view does.
     private static func resolvedEnd(_ word: LyricWord, next: TimeInterval?) -> TimeInterval {
         if let end = word.endTime, end > word.startTime { return end }
@@ -60,7 +87,7 @@ enum LyricsSyllables {
         if character.isWhitespace { return 0.55 }
         if character.isPunctuation || character.isSymbol { return 0.7 }
         if vowels.contains(String(character).lowercased()) { return 1.8 }
-        return 1.0
+        return 1
     }
 
     private static let vowels: Set<String> = Set("aeiouyàâäáãåéèêëíìîïóòôöõúùûüýÿæøœаеёиоуыэюяіїєў".map { String($0) })

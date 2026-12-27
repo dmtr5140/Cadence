@@ -27,19 +27,27 @@ public enum ClientFallbackChain: Sendable {
         FallbackClient(client: .androidVr1_61_48, skipValidation: false),
         FallbackClient(client: .androidVr1_43_32, skipValidation: false),
         FallbackClient(client: .tvHtml5SimplyEmbedded, skipValidation: false),
-        FallbackClient(client: .iOS, skipValidation: true),
+        FallbackClient(client: .iOS, skipValidation: false),
         FallbackClient(client: .tvHtml5, skipValidation: false),
-        FallbackClient(client: .mobile, skipValidation: false)
+        FallbackClient(client: .android, skipValidation: false)
     ]
 
     /// Fallback chain for YouTube Music playback.
     public static var preferred: [FallbackClient] {
-        direct + [FallbackClient(client: .webRemix, skipValidation: true)]
+        direct + [FallbackClient(client: .webRemix, skipValidation: false)]
     }
 
     /// Fallback chain for main-YouTube playback.
     public static var youtube: [FallbackClient] {
-        direct + [FallbackClient(client: .web, skipValidation: true)]
+        [
+            FallbackClient(client: .android, skipValidation: false),
+            FallbackClient(client: .visionOS, skipValidation: false),
+            FallbackClient(client: .androidVr1_65_10, skipValidation: false),
+            FallbackClient(client: .androidVr1_61_48, skipValidation: false),
+            FallbackClient(client: .tvHtml5, skipValidation: false),
+            FallbackClient(client: .iOS, skipValidation: true),
+            FallbackClient(client: .web, skipValidation: true)
+        ]
     }
 
     /// Same order for downloads (validation stays on).

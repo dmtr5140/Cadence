@@ -47,10 +47,10 @@ enum TranslationEngine: String, CaseIterable, Identifiable {
     var defaultModel: String {
         switch self {
         case .apple: return ""
-        case .openAI: return "gpt-6.1"
-        case .openRouter: return "openai/gpt-6.1"
-        case .google: return "gemini-4-carbon"
-        case .anthropic: return "claude-sonnet-5-5"
+        case .openAI: return "gpt-4.1-mini"
+        case .openRouter: return "openai/gpt-4.1-mini"
+        case .google: return "gemini-2.5-flash"
+        case .anthropic: return "claude-sonnet-4-20250514"
         case .custom: return ""
         }
     }
@@ -130,17 +130,31 @@ enum TranslationSettings {
         )
     }
 
+    private static let keyStore = SecureStore(service: "com.trop.translation.keys")
+
     static func key(for engine: TranslationEngine) -> String? {
-        guard let value = UserDefaults.standard.string(forKey: "settings.translationKey.\(engine.rawValue)")?
-            .trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
-        return value
+        let account = engine.rawValue
+        if let data = try? keyStore.load(for: account),
+           let stored = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !stored.isEmpty {
+            return stored
+        }
+        let legacyKey = "settings.translationKey.\(account)"
+        guard let legacy = UserDefaults.standard.string(forKey: legacyKey)?
+            .trimmingCharacters(in: .whitespacesAndNewlines), !legacy.isEmpty else { return nil }
+        setKey(legacy, for: engine)
+        return legacy
     }
 
     static func setKey(_ key: String, for engine: TranslationEngine) {
-        UserDefaults.standard.set(
-            key.trimmingCharacters(in: .whitespacesAndNewlines),
-            forKey: "settings.translationKey.\(engine.rawValue)"
-        )
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        let account = engine.rawValue
+        if trimmed.isEmpty {
+            try? keyStore.delete(for: account)
+            UserDefaults.standard.removeObject(forKey: "settings.translationKey.\(account)")
+        } else if (try? keyStore.save(Data(trimmed.utf8), for: account)) != nil {
+            UserDefaults.standard.removeObject(forKey: "settings.translationKey.\(account)")
+        }
     }
 
     static func baseURL(for engine: TranslationEngine) -> String {

@@ -195,16 +195,32 @@ public enum StreamFallback: Sendable {
         throw lastError ?? StreamError.allClientsFailed
     }
 
-    /// Muxed URL or split pair. Throws `noSuitableFormat`.
+    /// Muxed URL or split pair. Validates stream reachability and resolves
+    /// PoTokens / ciphers so AVPlayer does not receive 403 or unplayable URLs.
     public static func resolveVideo(
         _ request: StreamResolveRequest,
         using innerTube: InnerTubeClient,
         providers: StreamResolveProviders = .none
     ) async throws -> VideoStream {
+        var poTokenTask: Task<PoTokenResult?, Never>?
+        if providers.poTokenProvider != nil,
+           request.chain.contains(where: { $0.client.useWebPoTokens }) {
+            let videoId = request.videoId
+            poTokenTask = Task { await providers.poTokenProvider?(videoId) }
+        }
+        defer { poTokenTask?.cancel() }
+
         var lastError: Error?
 
         for entry in request.chain {
             do {
+                var options = request.options
+                if entry.client.useWebPoTokens, let poTokenTask {
+                    let minted = await poTokenTask.value
+                    options.poToken = minted?.playerRequestPoToken ?? options.poToken
+                    options.streamingDataPoToken = minted?.streamingDataPoToken ?? options.streamingDataPoToken
+                }
+
                 let signatureTimestamp: Int?
                 if entry.client.useSignatureTimestamp {
                     signatureTimestamp = await providers.signatureTimestamp?()
@@ -217,7 +233,7 @@ public enum StreamFallback: Sendable {
                     client: entry.client,
                     options: PlayerRequestOptions(
                         signatureTimestamp: signatureTimestamp,
-                        poToken: request.options.poToken
+                        poToken: options.poToken
                     )
                 )
 
@@ -226,42 +242,56 @@ public enum StreamFallback: Sendable {
                     continue
                 }
 
-                if let status = response.playabilityStatus?.status, status != "OK" {
+                if let status = response.playabilityStatus?.status,
+                   status != "OK",
+                   !entry.client.skipPlayerResponseValidation {
                     lastError = StreamError.unplayable(reason: response.playabilityStatus?.reason ?? status)
                     continue
                 }
 
-                // Keep HLS as a fallback. VOD responses can expose both an
-                // HLS manifest and direct formats; direct URLs start much
-                // faster in embedded players. Live responses often expose
-                // only HLS, so it remains available below.
                 let hlsURL = streamingData.hlsManifestUrl
-
                 let allFormats = (streamingData.formats ?? []) + (streamingData.adaptiveFormats ?? [])
 
-                if let muxed = FormatSelector.bestVideoFormat(from: allFormats),
-                   let url = muxed.url {
-                    return .muxed(url)
+                func isReachable(_ url: String) async -> Bool {
+                    if entry.skipValidation { return true }
+                    return await StreamResolver.validateStream(url: url, onStreamRejection: providers.onStreamRejection)
                 }
 
-                if let video = FormatSelector.bestVideoOnlyFormat(from: allFormats),
-                   let videoURL = video.url,
-                   let audio = FormatSelector.bestAudioFormat(
-                       from: allFormats,
-                       preference: request.options.audioQuality
-                   ) {
-                    do {
-                        let audioURL = try await resolveFormatURL(audio, providers: providers)
-                        let duration = response.videoDetails?.lengthSeconds.flatMap(Int.init)
-                        return .split(video: videoURL, audio: audioURL, duration: duration)
-                    } catch {
-                        lastError = error
+                if let muxed = FormatSelector.bestVideoFormat(from: allFormats, preference: options.videoQuality),
+                   var url = try? await resolveFormatURL(muxed, providers: providers) {
+                    if let pot = options.streamingDataPoToken, entry.client.useWebPoTokens {
+                        url = StreamResolver.appendingPoToken(to: url, pot: pot)
+                    }
+                    if await isReachable(url) {
+                        return .muxed(url)
+                    }
+                }
+
+                if let video = FormatSelector.bestVideoOnlyFormat(
+                    from: allFormats,
+                    preference: options.videoQuality
+                ),
+                   var videoURL = try? await resolveFormatURL(video, providers: providers) {
+                    if let pot = options.streamingDataPoToken, entry.client.useWebPoTokens {
+                        videoURL = StreamResolver.appendingPoToken(to: videoURL, pot: pot)
+                    }
+                    if await isReachable(videoURL) {
+                        if let audio = FormatSelector.bestAudioFormat(
+                            from: allFormats,
+                            preference: options.audioQuality
+                        ),
+                           let audioURL = try? await resolveFormatURL(audio, providers: providers) {
+                            let duration = response.videoDetails?.lengthSeconds.flatMap(Int.init)
+                            return .split(video: videoURL, audio: audioURL, duration: duration)
+                        }
+                        return .muxed(videoURL)
                     }
                 }
 
                 if let hlsURL, !hlsURL.isEmpty {
                     return .hls(hlsURL)
                 }
+                lastError = StreamError.validationFailed(entry.client.clientName)
             } catch {
                 lastError = error
                 SwiftyTubeLog.error("Video resolution failed for \(entry.client.clientName): \(error)")

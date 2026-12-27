@@ -20,7 +20,10 @@ struct LyricsView: View {
     /// Drawn inside the player, not as a sheet on top of it: then the
     /// player owns the header and this view is only the words.
     var embedded = false
-    @AppStorage(LyricsState.karaokeEnabledKey) private var karaokeEnabled = false
+    /// BitChord-style: tells the player to tuck/reveal transport controls
+    /// while the user reads or taps lyrics.
+    var onControlsVisibilityChange: ((Bool) -> Void)? = nil
+    @AppStorage(LyricsState.karaokeEnabledKey) private var karaokeEnabled = true
 
     @State private var lines: [LyricLine] = []
     @State private var isLoading = true
@@ -49,9 +52,9 @@ struct LyricsView: View {
     @State private var scrollProxy: ScrollViewProxy?
     @State private var loadGeneration = 0
 
-    /// Karaoke runs only on lyrics with word timing; then the panel's own
-    /// chrome (title, provider caption) steps aside.
-    private var isKaraoke: Bool { karaokeEnabled && LyricsState.shared.hasWordTiming }
+    /// Karaoke runs on every synced line whenever karaoke is enabled (exact
+    /// syllables when available, smooth estimated sweep for line-synced LRC).
+    private var isKaraoke: Bool { karaokeEnabled && lines.contains { $0.startTime != nil } }
 
     /// Bumped on each karaoke start; the lines cascade in from below.
     @State private var cascadeTrigger = 0
@@ -77,7 +80,6 @@ struct LyricsView: View {
         }
         .background { LyricsTimeTracker(onTimeChange: updateActiveLine) }
         .onAppear {
-            if isKaraoke { karaokeDidChange() }
             runEntrance()
         }
         .onChange(of: np.videoId) { _, _ in
@@ -89,7 +91,7 @@ struct LyricsView: View {
                 withAnimation(.smooth(duration: 0.42)) { trackFade = 1 }
             }
         }
-        .onChange(of: isKaraoke) { _, _ in karaokeDidChange() }
+        .onChange(of: karaokeEnabled) { _, _ in karaokeDidChange() }
         .onChange(of: lines.isEmpty) { _, isEmpty in
             guard !isEmpty, cascadePending else { return }
             cascadePending = false
@@ -363,8 +365,8 @@ struct LyricsView: View {
             GeometryReader { geo in
                 ScrollViewReader { proxy in
                     ScrollView {
-                        VStack(alignment: settings.lyricsAlignment.textAlignment.horizontal, spacing: 22) {
-                            Spacer().frame(height: geo.size.height * 0.42)
+                        LazyVStack(alignment: settings.lyricsAlignment.textAlignment.horizontal, spacing: 22) {
+                            Spacer().frame(height: geo.size.height * 0.36)
 
                             if !isKaraoke, let provider = LyricsState.shared.providerName {
                                 Text("Lyrics from \(provider)")
@@ -402,7 +404,11 @@ struct LyricsView: View {
                     .onScrollPhaseChange { _, newPhase in
                         if newPhase == .tracking || newPhase == .interacting {
                             pauseAutoScroll()
+                            onControlsVisibilityChange?(false)
                         }
+                    }
+                    .onTapGesture {
+                        onControlsVisibilityChange?(true)
                     }
                     .onAppear {
                         scrollProxy = proxy
@@ -466,6 +472,7 @@ struct LyricsView: View {
     private func resumeAutoScroll() {
         isAutoScrollEnabled = true
         userHasScrolled = false
+        onControlsVisibilityChange?(true)
         scrollToActive()
     }
 
@@ -541,41 +548,66 @@ struct LyricsView: View {
 
     // MARK: - Interval Indicator (instrumental gaps)
 
+    private func effectiveAlignment(for line: LyricLine) -> LyricsAlignment {
+        guard line.isOppositeVoice else { return settings.lyricsAlignment }
+        switch settings.lyricsAlignment {
+        case .left: return .right
+        case .right: return .left
+        case .center: return .center
+        }
+    }
+
+    private func depthBlur(for distance: Int) -> CGFloat {
+        guard distance > 0, distance <= 6 else { return 0 }
+        return min(CGFloat(distance) * 0.85, 3.2)
+    }
+
     /// A lyric line plus its interval ring, which only exists in the hierarchy
     /// while playback is actually inside the gap.
     private func lyricsLineRow(index: Int, line: LyricLine, fontSize: Double) -> some View {
+        let distance = abs(index - activeIndex)
         let gap = settings.showIntervalIndicator ? instrumentalGaps.last(where: { $0.afterIndex == index }) : nil
         let romanized = romanization(for: index)
+        let rowAlignment = effectiveAlignment(for: line)
+        let activeWords: [LyricWord]? = {
+            guard isKaraoke, index == activeIndex else { return nil }
+            if let exact = line.words { return exact }
+            guard let start = line.startTime else { return nil }
+            let nextStart = index + 1 < lines.count ? lines[index + 1].startTime : nil
+            let estimatedEnd = start + min(7, max(1.8, Double(line.text.count) * 0.085))
+            let end = nextStart.map { min(max(start + 0.6, $0 - 0.12), estimatedEnd + 1.5) } ?? estimatedEnd
+            return LyricsSyllables.fallbackWords(text: line.text, startTime: start, endTime: end)
+        }()
         // From three lines above the current one down, about the visible window.
         let cascadeDelay = Double(min(max(index - activeIndex + 3, 0), 9)) * 0.08
-        let wag = index.isMultiple(of: 2) ? 3.0 : -3.0
+        let wag = index.isMultiple(of: 2) ? 3 : -3
 
         return VStack(spacing: 0) {
             LyricsLineView(
                 text: line.text,
                 isActive: index == activeIndex,
-                alignment: settings.lyricsAlignment,
+                alignment: rowAlignment,
                 fontSize: fontSize,
-                lineOpacity: index == activeIndex ? 1 : opacityForDistance(abs(index - activeIndex)),
-                lineScale: index == activeIndex ? 1 : scaleForDistance(abs(index - activeIndex)),
+                lineOpacity: index == activeIndex ? 1 : opacityForDistance(distance),
+                lineScale: index == activeIndex ? 1 : scaleForDistance(distance),
                 translatedText: settings.showLyricsTranslation ? (line.translation ?? aiTranslations[line.id]) : nil,
                 romanizedText: romanized,
-                karaokeWords: isKaraoke && index == activeIndex ? line.words : nil,
+                background: line.background,
+                karaokeWords: activeWords,
+                isKaraoke: isKaraoke,
                 lyricsOffset: LyricsOffset.effective(for: np.videoId),
                 onTap: {
+                    onControlsVisibilityChange?(true)
                     if let t = line.startTime {
                         player.seek(to: t)
                         resumeAutoScroll()
                     }
                 }
             )
-            // A line becoming the current one eases into place instead of
-            // snapping: the words around it dim and shrink at the same pace.
-            // Depth of field: the further a line is from the one being sung,
-            // the softer it gets.
-            .animation(.smooth(duration: 0.5), value: index == activeIndex)
-            .blur(radius: min(CGFloat(abs(index - activeIndex)) * 0.9, 4.0))
-            .animation(.smooth(duration: 0.5), value: activeIndex)
+            // Depth of field only on nearby visible rows to keep GPU cost low.
+            .animation(.smooth(duration: 0.48), value: index == activeIndex)
+            .blur(radius: depthBlur(for: distance))
+            .animation(.smooth(duration: 0.48), value: activeIndex)
             .contextMenu {
                 Button("Share Card", systemImage: "quote.bubble") { shareCardLine = line }
                 Button("Copy Line", systemImage: "doc.on.doc") { UIPasteboard.general.string = line.text }
@@ -605,20 +637,20 @@ struct LyricsView: View {
                 .opacity(motion.opacity)
         } keyframes: { _ in
             KeyframeTrack(\.drop) {
-                MoveKeyframe(40.0)
-                LinearKeyframe(40.0, duration: max(cascadeDelay, 0.01))
-                SpringKeyframe(0.0, duration: 0.55, spring: .bouncy)
+                MoveKeyframe(40)
+                LinearKeyframe(40, duration: max(cascadeDelay, 0.01))
+                SpringKeyframe(0, duration: 0.55, spring: .bouncy)
             }
             KeyframeTrack(\.angle) {
                 MoveKeyframe(wag)
                 LinearKeyframe(wag, duration: max(cascadeDelay, 0.01))
                 CubicKeyframe(wag * -0.6, duration: 0.18)
-                SpringKeyframe(0.0, duration: 0.4, spring: .bouncy)
+                SpringKeyframe(0, duration: 0.4, spring: .bouncy)
             }
             KeyframeTrack(\.opacity) {
-                MoveKeyframe(0.0)
-                LinearKeyframe(0.0, duration: max(cascadeDelay, 0.01))
-                LinearKeyframe(1.0, duration: 0.2)
+                MoveKeyframe(0)
+                LinearKeyframe(0, duration: max(cascadeDelay, 0.01))
+                LinearKeyframe(1, duration: 0.2)
             }
         }
         // Blur-in: the visible lines arrive out of focus and settle, staggered
@@ -750,6 +782,9 @@ struct LyricsView: View {
         lines = []
         instrumentalGaps = []
         romanizedLines = []
+        aiTranslations = [:]
+        translationFailed = false
+        translationConfig = nil
         activeIndex = 0
         hasPositionedInitialLyrics = false
         isAutoScrollEnabled = true
@@ -970,8 +1005,11 @@ private struct LyricsLineView: View {
     var translatedText: String?
     /// Romanized variant rendered under the main line, Metrolist-style.
     var romanizedText: String?
+    /// Backing vocals attached from TTML `ttm:role="x-bg"`.
+    var background: LyricBackground? = nil
     /// Set only on the active line in karaoke mode.
     var karaokeWords: [LyricWord]?
+    var isKaraoke = false
     var lyricsOffset: Double = 0
     let onTap: () -> Void
 
@@ -982,9 +1020,6 @@ private struct LyricsLineView: View {
             VStack(alignment: alignment.textAlignment.horizontal, spacing: 4) {
                 Group {
                     if let karaokeWords {
-                        // Word-by-word layout that wraps: one `Text` per word
-                        // instead of a single attribute-carrying run, which
-                        // lost its line breaks on long lines.
                         KaraokeWrapLine(words: karaokeWords, offset: lyricsOffset,
                                         fontSize: fontSize, alignment: alignment)
                     } else {
@@ -996,10 +1031,26 @@ private struct LyricsLineView: View {
                 .lineSpacing(3)
                 .multilineTextAlignment(alignment.multilineTextAlignment)
 
+                if let background, !background.text.isEmpty {
+                    let bgFont = max(16, fontSize * 0.64)
+                    Group {
+                        if isActive && isKaraoke, let bgWords = background.words {
+                            KaraokeWrapLine(words: bgWords, offset: lyricsOffset,
+                                            fontSize: bgFont, alignment: alignment)
+                        } else {
+                            Text(background.text)
+                        }
+                    }
+                    .font(.system(size: bgFont, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.72))
+                    .multilineTextAlignment(alignment.multilineTextAlignment)
+                    .padding(.top, 2)
+                }
+
                 if let translatedText, !translatedText.isEmpty {
                     Text(translatedText)
-                        .font(.system(size: max(12, fontSize * 0.6), weight: .medium))
-                        .foregroundStyle(Color.white.opacity(0.62))
+                        .font(.system(size: max(12, fontSize * 0.56), weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.78))
                         .multilineTextAlignment(alignment.multilineTextAlignment)
                         // A language switch swaps the text, so it crossfades
                         // instead of blinking in place; showing or hiding the
@@ -1010,8 +1061,8 @@ private struct LyricsLineView: View {
 
                 if let romanizedText, !romanizedText.isEmpty {
                     Text(romanizedText)
-                        .font(.system(size: max(12, fontSize * 0.55), weight: .medium))
-                        .foregroundStyle(Color.white.opacity(0.65))
+                        .font(.system(size: max(12, fontSize * 0.54), weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.68))
                         .multilineTextAlignment(alignment.multilineTextAlignment)
                 }
             }
@@ -1022,111 +1073,11 @@ private struct LyricsLineView: View {
         }
         .buttonStyle(.plain)
         .opacity(lineOpacity)
-        .scaleEffect(lineScale, anchor: alignment.textAlignment == .leading ? .leading : alignment.textAlignment == .trailing ? .trailing : .center)
+        .scaleEffect(
+            lineScale,
+            anchor: alignment.textAlignment == .leading ? .leading : alignment.textAlignment == .trailing ? .trailing : .center
+        )
         .shadow(color: .white.opacity(isActive ? 0.2 : 0), radius: 12)
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: isActive)
-    }
-}
-
-// MARK: - Karaoke
-
-/// The active line in karaoke mode: sung words lit, the current word filling
-/// left to right, upcoming words dimmed. Only this view follows the clock
-/// frame by frame; the lyrics list redraws only when the active line changes.
-private struct KaraokeLineText: View {
-    let words: [LyricWord]
-    let offset: Double
-
-    /// The line as one Text with letter timing already attached. Built once per
-    /// line, not per frame: the renderer below runs sixty times a second.
-    private let rendered: Text
-
-    private let np = NowPlaying.shared
-
-    init(words: [LyricWord], offset: Double) {
-        self.words = words
-        self.offset = offset
-        // Word timing sliced into letters, so the fill runs letter by letter
-        // instead of jumping from one word to the next.
-        self.rendered = Self.text(for: LyricsSyllables.letters(words))
-    }
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: !np.isPlaying)) { _ in
-            rendered.textRenderer(KaraokeRenderer(time: playbackClock() + offset))
-        }
-    }
-
-    /// One text, so lines wrap normally; each word carries its timing.
-    private static func text(for words: [LyricWord]) -> Text {
-        words.enumerated().reduce(Text(verbatim: "")) { line, item in
-            let (index, word) = item
-            // ponytail: a last word with no end tag fills over a fixed 0.5 s.
-            let timing = KaraokeWordTiming(index: index, start: word.startTime,
-                                           end: word.endTime ?? word.startTime + 0.5)
-            return Text("\(line)\(Text(verbatim: word.text).customAttribute(timing))")
-        }
-    }
-}
-
-private struct KaraokeWordTiming: TextAttribute {
-    /// The word's position in the line, so two words with equal times stay apart.
-    let index: Int
-    let start: TimeInterval
-    let end: TimeInterval
-}
-
-/// Draws each word dimmed, then its sung part at full strength, clipped from
-/// the left. Only drawing changes per frame; the text layout is reused.
-/// A word can span several runs — a line wrap, or kanji and kana drawn with
-/// different fonts — so its sung width crosses those runs in order instead
-/// of filling each run at once.
-/// ponytail: fills left to right, so right-to-left scripts fill backwards.
-private struct KaraokeRenderer: TextRenderer {
-    var time: TimeInterval
-
-    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        var wordWidth: [Int: CGFloat] = [:]
-        for line in layout {
-            for run in line {
-                if let timing = run[KaraokeWordTiming.self] {
-                    wordWidth[timing.index, default: 0] += run.typographicBounds.rect.width
-                }
-            }
-        }
-        var drawnWidth: [Int: CGFloat] = [:]
-        for line in layout {
-            for run in line {
-                guard let timing = run[KaraokeWordTiming.self] else {
-                    context.draw(run)
-                    continue
-                }
-                let progress = min(1, max(0, (time - timing.start) / max(timing.end - timing.start, 0.01)))
-                let rect = run.typographicBounds.rect
-                let before = drawnWidth[timing.index, default: 0]
-                drawnWidth[timing.index] = before + rect.width
-                let sungWidth = progress * wordWidth[timing.index, default: rect.width] - before
-                if progress >= 1 || sungWidth >= rect.width {
-                    context.draw(run)
-                    continue
-                }
-                var upcoming = context
-                upcoming.opacity = 0.26
-                upcoming.draw(run)
-                guard sungWidth > 0 else { continue }
-                var sung = context
-                // Tall clip so only the horizontal edge cuts glyphs.
-                sung.clip(to: Path(CGRect(x: rect.minX, y: rect.minY - rect.height,
-                                          width: sungWidth, height: rect.height * 3)))
-                // The light trail: a blurred copy of the same clipped run blooms
-                // out of the sung edge, so the fill reads as singing rather than
-                // as a stencil sliding under the glyphs.
-                var glow = sung
-                glow.addFilter(.blur(radius: 5))
-                glow.opacity = 0.45
-                glow.draw(run)
-                sung.draw(run)
-            }
-        }
     }
 }

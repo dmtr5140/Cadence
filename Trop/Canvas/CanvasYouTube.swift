@@ -128,21 +128,55 @@ enum CanvasYouTube {
         }
     }
 
-    private static func resolveStreamURL(for videoId: String) async -> URL? {
-        guard let stream = try? await StreamFallback.resolveVideo(
-            .playback(videoId: videoId),
-            using: InnerTubeClient.tropShared,
-            providers: .tropLive
-        ) else { return nil }
+    static func invalidateStream(for videoId: String) async {
+        guard !videoId.isEmpty else { return }
+        await resolver.invalidate(for: videoId)
+    }
 
-        let link: String
-        switch stream {
-        case .muxed(let url): link = url
-        case .hls(let url): link = url
-        case .split(let video, _, _): link = video
+    private static func resolveStreamURL(for videoId: String) async -> URL? {
+        let auth = await InnerTubeClient.tropShared.currentAuth()
+        await videoSearchClient.updateAuth(auth)
+
+        let youtubeRequest = StreamResolveRequest(
+            videoId: videoId,
+            chain: ClientFallbackChain.youtube,
+            options: StreamResolveOptions(videoQuality: .p720)
+        )
+        do {
+            let stream = try await StreamFallback.resolveVideo(
+                youtubeRequest,
+                using: videoSearchClient,
+                providers: .tropLive
+            )
+            return streamURL(from: stream)
+        } catch {
+            Log.player.warning("Canvas YouTube chain failed for \(videoId): \(error.localizedDescription)")
         }
 
-        return URL(string: link)
+        let musicRequest = StreamResolveRequest(
+            videoId: videoId,
+            chain: ClientFallbackChain.preferred,
+            options: StreamResolveOptions(videoQuality: .p720)
+        )
+        do {
+            let stream = try await StreamFallback.resolveVideo(
+                musicRequest,
+                using: InnerTubeClient.tropShared,
+                providers: .tropLive
+            )
+            return streamURL(from: stream)
+        } catch {
+            Log.player.warning("Canvas fallback chain failed for \(videoId): \(error.localizedDescription)")
+            return nil
+        }
+    }
+
+    private static func streamURL(from stream: VideoStream) -> URL? {
+        switch stream {
+        case .muxed(let url): return URL(string: url)
+        case .hls(let url): return URL(string: url)
+        case .split(let video, _, _): return URL(string: video)
+        }
     }
 
     // MARK: - JSON helpers
@@ -292,6 +326,12 @@ private actor CanvasStreamResolver {
         running[id] = nil
         return result
     }
+
+    func invalidate(for id: String) {
+        memo.remove(for: id)
+        running[id]?.cancel()
+        running[id] = nil
+    }
 }
 
 private final class LinkMemo: @unchecked Sendable {
@@ -300,7 +340,16 @@ private final class LinkMemo: @unchecked Sendable {
     /// Links stay usable for hours, so they survive a relaunch: the stage then
     /// opens on the first frame instead of resolving the stream again.
     private let ttl: TimeInterval = 2 * 60 * 60
-    private let defaultsKey = "canvas.stream.links.v1"
+    private let defaultsKey = "canvas.stream.links.v2"
+
+    func remove(for key: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        items[key] = nil
+        var stored = (UserDefaults.standard.dictionary(forKey: defaultsKey) as? [String: [String: Any]]) ?? [:]
+        stored[key] = nil
+        UserDefaults.standard.set(stored, forKey: defaultsKey)
+    }
 
     func value(for key: String) -> URL? {
         lock.lock()

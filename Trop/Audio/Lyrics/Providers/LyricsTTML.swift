@@ -44,25 +44,40 @@ private final class Reader: NSObject, XMLParserDelegate {
     /// A <p> being read, or a finished one.
     private struct Line {
         var key: String?
+        var agent: String?
         var begin: TimeInterval?
         var end: TimeInterval?
         var isTranslation = false
         var words: [LyricWord] = []
         /// Text that sits outside any timed span: the spaces between syllables.
         var loose = ""
+        var backgroundWords: [LyricWord] = []
+        var backgroundLoose = ""
 
         var text: String {
             words.isEmpty
                 ? loose.trimmingCharacters(in: .whitespacesAndNewlines)
                 : words.map(\.text).joined().trimmingCharacters(in: .whitespacesAndNewlines)
         }
+
+        var backgroundText: String {
+            backgroundWords.isEmpty
+                ? backgroundLoose.trimmingCharacters(in: .whitespacesAndNewlines)
+                : backgroundWords.map(\.text).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+    }
+
+    private struct SpanFrame {
+        let wordIndex: Int?
+        let isBackground: Bool
     }
 
     private var finished: [Line] = []
     private var line: Line?
-    /// One entry per open <span>: the word index it writes into, when it is timed.
-    private var spans: [Int?] = []
+    /// One entry per open <span>: whether it writes into lead or backing vocals.
+    private var spans: [SpanFrame] = []
     private var translationDepth = 0
+    private var backgroundDepth = 0
 
     // MARK: XMLParserDelegate
 
@@ -74,23 +89,41 @@ private final class Reader: NSObject, XMLParserDelegate {
             var opened = Line()
             opened.begin = LyricsTTML.seconds(attributeDict["begin"])
             opened.end = LyricsTTML.seconds(attributeDict["end"])
-            opened.key = attributeDict["key"] ?? attributeDict["id"]
-            let role = attributeDict["role"] ?? ""
+            opened.key = attributeDict["key"] ?? attributeDict["itunes:key"] ?? attributeDict["id"] ?? attributeDict["xml:id"]
+            opened.agent = attributeDict["agent"] ?? attributeDict["ttm:agent"]
+            let role = attributeDict["role"] ?? attributeDict["ttm:role"] ?? ""
             opened.isTranslation = translationDepth > 0 || role.contains("translation")
             line = opened
             spans = []
+            backgroundDepth = 0
         case "div":
-            if (attributeDict["role"] ?? "").contains("translation") { translationDepth += 1 }
+            let role = attributeDict["role"] ?? attributeDict["ttm:role"] ?? ""
+            if role.contains("translation") { translationDepth += 1 }
         case "span":
             guard var current = line else { return }
+            let role = attributeDict["role"] ?? attributeDict["ttm:role"] ?? ""
+            let entersBackground = role == "x-bg"
+            if entersBackground { backgroundDepth += 1 }
+            let inBackground = backgroundDepth > 0
+
             if let begin = LyricsTTML.seconds(attributeDict["begin"]) {
-                current.words.append(LyricWord(text: "", startTime: begin,
-                                               endTime: LyricsTTML.seconds(attributeDict["end"])))
-                line = current
-                spans.append(current.words.count - 1)
+                let word = LyricWord(
+                    text: "",
+                    startTime: begin,
+                    endTime: LyricsTTML.seconds(attributeDict["end"])
+                )
+                if inBackground {
+                    current.backgroundWords.append(word)
+                    line = current
+                    spans.append(SpanFrame(wordIndex: current.backgroundWords.count - 1, isBackground: entersBackground))
+                } else {
+                    current.words.append(word)
+                    line = current
+                    spans.append(SpanFrame(wordIndex: current.words.count - 1, isBackground: false))
+                }
             } else {
                 // An untimed wrapper (backing vocals hang their timed spans under it).
-                spans.append(nil)
+                spans.append(SpanFrame(wordIndex: nil, isBackground: entersBackground))
             }
         case "br":
             append(" ")
@@ -107,7 +140,9 @@ private final class Reader: NSObject, XMLParserDelegate {
         case "div":
             if translationDepth > 0 { translationDepth -= 1 }
         case "span":
-            if !spans.isEmpty { spans.removeLast() }
+            if let popped = spans.popLast(), popped.isBackground, backgroundDepth > 0 {
+                backgroundDepth -= 1
+            }
         default:
             break
         }
@@ -125,14 +160,25 @@ private final class Reader: NSObject, XMLParserDelegate {
 
     private func append(_ text: String) {
         guard !text.isEmpty, var current = line else { return }
-        if let index = spans.last ?? nil, current.words.indices.contains(index) {
-            current.words[index].text += text
-        } else if !current.words.isEmpty {
-            // A space between two syllables belongs to the syllable before it,
-            // so the line keeps its spacing without extra runs.
-            current.words[current.words.count - 1].text += text
+        let inBackground = backgroundDepth > 0
+        if inBackground {
+            if let index = spans.last?.wordIndex, current.backgroundWords.indices.contains(index) {
+                current.backgroundWords[index].text += text
+            } else if !current.backgroundWords.isEmpty {
+                current.backgroundWords[current.backgroundWords.count - 1].text += text
+            } else {
+                current.backgroundLoose += text
+            }
         } else {
-            current.loose += text
+            if let index = spans.last?.wordIndex, current.words.indices.contains(index) {
+                current.words[index].text += text
+            } else if !current.words.isEmpty {
+                // A space between two syllables belongs to the syllable before it,
+                // so the line keeps its spacing without extra runs.
+                current.words[current.words.count - 1].text += text
+            } else {
+                current.loose += text
+            }
         }
         line = current
     }
@@ -141,16 +187,22 @@ private final class Reader: NSObject, XMLParserDelegate {
         guard var current = line else { return }
         line = nil
         spans = []
-        current.words.removeAll { $0.text.isEmpty }
-        if !current.words.isEmpty {
-            current.words[0].text = String(current.words[0].text.drop(while: \.isWhitespace))
-            let last = current.words.count - 1
-            while let character = current.words[last].text.last, character.isWhitespace {
-                current.words[last].text.removeLast()
-            }
-        }
-        guard !current.text.isEmpty else { return }
+        backgroundDepth = 0
+        Self.trimWords(&current.words)
+        Self.trimWords(&current.backgroundWords)
+        guard !current.text.isEmpty || !current.backgroundText.isEmpty else { return }
         finished.append(current)
+    }
+
+    private static func trimWords(_ words: inout [LyricWord]) {
+        words.removeAll { $0.text.isEmpty }
+        guard !words.isEmpty else { return }
+        words[0].text = String(words[0].text.drop(while: \.isWhitespace))
+        let last = words.count - 1
+        while let character = words[last].text.last, character.isWhitespace {
+            words[last].text.removeLast()
+        }
+        words.removeAll { $0.text.isEmpty }
     }
 
     // MARK: Result
@@ -169,6 +221,12 @@ private final class Reader: NSObject, XMLParserDelegate {
         // Some documents list translations in line order without keys or times.
         let positional = translations.count == originals.count ? translations : []
 
+        // First agent is the lead voice (leading); secondary agents align opposite (trailing).
+        let distinctAgents = originals.compactMap(\.agent).reduce(into: [String]()) { acc, agent in
+            if !acc.contains(agent) { acc.append(agent) }
+        }
+        let primaryAgent = distinctAgents.first
+
         return originals.enumerated().compactMap { offset, original -> LyricLine? in
             let text = original.text
             guard !text.isEmpty else { return nil }
@@ -177,11 +235,20 @@ private final class Reader: NSObject, XMLParserDelegate {
                 let candidate = positional[offset].text
                 translation = candidate.isEmpty ? nil : candidate
             }
+            let bgText = original.backgroundText
+            let background: LyricBackground? = bgText.isEmpty ? nil : LyricBackground(
+                text: bgText,
+                startTime: original.backgroundWords.first?.startTime ?? original.begin,
+                words: original.backgroundWords.isEmpty ? nil : original.backgroundWords
+            )
+            let isOpposite = distinctAgents.count > 1 && original.agent != nil && original.agent != primaryAgent
             return LyricLine(
                 text: text,
                 startTime: original.begin,
                 words: original.words.isEmpty ? nil : original.words,
-                translation: translation == text ? nil : translation
+                translation: translation == text ? nil : translation,
+                background: background,
+                isOppositeVoice: isOpposite
             )
         }
     }

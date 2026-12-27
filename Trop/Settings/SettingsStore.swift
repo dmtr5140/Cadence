@@ -241,6 +241,12 @@ final class SettingsStore {
         didSet { Self.defaults.set(showCanvas, forKey: Keys.showCanvas) }
     }
 
+    /// Generates a looping clip from the middle of a track's YouTube music
+    /// video when neither Spotify nor Apple supplies one.
+    var autoCanvas: Bool {
+        didSet { Self.defaults.set(autoCanvas, forKey: Keys.autoCanvas) }
+    }
+
     /// Lets the clip take the whole screen on its own: five seconds after the
     /// track starts, and ten seconds after a tap folds it back.
     var canvasAutoFullscreen: Bool {
@@ -444,6 +450,7 @@ final class SettingsStore {
         static let romanizeCurrentTrack = "settings.romanizeCurrentTrack"
         static let showLyricsTranslation = "settings.showLyricsTranslation"
         static let showCanvas = "settings.showCanvas"
+        static let autoCanvas = "settings.autoCanvas"
         static let canvasAutoFullscreen = "settings.canvasAutoFullscreen"
         static let equalizerEnabled = "settings.equalizerEnabled"
         static let equalizerPresetID = "settings.equalizerPresetID"
@@ -517,6 +524,7 @@ final class SettingsStore {
         romanizeCurrentTrack = Self.load(Keys.romanizeCurrentTrack, default: true)
         showLyricsTranslation = Self.load(Keys.showLyricsTranslation, default: true)
         showCanvas = Self.load(Keys.showCanvas, default: true)
+        autoCanvas = Self.load(Keys.autoCanvas, default: true)
         canvasAutoFullscreen = Self.load(Keys.canvasAutoFullscreen, default: true)
         equalizerEnabled = Self.load(Keys.equalizerEnabled, default: false)
         equalizerPresetID = Self.loadString(Keys.equalizerPresetID, default: "flat")

@@ -18,11 +18,29 @@ struct TropApp: App {
     @State private var showsRecap = false
 
     init() {
+        UserDefaults.standard.register(defaults: [LyricsState.karaokeEnabledKey: true])
         // Before anything reads a string: the in-app language choice.
         AppLanguage.applyStored()
         #if DEBUG
         GlyphScript.selfCheck()
         #endif
+        SwiftyTubeLog.handler = { message, level in
+            // Strip signed query parameters while keeping client/status diagnostics.
+            let clean = message.replacingOccurrences(
+                of: #"(https?://[^?\s]+)\?[^\s]+"#,
+                with: "$1?...",
+                options: .regularExpression
+            )
+            switch level {
+            case .debug:
+                if clean.contains("Selected") || clean.contains("validation") || clean.contains("Not playable") {
+                    Log.player.debug("[SwiftyTube] \(clean)")
+                }
+            case .info: Log.player.info("[SwiftyTube] \(clean)")
+            case .notice: Log.player.notice("[SwiftyTube] \(clean)")
+            case .error: Log.player.error("[SwiftyTube] \(clean)")
+            }
+        }
         configureNuke()
         ensureDirectories()
         PlayerController.registerRemoteControlSupport()

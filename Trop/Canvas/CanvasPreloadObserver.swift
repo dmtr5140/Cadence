@@ -51,7 +51,8 @@ struct CanvasPreloadObserver: View {
 
         let key: String
         let url: URL?
-        if let pick = CanvasStore.youTubePick(for: id) ?? CanvasStore.autoYouTubePick(for: id) {
+        let autoPick = SettingsStore.shared.autoCanvas ? CanvasStore.autoYouTubePick(for: id) : nil
+        if let pick = CanvasStore.youTubePick(for: id) ?? autoPick {
             guard SourceRegistry.shared.usesYouTube else { return }
             key = "yt-" + pick.clipId
             guard CanvasClipCache.existing(for: key) == nil else { return }

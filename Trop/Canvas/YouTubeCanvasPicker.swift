@@ -271,13 +271,32 @@ struct YouTubeCanvasPicker: View {
     }
 
     private func attach(_ clip: CanvasYouTube.Clip, request: UUID) async {
-        let cached = CanvasClipCache.existing(for: "yt-" + clip.id)
-        let url: URL?
-        if let cached { url = cached } else { url = await CanvasYouTube.streamURL(for: clip.id) }
+        if let cached = CanvasClipCache.existing(for: "yt-" + clip.id),
+           await playPreview(url: cached, clip: clip, request: request) {
+            return
+        }
         guard !Task.isCancelled, previewRequest == request else { return }
-        guard let url else { finishPreview(failed: true); return }
 
-        let item = AVPlayerItem(url: url)
+        guard let url = await CanvasYouTube.streamURL(for: clip.id),
+              !Task.isCancelled, previewRequest == request else {
+            if !Task.isCancelled, previewRequest == request {
+                Log.player.warning("Canvas preview failed: no stream URL for \(clip.id)")
+            }
+            finishPreview(failed: true)
+            return
+        }
+        if await playPreview(url: url, clip: clip, request: request) {
+            return
+        }
+        await CanvasYouTube.invalidateStream(for: clip.id)
+        if !Task.isCancelled, previewRequest == request {
+            finishPreview(failed: true)
+        }
+    }
+
+    private func playPreview(url: URL, clip: CanvasYouTube.Clip, request: UUID) async -> Bool {
+        let asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
+        let item = AVPlayerItem(asset: asset)
         item.preferredForwardBufferDuration = 1
         let player = AVPlayer(playerItem: item)
         player.automaticallyWaitsToMinimizeStalling = false
@@ -287,8 +306,13 @@ struct YouTubeCanvasPicker: View {
         restart()
 
         for _ in 0..<48 {
-            guard !Task.isCancelled, previewRequest == request else { return }
-            if item.status == .failed { finishPreview(failed: true); return }
+            guard !Task.isCancelled, previewRequest == request else { return false }
+            if item.status == .failed {
+                let reason = item.error?.localizedDescription ?? "unknown"
+                Log.player.warning("Canvas preview failed for \(clip.id): \(reason)")
+                detach()
+                return false
+            }
             if item.status == .readyToPlay {
                 let duration = item.duration.seconds
                 if duration.isFinite, duration > 0, mediaDuration != duration {
@@ -298,10 +322,13 @@ struct YouTubeCanvasPicker: View {
                     if original != start { restart() }
                 }
             }
-            if previewHasFrame { return }
-            do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+            if previewHasFrame { return true }
+            do { try await Task.sleep(for: .milliseconds(250)) } catch { return false }
         }
-        if !previewHasFrame { finishPreview(failed: true) }
+        if previewHasFrame { return true }
+        Log.player.warning("Canvas preview timed out for \(clip.id) from \(url.host ?? "local")")
+        detach()
+        return false
     }
 
     private func finishPreview(failed: Bool) {

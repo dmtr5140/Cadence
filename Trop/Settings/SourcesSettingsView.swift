@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import WebKit
 
 struct SourcesSettingsView: View {
     @Environment(SourceRegistry.self) private var registry
@@ -14,6 +15,10 @@ struct SourcesSettingsView: View {
     @State private var yandexToken = YandexSource.token ?? ""
     @State private var yandexStatus: String?
     @State private var isChecking = false
+    @State private var spotifyCookie = SpotifyCanvasSettings.sessionCookie ?? ""
+    @State private var spotifyConnected = SpotifyCanvasSettings.isConfigured
+    @State private var spotifyCookieError = false
+    @State private var showsSpotifyLogin = false
 
     var body: some View {
         @Bindable var registry = registry
@@ -168,8 +173,90 @@ struct SourcesSettingsView: View {
             } footer: {
                 Text("Yandex Plus is required. Without a subscription the service returns the catalogue and 30-second previews; the full stream is for subscribers only. The token stays on the device.")
             }
+
+            Section {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Spotify")
+                            .font(.body.weight(.medium))
+                        Text(spotifyConnected ? "Connected" : "Not connected")
+                            .font(.footnote)
+                            .foregroundStyle(spotifyConnected ? Color.green : Color.gray)
+                    }
+                    Spacer()
+                    if spotifyConnected {
+                        Button("Sign Out", role: .destructive) { signOutSpotify() }
+                            .buttonStyle(.bordered)
+                    } else {
+                        Button("Sign In to Spotify") {
+                            spotifyCookieError = false
+                            showsSpotifyLogin = true
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+
+                DisclosureGroup("Paste cookie manually") {
+                    SecureField("sp_dc cookie", text: $spotifyCookie)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    Button("Save") {
+                        let saved = SpotifyCanvasSettings.setSessionCookie(spotifyCookie)
+                        spotifyCookieError = !saved
+                        spotifyConnected = SpotifyCanvasSettings.isConfigured
+                        if saved {
+                            spotifyCookie = SpotifyCanvasSettings.sessionCookie ?? ""
+                        }
+                    }
+                }
+
+                if spotifyCookieError {
+                    Text("Could not save the Spotify Canvas cookie.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Spotify Canvas")
+            } footer: {
+                Text("Optional. Sign in to Spotify or paste the sp_dc cookie from open.spotify.com, and Canvas plays Spotify's own clip for the track; tracks without one fall back to Apple's motion artwork.")
+            }
         }
         .navigationTitle("Sources")
+        .sheet(isPresented: $showsSpotifyLogin) {
+            ServiceLoginView(request: spotifyLoginRequest) { outcome in
+                guard let spDc = outcome.cookies["sp_dc"],
+                      SpotifyCanvasSettings.setSessionCookie(spDc) else {
+                    spotifyCookieError = true
+                    return
+                }
+                spotifyCookie = spDc
+                spotifyConnected = true
+                spotifyCookieError = false
+            }
+        }
     }
 
+    private var spotifyLoginRequest: ServiceLoginRequest {
+        ServiceLoginRequest(
+            title: String(localized: "Spotify"),
+            startURL: URL(string: "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F")!,
+            finishHosts: ["open.spotify.com"],
+            cookieHosts: ["spotify.com"],
+            requiredCookie: "sp_dc",
+            userAgent: ServiceUserAgents.desktop
+        )
+    }
+
+    private func signOutSpotify() {
+        _ = SpotifyCanvasSettings.setSessionCookie("")
+        spotifyCookie = ""
+        spotifyConnected = false
+        spotifyCookieError = false
+        let store = WKWebsiteDataStore.default().httpCookieStore
+        store.getAllCookies { cookies in
+            for cookie in cookies where cookie.domain.contains("spotify.com") {
+                store.delete(cookie)
+            }
+        }
+    }
 }

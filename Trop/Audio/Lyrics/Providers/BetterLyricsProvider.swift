@@ -10,15 +10,40 @@
 
 import Foundation
 
-/// Optional keys. Stored through SettingsStore's defaults, read from wherever
-/// a provider runs (they are not main-actor state).
+/// Optional keys stored in Keychain, with one-time migration from UserDefaults.
 enum LyricsAPIKeys {
     static let betterLyricsDefaultsKey = "settings.betterLyricsAPIKey"
+    static let paxsenixDefaultsKey = "settings.paxsenixAPIKey"
+    private static let store = SecureStore(service: "com.trop.lyrics.keys")
 
     static var betterLyrics: String? {
-        guard let key = UserDefaults.standard.string(forKey: betterLyricsDefaultsKey)?
-            .trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty else { return nil }
-        return key
+        load(account: "betterlyrics", legacyKey: betterLyricsDefaultsKey)
+    }
+
+    static func setBetterLyrics(_ key: String) {
+        save(key, account: "betterlyrics", legacyKey: betterLyricsDefaultsKey)
+    }
+
+    static func load(account: String, legacyKey: String) -> String? {
+        if let data = try? store.load(for: account),
+           let value = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !value.isEmpty {
+            return value
+        }
+        guard let legacy = UserDefaults.standard.string(forKey: legacyKey)?
+            .trimmingCharacters(in: .whitespacesAndNewlines), !legacy.isEmpty else { return nil }
+        save(legacy, account: account, legacyKey: legacyKey)
+        return legacy
+    }
+
+    static func save(_ key: String, account: String, legacyKey: String) {
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            try? store.delete(for: account)
+            UserDefaults.standard.removeObject(forKey: legacyKey)
+        } else if (try? store.save(Data(trimmed.utf8), for: account)) != nil {
+            UserDefaults.standard.removeObject(forKey: legacyKey)
+        }
     }
 }
 

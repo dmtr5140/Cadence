@@ -185,6 +185,18 @@ public struct YouTubeClient: Sendable, Hashable, Codable {
         platform: "MOBILE"
     )
 
+    /// Older Android profile that returns direct video URLs without attestation.
+    public static let android = YouTubeClient(
+        clientName: "ANDROID",
+        clientVersion: "20.10.38",
+        clientId: 3,
+        userAgent: "com.google.android.youtube/20.10.38 (Linux; U; Android 11) gzip",
+        includeUserAgentInContext: true,
+        osName: "Android",
+        osVersion: "11",
+        androidSdkVersion: "30"
+    )
+
     /// Late fallback; needs platform attestation.
     public static let mobile = YouTubeClient(
         clientName: "ANDROID",

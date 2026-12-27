@@ -21,6 +21,8 @@ struct ServiceLoginRequest {
     var tokenKeys: [String] = []
     /// When not empty, cookies from these domains are collected as well.
     var cookieHosts: [String] = []
+    /// Wait until this cookie is present before completing on a finish URL.
+    var requiredCookie: String?
     var userAgent: String?
 }
 
@@ -68,6 +70,7 @@ final class ServiceLoginController: UIViewController {
     private let request: ServiceLoginRequest
     private let onFinish: (ServiceLoginOutcome) -> Void
     private var delegate: ServiceLoginDelegate?
+    private weak var cookieStore: WKHTTPCookieStore?
     private var finished = false
 
     init(request: ServiceLoginRequest, onFinish: @escaping (ServiceLoginOutcome) -> Void) {
@@ -90,8 +93,13 @@ final class ServiceLoginController: UIViewController {
         let delegate = ServiceLoginDelegate(request: request) { [weak self] outcome in
             self?.finish(outcome)
         }
+        delegate.webView = webView
         self.delegate = delegate
         webView.navigationDelegate = delegate
+        if request.requiredCookie != nil {
+            cookieStore = config.websiteDataStore.httpCookieStore
+            cookieStore?.add(delegate)
+        }
         if let agent = request.userAgent { webView.customUserAgent = agent }
 
         view = webView
@@ -101,13 +109,15 @@ final class ServiceLoginController: UIViewController {
     private func finish(_ outcome: ServiceLoginOutcome) {
         guard !finished else { return }
         finished = true
+        if let delegate { cookieStore?.remove(delegate) }
         onFinish(outcome)
     }
 }
 
-private final class ServiceLoginDelegate: NSObject, WKNavigationDelegate {
+private final class ServiceLoginDelegate: NSObject, WKNavigationDelegate, WKHTTPCookieStoreObserver {
     private let request: ServiceLoginRequest
     private let onFinish: (ServiceLoginOutcome) -> Void
+    weak var webView: WKWebView?
     private var isHarvesting = false
 
     init(request: ServiceLoginRequest, onFinish: @escaping (ServiceLoginOutcome) -> Void) {
@@ -136,7 +146,31 @@ private final class ServiceLoginDelegate: NSObject, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard let url = webView.url, isFinishURL(url) else { return }
-        harvest(webView: webView, token: token(in: url))
+        completeIfReady(webView: webView, url: url)
+    }
+
+    func cookiesDidChange(in cookieStore: WKHTTPCookieStore) {
+        guard !isHarvesting, let webView, let url = webView.url, isFinishURL(url) else { return }
+        completeIfReady(webView: webView, url: url)
+    }
+
+    private func completeIfReady(webView: WKWebView, url: URL) {
+        guard !isHarvesting else { return }
+        guard let required = request.requiredCookie else {
+            harvest(webView: webView, token: token(in: url))
+            return
+        }
+        webView.configuration.websiteDataStore.httpCookieStore.getAllCookies { [weak self, weak webView] cookies in
+            guard let self, let webView, !self.isHarvesting else { return }
+            let hasRequired = cookies.contains { cookie in
+                cookie.name == required
+                    && !cookie.value.isEmpty
+                    && (self.request.cookieHosts.isEmpty
+                        || self.request.cookieHosts.contains { cookie.domain.contains($0) })
+            }
+            guard hasRequired else { return }
+            self.harvest(webView: webView, token: self.token(in: url))
+        }
     }
 
     private func isFinishURL(_ url: URL) -> Bool {

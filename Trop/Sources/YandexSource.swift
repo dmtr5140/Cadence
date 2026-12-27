@@ -84,8 +84,10 @@ struct YandexSource: MusicSource {
         let root: Any
         do {
             root = try await SourceHTTP.json(url, headers: ["Authorization": "OAuth \(token)"])
-        } catch SourceError.http(let code) where code == 401 || code == 403 || code == 402 {
-            // Yandex answers 4xx on this exact endpoint for accounts without Plus.
+        } catch SourceError.http(let code) where code == 401 {
+            throw SourceError.http(401)
+        } catch SourceError.http(let code) where code == 402 || code == 403 {
+            // Yandex answers 402/403 on this endpoint for accounts without Plus.
             throw SourceError.needsPlus
         }
 
@@ -138,13 +140,12 @@ struct YandexSource: MusicSource {
             return nil
         }
 
-        var title = (dictionary["title"] as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
+        let title = (dictionary["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if title.isEmpty { return nil }
 
         let artists = ((dictionary["artists"] as? [[String: Any]]) ?? [])
             .compactMap { $0["name"] as? String }
             .joined(separator: ", ")
-        if title.hasSuffix(" (") || title.isEmpty { title = title.trimmingCharacters(in: .whitespaces) }
 
         let album = ((dictionary["albums"] as? [[String: Any]]) ?? []).first
         var artwork: String?

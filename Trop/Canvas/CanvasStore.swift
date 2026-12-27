@@ -165,5 +165,12 @@ enum CanvasStore {
     private static func save(_ map: [String: Pick]) {
         guard let data = try? JSONEncoder().encode(map) else { return }
         UserDefaults.standard.set(data, forKey: defaultsKey)
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: .canvasStoreDidChange, object: nil)
+        }
     }
+}
+
+extension Notification.Name {
+    static let canvasStoreDidChange = Notification.Name("canvasStoreDidChange")
 }

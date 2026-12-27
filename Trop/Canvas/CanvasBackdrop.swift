@@ -20,11 +20,16 @@ struct CanvasBackdrop: View {
     /// Called once the first frame can actually be shown. Until then the
     /// stage draws a blurred sleeve instead of a black screen.
     var onReady: () -> Void = {}
+    /// Pauses this layer when a fullscreen stage owns the clip, avoiding
+    /// two concurrent AVPlayers for the same stream.
+    var isPaused = false
 
     @State private var player: AVPlayer?
     @State private var looper: AVPlayerLooper?
     @State private var timeObserver: Any?
+    @State private var statusObservation: NSKeyValueObservation?
     @State private var didReportReady = false
+    @State private var reloadToken = 0
 
     var body: some View {
         ZStack {
@@ -38,7 +43,16 @@ struct CanvasBackdrop: View {
             }
         }
         .allowsHitTesting(false)
-        .task(id: videoId) { await load() }
+        .task(id: "\(videoId):\(reloadToken)") { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: .canvasStoreDidChange)) { _ in
+            reloadToken &+= 1
+        }
+        .onChange(of: SettingsStore.shared.autoCanvas) { _, _ in
+            reloadToken &+= 1
+        }
+        .onChange(of: isPaused) { _, paused in
+            if paused { player?.pause() } else { player?.play() }
+        }
         .onDisappear { stop() }
     }
 
@@ -89,7 +103,8 @@ struct CanvasBackdrop: View {
 
         // The stand-in: the middle of the track's own video, chosen when the
         // catalogue had nothing. A hand pick above wins over it.
-        if let pick = CanvasStore.autoYouTubePick(for: videoId) {
+        if SettingsStore.shared.autoCanvas,
+           let pick = CanvasStore.autoYouTubePick(for: videoId) {
             if let cached = CanvasClipCache.existing(for: "yt-" + pick.clipId) {
                 playFile(cached, window: pick)
                 return
@@ -123,12 +138,14 @@ struct CanvasBackdrop: View {
         queue.actionAtItemEnd = .advance
         queue.preventsDisplaySleepDuringVideoPlayback = false
         let loop = AVPlayerLooper(player: queue, templateItem: item)
-        queue.play()
+        if !isPaused { queue.play() }
         player = queue
         looper = loop
     }
 
     private func stop() {
+        statusObservation?.invalidate()
+        statusObservation = nil
         if let timeObserver, let player {
             player.removeTimeObserver(timeObserver)
         }
@@ -138,20 +155,41 @@ struct CanvasBackdrop: View {
         looper = nil
     }
 
-    /// Plays the chosen window: seek to its start, then jump back when it ends.
+    /// Plays the chosen window: waits until the item is ready, seeks to its
+    /// start, and jumps back with a small tolerance so remote streams loop smoothly.
     private func playWindow(_ pick: CanvasStore.YouTubePick, on player: AVPlayer) {
         let begin = CMTime(seconds: max(0, pick.start), preferredTimescale: 600)
         let finish = pick.start + max(2, pick.length)
-        player.seek(to: begin, toleranceBefore: .zero, toleranceAfter: .zero)
+        let tolerance = CMTime(seconds: 0.08, preferredTimescale: 600)
+
+        if let item = player.currentItem {
+            statusObservation = item.observe(\.status, options: [.initial, .new]) { observed, _ in
+                if observed.status == .failed {
+                    let reason = observed.error?.localizedDescription ?? "unknown"
+                    Log.player.warning("Canvas backdrop failed for \(pick.clipId): \(reason)")
+                    Task { await CanvasYouTube.invalidateStream(for: pick.clipId) }
+                    return
+                }
+                guard observed.status == .readyToPlay else { return }
+                Task { @MainActor in
+                    guard self.player === player else { return }
+                    player.seek(to: begin, toleranceBefore: tolerance, toleranceAfter: tolerance)
+                    if !isPaused { player.play() }
+                }
+            }
+        } else {
+            player.seek(to: begin, toleranceBefore: tolerance, toleranceAfter: tolerance)
+        }
+
         timeObserver = player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 0.15, preferredTimescale: 600),
             queue: .main
         ) { time in
             if time.seconds >= finish {
-                player.seek(to: begin, toleranceBefore: .zero, toleranceAfter: .zero)
+                player.seek(to: begin, toleranceBefore: tolerance, toleranceAfter: tolerance)
             }
         }
-        player.play()
+        if !isPaused { player.play() }
     }
 }
 

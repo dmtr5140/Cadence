@@ -24,15 +24,26 @@ public enum FormatSelector: Sendable {
         return audioFormats
     }
 
-    /// Prefers H.264 (avc/mp4) for compatibility, falling back to the full pool.
+    /// Prefers H.264 (avc) for iOS AVPlayer compatibility, then HEVC, falling
+    /// back to the full pool only when neither exists. Note that YouTube also
+    /// serves AV1 (`av01`) inside `video/mp4`, so matching `mp4` blindly would
+    /// pick streams that fail on iOS Simulator.
     public static func h264PreferredPool(_ formats: [Format], kind: String) -> [Format] {
         let h264 = formats.filter {
-            $0.codec.lowercased().contains("avc") || $0.mimeType?.lowercased().contains("mp4") == true
+            let codec = $0.codec.lowercased()
+            if codec.contains("avc") { return true }
+            if codec.isEmpty { return $0.mimeType?.lowercased().contains("mp4") == true }
+            return false
         }
-        if h264.isEmpty {
-            SwiftyTubeLog.debug("No H.264 \(kind) format; falling back to any \(kind) format")
+        if !h264.isEmpty { return h264 }
+        let hevc = formats.filter {
+            let codec = $0.codec.lowercased()
+            return codec.contains("hvc") || codec.contains("hev")
         }
-        return h264.isEmpty ? formats : h264
+        if hevc.isEmpty {
+            SwiftyTubeLog.debug("No H.264/HEVC \(kind) format; falling back to any \(kind) format")
+        }
+        return hevc.isEmpty ? formats : hevc
     }
 
     /// Best audio format, optionally restricted to the user's quality tier first.
@@ -175,7 +186,7 @@ public enum FormatSelector: Sendable {
             !$0.isAudioOnly
                 && $0.width != nil && $0.height != nil
                 && $0.audioChannels != nil
-                && $0.url != nil
+                && ($0.url?.isEmpty == false || $0.signatureCipher != nil || $0.cipher != nil)
         }
 
         guard !muxedFormats.isEmpty else {
@@ -216,10 +227,13 @@ public enum FormatSelector: Sendable {
         return atOrBelow.max { score($0) < score($1) }
     }
 
-    /// Best DASH video-only format: highest resolution, H.264 preferred for
-    /// compatibility (software VP9 stalls low-end devices and the simulator
+    /// Best DASH video-only format, capped by `preference` and preferring H.264
+    /// for compatibility (software VP9 stalls low-end devices and the simulator
     /// cannot decode it at all).
-    public static func bestVideoOnlyFormat(from formats: [Format]) -> Format? {
+    public static func bestVideoOnlyFormat(
+        from formats: [Format],
+        preference: VideoQuality = .auto
+    ) -> Format? {
         guard !formats.isEmpty else {
             SwiftyTubeLog.debug("No formats to select from (video-only)")
             return nil
@@ -229,7 +243,7 @@ public enum FormatSelector: Sendable {
             !$0.isAudioOnly
                 && $0.width != nil && $0.height != nil
                 && $0.audioChannels == nil
-                && $0.url != nil
+                && ($0.url?.isEmpty == false || $0.signatureCipher != nil || $0.cipher != nil)
         }
 
         guard !videoOnlyFormats.isEmpty else {
@@ -241,9 +255,7 @@ public enum FormatSelector: Sendable {
 
         let pool = h264PreferredPool(videoOnlyFormats, kind: "video-only")
 
-        let selected = pool.max { a, b in
-            videoFormatScore(a) < videoFormatScore(b)
-        }
+        let selected = selectByHeight(pool, preference: preference) { videoFormatScore($0) }
 
         if let selected {
             SwiftyTubeLog.debug(

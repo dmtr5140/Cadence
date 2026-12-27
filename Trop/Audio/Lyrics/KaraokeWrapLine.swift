@@ -2,19 +2,12 @@
 // KaraokeWrapLine.swift
 // Cadence
 //
-// The line being sung, filled word by word.
+// The line being sung, filled word by word with syllable accuracy, a feathered
+// wavefront, held-note glow, and subtle 2pt active lift (BitChord style).
 //
-// The first version handed SwiftUI one concatenated `Text` carrying a custom
-// attribute per letter and let a `TextRenderer` paint it. The renderer is fast,
-// but the concatenation loses the line's break opportunities: a long line then
-// ran past the right edge instead of wrapping, and only looked right in
-// landscape, where it fit. It also depended on the provider's word timing, so
-// the bug came and went as the listener changed lyric sources.
-//
-// So the line is laid out here instead: one `Text` per word, in a wrapping
-// layout of our own, each word filled by clipping a bright copy with a
-// rectangle whose width follows the clock. Letters still light one after
-// another — the clip runs across the word — and the line wraps like text.
+// Consecutive TTML spans with no whitespace between them (like "e" + "nough")
+// stay grouped into one visual word so wrapping never splits mid-word, while
+// each inner syllable keeps its exact start/end timestamp.
 //
 
 import SwiftUI
@@ -27,9 +20,8 @@ struct KaraokeWrapLine: View {
 
     private let np = NowPlaying.shared
 
-    /// Timed words with something to show; a bare marker would leave a gap.
-    private var shown: [LyricWord] {
-        words.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var clusters: [WordCluster] {
+        WordCluster.group(words)
     }
 
     var body: some View {
@@ -40,8 +32,8 @@ struct KaraokeWrapLine: View {
                 lineSpacing: fontSize * 0.22,
                 alignment: alignment.textAlignment.horizontal
             ) {
-                ForEach(Array(shown.enumerated()), id: \.offset) { _, word in
-                    KaraokeWord(word: word, time: time, fontSize: fontSize)
+                ForEach(clusters) { cluster in
+                    KaraokeWord(cluster: cluster, time: time, fontSize: fontSize)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -49,51 +41,144 @@ struct KaraokeWrapLine: View {
     }
 }
 
-/// One word: dim underneath, bright on top, the bright copy clipped to the
-/// sung share of the word.
+/// One visual word made of one or more timed syllables/letters.
+private struct WordCluster: Identifiable {
+    let id: Int
+    let text: String
+    let pieces: [LyricWord]
+
+    var startTime: TimeInterval { pieces.first?.startTime ?? 0 }
+    var endTime: TimeInterval {
+        pieces.last?.endTime ?? ((pieces.last?.startTime ?? 0) + 0.5)
+    }
+
+    static func group(_ words: [LyricWord]) -> [WordCluster] {
+        var groups: [WordCluster] = []
+        var currentText = ""
+        var currentPieces: [LyricWord] = []
+
+        func flush() {
+            let trimmed = currentText.trimmingCharacters(in: .whitespaces)
+            guard !trimmed.isEmpty, !currentPieces.isEmpty else {
+                currentText = ""
+                currentPieces = []
+                return
+            }
+            let refined = currentPieces.count == 1
+                ? LyricsSyllables.letters(currentPieces)
+                : currentPieces
+            groups.append(WordCluster(id: groups.count, text: trimmed, pieces: refined))
+            currentText = ""
+            currentPieces = []
+        }
+
+        for word in words {
+            let raw = word.text
+            let startsWithSpace = raw.first?.isWhitespace == true
+            let endsWithSpace = raw.last?.isWhitespace == true
+            let trimmed = raw.trimmingCharacters(in: .whitespaces)
+
+            if startsWithSpace { flush() }
+            if !trimmed.isEmpty {
+                currentText += trimmed
+                currentPieces.append(LyricWord(
+                    text: trimmed,
+                    startTime: word.startTime,
+                    endTime: word.endTime
+                ))
+            }
+            if endsWithSpace { flush() }
+        }
+        flush()
+        return groups
+    }
+}
+
+/// One word: dimmed underneath, bright copy masked by a feathered wavefront,
+/// lifting 2pt as it is sung and blooming gently on sustained notes.
 private struct KaraokeWord: View {
-    let word: LyricWord
+    let cluster: WordCluster
     let time: TimeInterval
     let fontSize: Double
 
-    /// 0 before the word, 1 after it, the share of it in between.
+    /// Progress 0...1 across the word's weighted syllable pieces.
     private var progress: Double {
-        let start = word.startTime
-        // A last word with no closing tag fills over half a second, matching
-        // how the plain karaoke line treated it.
-        let end = word.endTime ?? (start + 0.5)
-        guard end > start else { return time >= start ? 1 : 0 }
+        let start = cluster.startTime
+        let end = cluster.endTime
         if time <= start { return 0 }
         if time >= end { return 1 }
-        return (time - start) / (end - start)
+
+        let pieces = cluster.pieces
+        guard pieces.count > 1 else {
+            return (time - start) / max(end - start, 0.01)
+        }
+
+        let totalChars = max(1, pieces.reduce(0) { $0 + max(1, $1.text.count) })
+        var passedChars: Double = 0
+        for piece in pieces {
+            let count = Double(max(1, piece.text.count))
+            let pStart = piece.startTime
+            let pEnd = piece.endTime ?? (pStart + 0.35)
+            if time >= pEnd {
+                passedChars += count
+            } else if time > pStart {
+                let frac = (time - pStart) / max(pEnd - pStart, 0.01)
+                passedChars += count * frac
+                break
+            } else {
+                break
+            }
+        }
+        return min(1, max(0, passedChars / Double(totalChars)))
     }
 
-    private var text: String {
-        word.text.trimmingCharacters(in: .whitespaces)
+    private var liftY: CGFloat {
+        guard progress > 0, progress < 1 else { return 0 }
+        return -2 * CGFloat(sin(progress * .pi))
+    }
+
+    private var glowAlpha: Double {
+        let duration = cluster.endTime - cluster.startTime
+        guard duration >= 0.42, progress > 0.05 else { return 0.16 }
+        let peak = progress < 1 ? sin(progress * .pi) : 0.35
+        return 0.18 + 0.34 * peak
     }
 
     var body: some View {
-        let progress = self.progress
-        Text(text)
+        let p = progress
+        let feather = 0.14
+        let solidEnd = max(0, min(1, p))
+        let fadeEnd = max(solidEnd, min(1, p + feather))
+
+        Text(cluster.text)
             .font(.system(size: fontSize, weight: .bold))
-            .foregroundStyle(Color.white.opacity(0.34))
-            .overlay(alignment: .leading) {
-                if progress > 0 {
-                    GeometryReader { geo in
-                        Text(text)
-                            .font(.system(size: fontSize, weight: .bold))
-                            .foregroundStyle(.white)
-                            .fixedSize()
-                            .frame(width: geo.size.width, height: geo.size.height, alignment: .leading)
-                            .mask(alignment: .leading) {
-                                Rectangle()
-                                    .frame(width: geo.size.width * min(max(progress, 0), 1))
+            .foregroundStyle(Color.white.opacity(0.36))
+            .overlay {
+                if p > 0 {
+                    Text(cluster.text)
+                        .font(.system(size: fontSize, weight: .bold))
+                        .foregroundStyle(.white)
+                        .mask {
+                            if p >= 1 {
+                                Color.white
+                            } else {
+                                LinearGradient(
+                                    stops: [
+                                        .init(color: .white, location: 0),
+                                        .init(color: .white, location: max(0, solidEnd - 0.02)),
+                                        .init(color: .clear, location: fadeEnd),
+                                        .init(color: .clear, location: 1)
+                                    ],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
                             }
-                    }
+                        }
                 }
             }
             .fixedSize()
-            .shadow(color: .white.opacity(0.18), radius: 8)
+            .offset(y: liftY)
+            .shadow(color: .white.opacity(glowAlpha), radius: 7)
     }
 }
 

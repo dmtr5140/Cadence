@@ -13,7 +13,7 @@ struct LyricsOptionsMenu<MenuLabel: View>: View {
     @ViewBuilder var label: () -> MenuLabel
 
     @Environment(\.settingsStore) private var settings
-    @AppStorage(LyricsState.karaokeEnabledKey) private var karaokeEnabled = false
+    @AppStorage(LyricsState.karaokeEnabledKey) private var karaokeEnabled = true
     private let np = NowPlaying.shared
 
     /// This track's own shift, not a global one.
@@ -55,9 +55,6 @@ struct LyricsOptionsMenu<MenuLabel: View>: View {
                 // Stays enabled: turning it on is what looks for word-timed lyrics.
                 Toggle(isOn: $karaokeEnabled) {
                     Label("Karaoke", systemImage: "music.mic")
-                    if karaokeEnabled && !LyricsState.shared.hasWordTiming {
-                        Text("No word-timed lyrics found")
-                    }
                 }
             }
         } label: {

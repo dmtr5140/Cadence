@@ -64,10 +64,7 @@ struct LyricsSettingsView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .onChange(of: betterLyricsKey) { _, newValue in
-                        UserDefaults.standard.set(
-                            newValue.trimmingCharacters(in: .whitespacesAndNewlines),
-                            forKey: LyricsAPIKeys.betterLyricsDefaultsKey
-                        )
+                        LyricsAPIKeys.setBetterLyrics(newValue)
                     }
             } header: {
                 Text("Better Lyrics Key")
@@ -80,10 +77,7 @@ struct LyricsSettingsView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .onChange(of: paxsenixKey) { _, newValue in
-                        UserDefaults.standard.set(
-                            newValue.trimmingCharacters(in: .whitespacesAndNewlines),
-                            forKey: LyricsAPIKeys.paxsenixDefaultsKey
-                        )
+                        LyricsAPIKeys.setPaxsenix(newValue)
                     }
             } header: {
                 Text("Paxsenix Key")

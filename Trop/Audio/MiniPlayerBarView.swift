@@ -27,6 +27,7 @@ struct MiniPlayerBarView: View {
     @Bindable private var np = NowPlaying.shared
 
     @State private var dragOffset: CGFloat = 0
+    @State private var verticalLift: CGFloat = 0
     @State private var dragAxis: DragAxis?
     @State private var isCommitting = false
 
@@ -77,8 +78,10 @@ struct MiniPlayerBarView: View {
         .frame(maxWidth: .infinity)
         .overlay(alignment: .bottom) { MiniPlayerProgressLine() }
         .clipShape(Capsule())
+        .offset(y: verticalLift)
         .onChange(of: np.videoId) { _, _ in
             dragOffset = 0
+            verticalLift = 0
             preloadLyrics()
         }
         .onChange(of: np.queueSongs.count) { _, _ in
@@ -211,15 +214,23 @@ struct MiniPlayerBarView: View {
             .onChanged { value in
                 guard !isCommitting else { return }
                 if dragAxis == nil {
-                    dragAxis = abs(value.translation.width) > abs(value.translation.height)
+                    // BitChord's pull bias: thumbs arc upward at an angle,
+                    // so only clearly horizontal drags claim track skipping.
+                    dragAxis = abs(value.translation.width) > abs(value.translation.height) * 1.5
                         ? .horizontal
                         : .vertical
                 }
-                guard dragAxis == .horizontal else { return }
-
-                let minOffset = np.hasNext ? -pageWidth : 0
-                let maxOffset = np.hasPrevious ? pageWidth : 0
-                dragOffset = min(max(value.translation.width, minOffset), maxOffset)
+                switch dragAxis {
+                case .horizontal:
+                    let minOffset = np.hasNext ? -pageWidth : 0
+                    let maxOffset = np.hasPrevious ? pageWidth : 0
+                    dragOffset = min(max(value.translation.width, minOffset), maxOffset)
+                case .vertical:
+                    let pulled = max(0, -value.translation.height)
+                    verticalLift = pulled > 0 ? -(72 * (sqrt(1 + pulled / 72) - 1)) : 0
+                case nil:
+                    break
+                }
             }
             .onEnded { value in
                 guard !isCommitting else { return }
@@ -237,7 +248,10 @@ struct MiniPlayerBarView: View {
                         }
                     }
                 case .vertical:
-                    if value.translation.height < -40 {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) {
+                        verticalLift = 0
+                    }
+                    if value.translation.height < -32 || value.predictedEndTranslation.height < -90 {
                         onExpand()
                     }
                 case nil:

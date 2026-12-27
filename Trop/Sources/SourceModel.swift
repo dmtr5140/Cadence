@@ -179,9 +179,9 @@ enum SourceHTTP {
         return components?.url
     }
 
-    /// Seconds from a millisecond duration, 0 when absent.
+    /// Whole seconds from a millisecond duration field, 0 when absent.
     static func seconds(_ milliseconds: Any?) -> Int {
-        guard let value = (milliseconds as? NSNumber)?.doubleValue else { return 0 }
-        return value > 10000 ? Int(value / 1000) : Int(value)
+        guard let value = (milliseconds as? NSNumber)?.doubleValue, value > 0 else { return 0 }
+        return Int((value / 1000).rounded())
     }
 }

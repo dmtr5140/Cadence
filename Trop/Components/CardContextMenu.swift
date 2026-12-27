@@ -110,20 +110,19 @@ private struct ArtistCardMenu: View {
 }
 
 extension View {
-    /// A long press lifts only what the view draws, so text would float over the blur. This
-    /// background matches what's behind the view, so it only shows once the view is lifted.
-    /// The margin goes back after the menu, so the layout doesn't change. A nil background
-    /// is for a view that fills its own shape.
+    /// Gives the lifted context-menu cutout rounded breathing room around the
+    /// view without painting an opaque card behind it at rest (which would show
+    /// up as a solid box over a tinted or photo Home background). A nil
+    /// `background` skips the cutout padding for views that fill their shape.
     @ViewBuilder
     func liftedMenu<Items: View>(
         background: Color? = Color(.systemBackground),
         margin: CGFloat = 6,
         @ViewBuilder items: () -> Items
     ) -> some View {
-        if let background {
+        if background != nil {
             let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
             padding(margin)
-                .background(background, in: shape)
                 .contentShape(.contextMenuPreview, shape)
                 .contextMenu(menuItems: items)
                 .padding(-margin)

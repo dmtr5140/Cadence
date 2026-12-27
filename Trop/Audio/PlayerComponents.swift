@@ -23,26 +23,32 @@ struct ProgressBar: View {
     var body: some View {
         GeometryReader { geo in
             let width = geo.size.width
-            let trackInset: CGFloat = isScrubbing ? 0 : 9
+            let trackInset: CGFloat = isScrubbing ? 0 : 4
             let trackWidth = max(0, width - trackInset * 2)
             let elapsedWidth = max(0, min(trackWidth, trackWidth * CGFloat(progress)))
-            // Apple's bar is a plain hairline with no knob, and it thickens a
-            // little only while the finger is on it.
-            let trackHeight: CGFloat = isScrubbing ? 8 : 4
+            // BitChord / Apple Music ThinSlider: ~7pt capsule idle, springs to
+            // 12pt while the listener drags it, with no thumb knob.
+            let trackHeight: CGFloat = isScrubbing ? 12 : 6.5
 
             ZStack(alignment: .leading) {
                 // Remaining track (unwatched)
                 Capsule()
-                    .fill(.white.opacity(0.22))
+                    .fill(.white.opacity(0.24))
                     .frame(height: trackHeight)
+                    .blendMode(.plusLighter)
 
-                // Elapsed track (watched, marked)
+                // Elapsed track (watched)
                 Capsule()
-                    .fill(.white)
-                    .frame(width: elapsedWidth, height: trackHeight)
+                    .fill(.white.opacity(isScrubbing ? 1 : 0.92))
+                    .frame(width: max(trackHeight, elapsedWidth), height: trackHeight)
             }
             .padding(.horizontal, trackInset)
-            .animation(.easeInOut(duration: reduceMotion ? 0.12 : (isScrubbing ? 0.4 : 0.3)), value: isScrubbing)
+            .animation(
+                reduceMotion
+                    ? .easeInOut(duration: 0.12)
+                    : .spring(response: 0.34, dampingFraction: 0.72),
+                value: isScrubbing
+            )
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(
@@ -239,10 +245,13 @@ struct SecondaryActionsRow: View {
                 } label: {
                     Image(systemName: "quote.bubble")
                         .font(.title3)
-                        .foregroundStyle(showLyrics.wrappedValue ? .white : .white.opacity(0.7))
+                        .foregroundStyle(showLyrics.wrappedValue ? .white : .white.opacity(0.68))
                         .glyphMotion(showLyrics.wrappedValue ? .bubblePop : nil, trigger: showLyrics.wrappedValue)
                         .frame(width: 44, height: 44)
-                        .background(.clear)
+                        .background(
+                            Circle()
+                                .fill(.white.opacity(showLyrics.wrappedValue ? 0.16 : 0))
+                        )
                 }
                 .buttonStyle(IconPressStyle(disc: .white))
                 .accessibilityLabel(showLyrics.wrappedValue ? "Close lyrics" : "Open lyrics")
@@ -259,10 +268,13 @@ struct SecondaryActionsRow: View {
                 } label: {
                     Image(systemName: "list.bullet")
                         .font(.title3)
-                        .foregroundStyle(showQueue ? .white : .white.opacity(0.7))
+                        .foregroundStyle(showQueue ? .white : .white.opacity(0.68))
                         .glyphMotion(showQueue ? .stackIn : nil, trigger: showQueue)
                         .frame(width: 44, height: 44)
-                        .background(.clear)
+                        .background(
+                            Circle()
+                                .fill(.white.opacity(showQueue ? 0.16 : 0))
+                        )
                 }
                 .buttonStyle(IconPressStyle(disc: .white))
                 .accessibilityLabel("Queue")
@@ -272,7 +284,7 @@ struct SecondaryActionsRow: View {
                 } label: {
                     Image(systemName: isRepeatOn ? "repeat.1" : "repeat")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(isRepeatOn ? .white : .white.opacity(0.7))
+                        .foregroundStyle(isRepeatOn ? .white : .white.opacity(0.68))
                         .contentTransition(.symbolEffect(.replace))
                         .glyphMotion(isRepeatOn ? .repeatOneTurn : .repeatTurn, trigger: isRepeatOn)
                         .frame(width: 22, height: 22)
@@ -286,6 +298,7 @@ struct SecondaryActionsRow: View {
             }
             .frame(maxWidth: .infinity)
         }
+        .blendMode(.plusLighter)
         .padding(.vertical, 8)
     }
 }

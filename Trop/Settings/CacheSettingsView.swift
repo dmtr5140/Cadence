@@ -10,6 +10,7 @@ import SwiftUI
 struct CacheSettingsView: View {
     @Environment(\.settingsStore) private var settings
     @State private var used: Int64 = 0
+    @State private var autoCanvasUsed: Int64 = 0
     @State private var canvasUsed: Int64 = 0
 
     var body: some View {
@@ -31,14 +32,19 @@ struct CacheSettingsView: View {
             Section {
                 LabeledContent("Used", value: CacheManager.formatted(used))
                 LabeledContent("Of limit", value: CacheManager.formatted(CacheManager.limitBytes))
+                LabeledContent("Cached clips", value: CacheManager.formatted(autoCanvasUsed))
                 LabeledContent("Imported clips", value: CacheManager.formatted(canvasUsed))
             } header: {
                 Text("On Disk")
             }
 
             Section {
-                Button("Clear Artwork Cache") {
+                Button("Clear Artwork & Translation Cache") {
                     CacheManager.clearArtwork()
+                    refresh()
+                }
+                Button("Clear Cached Clips") {
+                    CacheManager.clearAutoCachedClips()
                     refresh()
                 }
                 Button("Delete Imported Clips", role: .destructive) {
@@ -57,6 +63,7 @@ struct CacheSettingsView: View {
 
     private func refresh() {
         used = CacheManager.usedBytes()
+        autoCanvasUsed = CacheManager.autoCachedCanvasBytes()
         canvasUsed = CacheManager.canvasBytes()
     }
 }

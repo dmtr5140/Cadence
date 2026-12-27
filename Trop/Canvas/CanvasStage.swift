@@ -37,13 +37,18 @@ struct CanvasStage<Accessory: View>: View {
             .ignoresSafeArea()
 
             // Keep the layer attached and drawing behind the cover until the
-            // first frame arrives. A hidden layer need not render a frame.
+            // first frame arrives. Placed as an overlay on Color.clear so
+            // `.scaledToFill()` never widens the stage past the screen.
             if !ready, let cover {
-                cover
-                    .resizable()
-                    .scaledToFill()
-                    .blur(radius: 42)
-                    .overlay(Color.black.opacity(0.45))
+                Color.clear
+                    .overlay {
+                        cover
+                            .resizable()
+                            .scaledToFill()
+                            .blur(radius: 42)
+                            .overlay(Color.black.opacity(0.45))
+                    }
+                    .clipped()
                     .ignoresSafeArea()
                     .transition(.opacity)
                     .allowsHitTesting(false)

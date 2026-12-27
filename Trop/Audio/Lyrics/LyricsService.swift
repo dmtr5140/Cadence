@@ -7,6 +7,12 @@
 
 import Foundation
 
+struct LyricBackground: Equatable, Sendable {
+    let text: String
+    let startTime: TimeInterval?
+    var words: [LyricWord]? = nil
+}
+
 struct LyricLine: Identifiable, Equatable, Sendable {
     let id = UUID()
     let text: String
@@ -16,7 +22,11 @@ struct LyricLine: Identifiable, Equatable, Sendable {
     /// The same line in another language, shown under the original. Apple TTML
     /// and QQ carry it; most sources do not.
     var translation: String? = nil
-    /// Backing vocals: shown dimmed under the lead line.
+    /// Backing vocals attached to this line (TTML `ttm:role="x-bg"`).
+    var background: LyricBackground? = nil
+    /// True for a secondary duet singer (`ttm:agent` v2+) so it aligns opposite.
+    var isOppositeVoice: Bool = false
+    /// Legacy flag when a line itself is standalone backing vocals.
     var isBackground: Bool = false
 
     static let placeholder = LyricLine(text: "♪", startTime: nil)
@@ -221,7 +231,8 @@ actor LyricsService {
     }
 
     private static func wantsWordTiming(_ lines: [LyricLine]) -> Bool {
-        UserDefaults.standard.bool(forKey: LyricsState.karaokeEnabledKey) && !lines.contains { $0.words != nil }
+        let enabled = (UserDefaults.standard.object(forKey: LyricsState.karaokeEnabledKey) as? Bool) ?? true
+        return enabled && !lines.contains { $0.words != nil }
     }
 
     /// When karaoke is on and the shown lyrics are line-only, asks the other

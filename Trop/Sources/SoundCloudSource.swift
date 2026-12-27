@@ -35,7 +35,22 @@ struct SoundCloudSource: MusicSource {
     }
 
     func search(_ query: String, limit: Int) async throws -> [SourceTrack] {
-        let clientID = try await Self.clientID()
+        let root: Any
+        do {
+            let clientID = try await Self.clientID()
+            root = try await performSearch(query, limit: limit, clientID: clientID)
+        } catch SourceError.http(let code) where code == 401 || code == 403 {
+            let freshID = try await Self.refreshClientID()
+            root = try await performSearch(query, limit: limit, clientID: freshID)
+        }
+        guard let dictionary = root as? [String: Any],
+              let collection = dictionary["collection"] as? [[String: Any]] else {
+            return []
+        }
+        return collection.compactMap(Self.track(from:))
+    }
+
+    private func performSearch(_ query: String, limit: Int, clientID: String) async throws -> Any {
         guard let url = SourceHTTP.query(
             "\(Self.api)/search/tracks",
             [
@@ -46,28 +61,43 @@ struct SoundCloudSource: MusicSource {
                 ("app_locale", "en")
             ]
         ) else { throw SourceError.badResponse }
-
-        let root = try await SourceHTTP.json(url)
-        guard let dictionary = root as? [String: Any],
-              let collection = dictionary["collection"] as? [[String: Any]] else {
-            return []
-        }
-        return collection.compactMap(Self.track(from:))
+        return try await SourceHTTP.json(url)
     }
 
     func stream(for track: SourceTrack) async throws -> NativeStream {
-        let clientID = try await Self.clientID()
-        guard let url = URL(string: "\(Self.api)/tracks/\(track.id)/media/transcodings?client_id=\(clientID)") else {
+        do {
+            let clientID = try await Self.clientID()
+            return try await resolveStream(for: track, clientID: clientID)
+        } catch SourceError.http(let code) where code == 401 || code == 403 {
+            let freshID = try await Self.refreshClientID()
+            return try await resolveStream(for: track, clientID: freshID)
+        }
+    }
+
+    private func resolveStream(for track: SourceTrack, clientID: String) async throws -> NativeStream {
+        guard let url = SourceHTTP.query("\(Self.api)/tracks/\(track.id)", [("client_id", clientID)]) else {
             throw SourceError.badResponse
         }
         let root = try await SourceHTTP.json(url)
-        guard let list = root as? [[String: Any]] else { throw SourceError.unknownTrack(track.playbackKey) }
+        let list: [[String: Any]]
+        if let array = root as? [[String: Any]] {
+            list = array
+        } else if let dict = root as? [String: Any],
+                  let media = dict["media"] as? [String: Any],
+                  let transcodings = media["transcodings"] as? [[String: Any]] {
+            list = transcodings
+        } else {
+            throw SourceError.unknownTrack(track.playbackKey)
+        }
 
         // Progressive mp3 first: it seeks instantly. HLS is the fallback and
         // mpv plays it as well, it just buffers more.
-        let progressive = list.first { ($0["is_legacy_transcoding"] as? Bool) == true
-            && (($0["format"] as? [String: Any])?["protocol"] as? String) == "progressive" }
-        let hls = list.first { (($0["format"] as? [String: Any])?["protocol"] as? String) == "hls" }
+        let progressive = list.first {
+            (($0["format"] as? [String: Any])?["protocol"] as? String) == "progressive"
+        }
+        let hls = list.first {
+            (($0["format"] as? [String: Any])?["protocol"] as? String) == "hls"
+        }
         guard let chosen = progressive ?? hls ?? list.first,
               let transcoding = chosen["url"] as? String else {
             throw SourceError.needsPlus
@@ -98,6 +128,11 @@ struct SoundCloudSource: MusicSource {
 
     static func clientID() async throws -> String {
         if let stored = storedClientID { return stored }
+        return try await refreshClientID()
+    }
+
+    static func refreshClientID() async throws -> String {
+        setClientID("")
         if let scraped = try? await scrapeClientID(), !scraped.isEmpty {
             setClientID(scraped)
             return scraped

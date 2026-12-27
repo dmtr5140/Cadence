@@ -49,7 +49,7 @@ struct TranslationSettingsView: View {
                 } header: {
                     Text(engine.title)
                 } footer: {
-                    Text("Key: \(engine.keyHint). Model ids change on the provider's side, so if it answers 404, type the current one. The key is stored in this app's preferences, not in the Keychain.")
+                    Text("Key: \(engine.keyHint). Model ids change on the provider's side, so if it answers 404, type the current one. The key is stored in the device Keychain.")
                 }
 
                 Section {

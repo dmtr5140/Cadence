@@ -100,23 +100,27 @@ extension UIImage {
 
         let primary = sortedByVibrancy.first ?? RGBA(r: 0.5, g: 0.5, b: 0.5, a: 1)
 
-        var secondary = primary
-        for pixel in sortedByVibrancy {
-            let distance = abs(pixel.r - primary.r) + abs(pixel.g - primary.g) + abs(pixel.b - primary.b)
-            if distance > 0.4 {
-                secondary = pixel
-                break
+        // Pick up to 4 well-separated vibrant swatches for the player mesh gradient.
+        var picked: [RGBA] = [primary]
+        for threshold in [0.45, 0.28, 0.15] {
+            for pixel in sortedByVibrancy where picked.count < 4 {
+                let farEnough = picked.allSatisfy { existing in
+                    abs(pixel.r - existing.r) + abs(pixel.g - existing.g) + abs(pixel.b - existing.b) > threshold
+                }
+                if farEnough { picked.append(pixel) }
             }
         }
-
-        if secondary.r == primary.r && secondary.g == primary.g && secondary.b == primary.b {
-            secondary = RGBA(r: max(0, primary.r - 0.2), g: max(0, primary.g - 0.2), b: max(0, primary.b - 0.2), a: 1)
+        while picked.count < 4 {
+            let factor = max(0.25, 1 - Double(picked.count) * 0.22)
+            picked.append(RGBA(
+                r: primary.r * factor,
+                g: primary.g * factor,
+                b: primary.b * factor,
+                a: 1
+            ))
         }
 
-        return [
-            Color(red: primary.r, green: primary.g, blue: primary.b),
-            Color(red: secondary.r, green: secondary.g, blue: secondary.b)
-        ]
+        return picked.map { Color(red: $0.r, green: $0.g, blue: $0.b) }
     }
 
     func centerCroppedSquare() -> UIImage {

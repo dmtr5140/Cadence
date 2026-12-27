@@ -17,12 +17,12 @@
 import Foundation
 
 extension LyricsAPIKeys {
-    static let paxsenixDefaultsKey = "settings.paxsenixAPIKey"
-
     static var paxsenix: String? {
-        guard let key = UserDefaults.standard.string(forKey: paxsenixDefaultsKey)?
-            .trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty else { return nil }
-        return key
+        load(account: "paxsenix", legacyKey: paxsenixDefaultsKey)
+    }
+
+    static func setPaxsenix(_ key: String) {
+        save(key, account: "paxsenix", legacyKey: paxsenixDefaultsKey)
     }
 }
 

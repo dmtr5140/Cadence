@@ -13,6 +13,7 @@ struct QueueView: View {
     @Binding var showQueue: Bool
     @Binding var isShuffleOn: Bool
     @Binding var isRepeatOn: Bool
+    var embedded = false
 
     var body: some View {
         queueContent
@@ -26,7 +27,7 @@ struct QueueView: View {
                 guard value.startLocation.x <= 28,
                       isHorizontal,
                       value.translation.width > 80 else { return }
-                withAnimation(.easeInOut(duration: 0.3)) {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.9)) {
                     showQueue = false
                 }
             }
@@ -36,24 +37,37 @@ struct QueueView: View {
 
     private var queueContent: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("Up Next")
-                    .font(.title2.bold())
-                Spacer()
-                Button { showQueue = false } label: {
-                    Image(systemName: "xmark")
-                        .font(.body.weight(.semibold))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+            if !embedded {
+                HStack {
+                    Text("Up Next")
+                        .font(.title2.bold())
+                    Spacer()
+                    Button { showQueue = false } label: {
+                        Image(systemName: "xmark")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(IconPressStyle(disc: .white, motion: .deflate))
+                    .accessibilityLabel("Close queue")
                 }
-                .buttonStyle(IconPressStyle(disc: .white, motion: .deflate))
-                .accessibilityLabel("Close queue")
+                .foregroundStyle(.white)
+                .padding(.leading, 20)
+                .padding(.trailing, 8)
+                .padding(.top, 8)
+                playbackPillsRow
+            } else {
+                HStack(spacing: 12) {
+                    Text("Up Next")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.9))
+                    Spacer()
+                    playbackPillsRow
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
+                .padding(.bottom, 6)
             }
-            .foregroundStyle(.white)
-            .padding(.leading, 20)
-            .padding(.trailing, 8)
-            .padding(.top, 8)
-            playbackPillsRow
 
             ScrollViewReader { proxy in
                 List {

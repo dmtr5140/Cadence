@@ -444,6 +444,7 @@ extension PlayerController {
             return nil
         }
         Log.player.info("mpv initialized successfully")
+        mpv_request_log_messages(mpv, "warn")
         applyPostInitProperties(mpv)
         applyObservedProperties(mpv)
         return mpv
@@ -517,6 +518,14 @@ extension PlayerController {
                 Log.player.debug("TRANSITION START_FILE")
             case MPV_EVENT_END_FILE:
                 handleEndFile(event)
+            case MPV_EVENT_LOG_MESSAGE:
+                if let ptr = event.pointee.data?.assumingMemoryBound(to: mpv_event_log_message.self) {
+                    let prefix = ptr.pointee.prefix.map { String(cString: $0) } ?? "mpv"
+                    let text = ptr.pointee.text.map { String(cString: $0).trimmingCharacters(in: .newlines) } ?? ""
+                    if !text.isEmpty {
+                        Log.player.error("mpv[\(prefix)] \(text)")
+                    }
+                }
             case MPV_EVENT_IDLE where isCrossfading:
                 // The outgoing song ended before the mix swapped decks: going
                 // idle closed the audio session under the incoming deck.
@@ -570,6 +579,7 @@ extension PlayerController {
             if let pendingVideoId {
                 self.currentVideoId = pendingVideoId
                 if self.pendingVideoId == pendingVideoId { self.pendingVideoId = nil }
+                NowPlaying.shared.clearFailureCooldown(for: pendingVideoId)
             }
             if let resume = self.resumeAfterLoad {
                 self.resumeAfterLoad = nil
@@ -609,13 +619,16 @@ extension PlayerController {
         let reason = endFile.reason
         let isEof = reason == MPV_END_FILE_REASON_EOF
         let isError = reason == MPV_END_FILE_REASON_ERROR
+        let mpvError = endFile.error
+        let mpvErrorText = isError ? String(cString: mpv_error_string(mpvError)) : ""
         // A stream that fails before FILE_LOADED only has a pending id.
         let stoppedVideoId = isError ? (self.pendingVideoId ?? self.currentVideoId) : self.currentVideoId
         Task { @MainActor [weak self] in
             guard let self else { return }
             let videoId = stoppedVideoId
             Log.player.debug(
-                "TRANSITION END_FILE reason=\(reason.rawValue) isEof=\(isEof) isError=\(isError) stoppedVideoId=\(videoId ?? "nil")"
+                "TRANSITION END_FILE reason=\(reason.rawValue) isEof=\(isEof) isError=\(isError) " +
+                    "error=\(mpvError)(\(mpvErrorText)) stoppedVideoId=\(videoId ?? "nil")"
             )
             if isError || isEof { NowPlaying.shared.isLoadingTrack = false }
             if isError, videoId != nil {
