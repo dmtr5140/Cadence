@@ -182,7 +182,7 @@ struct ProfileView: View {
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(.primary)
                             .frame(width: 32, height: 32)
-                            .glassEffect(.regular, in: Circle())
+                            .appGlass(in: Circle())
                     }
                 }
                 .buttonStyle(ZoomPressStyle())

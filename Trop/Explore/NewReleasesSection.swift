@@ -137,7 +137,7 @@ struct NewReleaseCard: View {
 
     static func glowColor(_ colors: [Color]?) -> Color {
         guard let last = colors?.last else { return Color(white: 0.22) }
-        return last.mix(with: .black, by: 0.45)
+        return last.blended(with: .black, by: 0.45)
     }
 
     private var artistLine: String {
@@ -297,7 +297,7 @@ struct NewReleaseCard: View {
             Color(white: 0.22)
             if let colors, let first = colors.first, let last = colors.last {
                 LinearGradient(
-                    colors: [first.mix(with: .black, by: 0.1), last.mix(with: .black, by: 0.45)],
+                    colors: [first.blended(with: .black, by: 0.1), last.blended(with: .black, by: 0.45)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )

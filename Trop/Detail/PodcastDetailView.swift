@@ -558,7 +558,7 @@ struct PodcastDetailView: View {
         .padding(.leading, 4)
         .padding(.trailing, 10)
         .padding(.vertical, 4)
-        .glassEffect(.regular, in: Capsule())
+        .appGlass(in: Capsule())
     }
 
     /// Episodes in the "Latest" row; the rest go to "Earlier".

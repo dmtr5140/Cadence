@@ -141,7 +141,7 @@ private struct CoverCropSheet: View {
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity)
-            .onGeometryChange(for: CGFloat.self) { min($0.size.width - 32, 360) } action: { side = $0 }
+            .trackGeometry(for: CGFloat.self) { min($0.size.width - 32, 360) } action: { side = $0 }
             .navigationTitle("Crop Cover")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

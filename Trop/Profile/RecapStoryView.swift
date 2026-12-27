@@ -149,7 +149,7 @@ struct RecapStoryView: View {
                     Image(systemName: "xmark")
                         .font(.system(size: 14, weight: .bold))
                         .frame(width: 36, height: 36)
-                        .glassEffect(.regular.interactive(), in: .circle)
+                        .appGlass(in: Circle(), interactive: true)
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -225,7 +225,7 @@ struct RecapStoryView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .appGlass(in: Capsule(), interactive: true)
             }
             .buttonStyle(.plain)
             if let shareImage {

@@ -80,7 +80,7 @@ extension View {
 
     /// Records a row's frame for the drag selection.
     func trackRowFrame(_ selection: SongSelection, index: Int) -> some View {
-        onGeometryChange(for: CGRect.self) { $0.frame(in: .named("songList")) } action: {
+        trackGeometry(for: CGRect.self) { $0.frame(in: .named("songList")) } action: {
             selection.rowFrames[index] = $0
         }
     }

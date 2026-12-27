@@ -90,8 +90,19 @@ inject_plist_string() {
         || /usr/libexec/PlistBuddy -c "Set :$key string $value" "$plist" 2>/dev/null || true
 }
 
-APPLICATION_NAME=Cadence
+APP_VARIANT="${APP_VARIANT:-modern}"
 PROJECT_NAME=Trop
+if [ "$APP_VARIANT" = "classic" ]; then
+    SCHEME_NAME=CadenceClassic
+    APPLICATION_NAME=CadenceClassic
+    ENTITLEMENTS_PATH="$WORKING_LOCATION/Classic/Resources/Classic.entitlements"
+    IPA_PREFIX="Cadence-Classic"
+else
+    SCHEME_NAME=Trop
+    APPLICATION_NAME=Cadence
+    ENTITLEMENTS_PATH="$WORKING_LOCATION/Trop/Trop.entitlements"
+    IPA_PREFIX="Cadence"
+fi
 # MPVKit and FFmpegKit both ship ffmpeg libraries whose framework names differ
 # only by case (Libavcodec.framework vs libavcodec.framework). On the default
 # case-INSENSITIVE macOS volume those collapse into one directory and the wrong
@@ -118,7 +129,7 @@ OUTPUT_APP_PATH="$STAGE_DIR/$APPLICATION_NAME.app"
 PAYLOAD_DIR="$STAGE_DIR/Payload"
 # Named after the app version, e.g. Cadence-2.0.ipa.
 MARKETING_VERSION="${MARKETING_VERSION:-$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' "$WORKING_LOCATION/Trop.xcodeproj/project.pbxproj" | head -1)}"
-IPA_PATH="$BUILD_DIR/Cadence-$MARKETING_VERSION.ipa"
+IPA_PATH="$BUILD_DIR/$IPA_PREFIX-$MARKETING_VERSION.ipa"
 FFMPEG_KIT_DIR="$BUILD_DIR/ffmpeg-kit-next"
 FFMPEG_KIT_XCF="$WORKING_LOCATION/Vendor/ffmpeg-kit-xcframeworks"
 # v8.1.x tags are Nix-only (no ios.sh). v9.0.0+ ships the classic ios.sh entrypoint.
@@ -236,7 +247,7 @@ fi
 # shellcheck disable=SC2086
 # Empty arrays + `set -u` explode on macOS bash 3.2; expand only when populated.
 xcodebuild -project "$WORKING_LOCATION/$PROJECT_NAME.xcodeproj" \
-    -scheme "$PROJECT_NAME" \
+    -scheme "$SCHEME_NAME" \
     -configuration Release \
     -derivedDataPath "$DERIVED_DATA_PATH" \
     -destination 'generic/platform=iOS' \
@@ -286,7 +297,7 @@ sign_with_entitlements() {
     if [ -d "$share" ]; then
         codesign -f -s - "$share" || return 1
     fi
-    codesign -f -s - --entitlements "$WORKING_LOCATION/Trop/Trop.entitlements" "$app"
+    codesign -f -s - --entitlements "$ENTITLEMENTS_PATH" "$app"
 }
 if ! sign_with_entitlements; then
     echo "Warning: ad-hoc signing failed; widgets will show their placeholder after sideloading."

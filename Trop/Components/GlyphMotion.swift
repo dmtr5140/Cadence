@@ -285,8 +285,14 @@ struct MorphingGlyph: View {
     let systemName: String
 
     var body: some View {
-        Image(systemName: systemName)
-            .contentTransition(.symbolEffect(.replace.magic(fallback: .replace)))
-            .animation(.snappy, value: systemName)
+        if #available(iOS 18, *) {
+            Image(systemName: systemName)
+                .contentTransition(.symbolEffect(.replace.magic(fallback: .replace)))
+                .animation(.snappy, value: systemName)
+        } else {
+            Image(systemName: systemName)
+                .contentTransition(.symbolEffect(.replace))
+                .animation(.snappy, value: systemName)
+        }
     }
 }

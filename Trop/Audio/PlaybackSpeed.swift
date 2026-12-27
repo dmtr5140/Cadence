@@ -142,7 +142,7 @@ struct PlaybackSpeedDial: View {
         }
         .foregroundStyle(.white)
         .padding(.vertical, 10)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .appGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .environment(\.colorScheme, .dark)
         .sensoryFeedback(.impact(weight: .light), trigger: hapticCount)
     }

@@ -61,7 +61,7 @@ struct RadioBloomOverlay: View {
             if let badge { badgeView(badge) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin = $0 }
+        .trackGeometry(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin = $0 }
         .allowsHitTesting(false)
         .onChange(of: event.id) { _, _ in
             run?.cancel()

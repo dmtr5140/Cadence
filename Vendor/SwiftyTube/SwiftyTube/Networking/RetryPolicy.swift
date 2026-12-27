@@ -7,14 +7,29 @@
 
 import Foundation
 
-/// Exponential backoff with jitter. First retry waits `baseDelay`.
+/// Exponential backoff with jitter. First retry waits `baseDelaySeconds`.
 public struct RetryPolicy: Sendable {
     public var maxAttempts: Int
-    public var baseDelay: Duration
+    public var baseDelaySeconds: TimeInterval
     public var factor: Double
-    public var maxDelay: Duration
-    public var jitter: Duration
+    public var maxDelaySeconds: TimeInterval
+    public var jitterSeconds: TimeInterval
 
+    public init(
+        maxAttempts: Int,
+        baseDelaySeconds: TimeInterval,
+        factor: Double,
+        maxDelaySeconds: TimeInterval,
+        jitterSeconds: TimeInterval
+    ) {
+        self.maxAttempts = maxAttempts
+        self.baseDelaySeconds = baseDelaySeconds
+        self.factor = factor
+        self.maxDelaySeconds = maxDelaySeconds
+        self.jitterSeconds = jitterSeconds
+    }
+
+    @available(iOS 16.0, macOS 13.0, *)
     public init(
         maxAttempts: Int,
         baseDelay: Duration,
@@ -23,32 +38,40 @@ public struct RetryPolicy: Sendable {
         jitter: Duration
     ) {
         self.maxAttempts = maxAttempts
-        self.baseDelay = baseDelay
+        self.baseDelaySeconds = Self.seconds(from: baseDelay)
         self.factor = factor
-        self.maxDelay = maxDelay
-        self.jitter = jitter
+        self.maxDelaySeconds = Self.seconds(from: maxDelay)
+        self.jitterSeconds = Self.seconds(from: jitter)
     }
 
     public static let innerTube = RetryPolicy(
         maxAttempts: 3,
-        baseDelay: .milliseconds(500),
+        baseDelaySeconds: 0.5,
         factor: 2,
-        maxDelay: .seconds(30),
-        jitter: .milliseconds(200)
+        maxDelaySeconds: 30,
+        jitterSeconds: 0.2
     )
 
     public static let singleAttempt = RetryPolicy(
         maxAttempts: 1,
-        baseDelay: .milliseconds(0),
+        baseDelaySeconds: 0,
         factor: 1,
-        maxDelay: .milliseconds(0),
-        jitter: .milliseconds(0)
+        maxDelaySeconds: 0,
+        jitterSeconds: 0
     )
 
+    @available(iOS 16.0, macOS 13.0, *)
     public func delay(for attempt: Int) -> Duration {
-        let exponential = baseDelay * pow(factor, Double(max(attempt, 0)))
-        let capped = min(exponential, maxDelay)
-        return capped + .milliseconds(Int.random(in: 0 ... jitterMilliseconds))
+        let totalMs = Int((delaySeconds(for: attempt) * 1000).rounded())
+        return .milliseconds(totalMs)
+    }
+
+    public func delaySeconds(for attempt: Int) -> TimeInterval {
+        let exponential = baseDelaySeconds * pow(factor, Double(max(attempt, 0)))
+        let capped = min(exponential, maxDelaySeconds)
+        let maxJitterMs = max(0, Int((jitterSeconds * 1000).rounded()))
+        let jitterOffset = maxJitterMs > 0 ? Double(Int.random(in: 0 ... maxJitterMs)) / 1000 : 0
+        return capped + jitterOffset
     }
 
     public func run<T>(
@@ -64,15 +87,17 @@ public struct RetryPolicy: Sendable {
                 lastError = error
                 guard attempt < maxAttempts - 1, isRetryable(error) else { break }
                 onRetry?(attempt, error)
-                try? await Task.sleep(for: delay(for: attempt))
+                let nanoseconds = UInt64(max(0, delaySeconds(for: attempt)) * 1_000_000_000)
+                try? await Task.sleep(nanoseconds: nanoseconds)
             }
         }
         throw lastError ?? RetryError.exhausted
     }
 
-    private var jitterMilliseconds: Int {
-        let parts = jitter.components
-        return Int(parts.seconds) * 1000 + Int(parts.attoseconds / 1_000_000_000_000_000)
+    @available(iOS 16.0, macOS 13.0, *)
+    private static func seconds(from duration: Duration) -> TimeInterval {
+        let parts = duration.components
+        return TimeInterval(parts.seconds) + TimeInterval(parts.attoseconds) / 1_000_000_000_000_000_000
     }
 }
 

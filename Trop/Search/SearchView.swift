@@ -62,7 +62,7 @@ struct SearchView: View {
             }
         }
         .searchable(text: $searchModel.fieldText, isPresented: $isSearching, prompt: SearchViewModel.placeholder)
-        .searchFocused($fieldFocused)
+        .modifier(SearchFocusedModifier(isFocused: $fieldFocused))
         .autocorrectionDisabled()
         .onSubmit(of: .search) { searchModel.submit() }
         .onChange(of: isSearching) { _, searching in
@@ -101,6 +101,18 @@ struct SearchView: View {
             try? await Task.sleep(for: Self.activationDelay)
             isSearching = true
             searchModel.submit(query)
+        }
+    }
+}
+
+private struct SearchFocusedModifier: ViewModifier {
+    var isFocused: FocusState<Bool>.Binding
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.searchFocused(isFocused)
+        } else {
+            content
         }
     }
 }

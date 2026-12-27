@@ -613,7 +613,7 @@ private struct SleepTimerSheet: View {
         .padding(.top, 16)
         .padding(.bottom, 20)
         .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self) { proxy in
+        .trackGeometry(for: CGFloat.self) { proxy in
             proxy.size.height
         } action: { height in
             contentHeight = height

@@ -25,19 +25,23 @@ struct MiniPlayerInlineOnScrollModifier: ViewModifier {
     private let compactThreshold: CGFloat = 1
 
     func body(content: Content) -> some View {
-        content
-            .onScrollGeometryChange(
-                for: CGFloat.self,
-                of: { $0.contentOffset.y },
-                action: { oldOffset, newOffset in
-                    if newOffset > oldOffset, newOffset > compactThreshold {
-                        guard !scrollState.isInline else { return }
-                        scrollState.isInline = true
-                    } else if newOffset < oldOffset {
-                        guard scrollState.isInline else { return }
-                        scrollState.isInline = false
+        if #available(iOS 18, *) {
+            content
+                .onScrollGeometryChange(
+                    for: CGFloat.self,
+                    of: { $0.contentOffset.y },
+                    action: { oldOffset, newOffset in
+                        if newOffset > oldOffset, newOffset > compactThreshold {
+                            guard !scrollState.isInline else { return }
+                            scrollState.isInline = true
+                        } else if newOffset < oldOffset {
+                            guard scrollState.isInline else { return }
+                            scrollState.isInline = false
+                        }
                     }
-                }
-            )
+                )
+        } else {
+            content
+        }
     }
 }

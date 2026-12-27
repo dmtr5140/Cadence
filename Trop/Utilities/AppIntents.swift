@@ -84,11 +84,30 @@ struct PlayMusicIntent: AudioPlaybackIntent {
     }
 }
 
-/// "Search in Cadence", or "Search Cadence for …": opens the Search tab
-/// with the results. The system search schema lets Siri and Spotlight pass
-/// the words spoken after "for" as the search term.
+/// "Search in Cadence": opens the Search tab on all iOS 17+ devices.
+struct SearchMusicIntent: AppIntent {
+    static var title: LocalizedStringResource = "Search"
+    static var description = IntentDescription("Opens Search in Cadence.")
+    static var openAppWhenRun = true
+
+    @Parameter(title: "Search term")
+    var query: String?
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let router = AppRouter.shared
+        router.collapsePlayer()
+        router.selectedTabIndex = 3
+        router.searchPath = NavigationPath()
+        router.pendingSearchQuery = query
+        return .result()
+    }
+}
+
+/// System search schema for Siri and Spotlight on iOS 18+.
+@available(iOS 18, *)
 @AppIntent(schema: .system.search)
-struct SearchMusicIntent: ShowInAppSearchResultsIntent {
+struct SystemSearchMusicIntent: ShowInAppSearchResultsIntent {
     static var searchScopes: [StringSearchScope] = [.general]
     var criteria: StringSearchCriteria
 

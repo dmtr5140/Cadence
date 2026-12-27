@@ -112,7 +112,7 @@ struct MoodCard: View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         ZStack(alignment: .bottomLeading) {
             LinearGradient(
-                colors: [color, color.mix(with: .black, by: 0.3)],
+                colors: [color, color.blended(with: .black, by: 0.3)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )

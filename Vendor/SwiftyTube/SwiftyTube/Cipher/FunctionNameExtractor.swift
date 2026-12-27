@@ -70,13 +70,16 @@ public actor FunctionNameExtractor {
     /// Extracts the signature timestamp from player.js.
     public func extractSignatureTimestamp(from playerJs: String) -> Int? {
         let patterns = [
-            #/signatureTimestamp["':\s]+(\d+)/#,
-            #/signatureTimestamp["']\s*:\s*(\d+)/#
+            "signatureTimestamp[\"':\\s]+(\\d+)",
+            "signatureTimestamp[\"']\\s*:\\s*(\\d+)"
         ]
+        let range = NSRange(playerJs.startIndex..<playerJs.endIndex, in: playerJs)
         for pattern in patterns {
-            if let match = playerJs.firstMatch(of: pattern) {
-                return Int(match.1)
-            }
+            guard let regex = try? NSRegularExpression(pattern: pattern),
+                  let match = regex.firstMatch(in: playerJs, range: range),
+                  match.numberOfRanges > 1,
+                  let capture = Range(match.range(at: 1), in: playerJs) else { continue }
+            return Int(playerJs[capture])
         }
         return nil
     }

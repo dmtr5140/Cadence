@@ -16,7 +16,7 @@ struct TurntableWidget: Widget {
                 .widgetURL(WidgetLink.player)
                 .containerBackground(for: .widget) {
                     LinearGradient(
-                        colors: [(entry.value?.tintColor ?? .purple).mix(with: .black, by: 0.35), .black],
+                        colors: [widgetEdgeColor(entry.value?.tintColor ?? .purple), .black],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
@@ -25,6 +25,13 @@ struct TurntableWidget: Widget {
         .configurationDisplayName("Turntable")
         .description("The song playing in Cadence, with its controls.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+    }
+
+    private func widgetEdgeColor(_ base: Color) -> Color {
+        if #available(iOS 18, *) {
+            return base.mix(with: .black, by: 0.35)
+        }
+        return base.opacity(0.65)
     }
 }
 

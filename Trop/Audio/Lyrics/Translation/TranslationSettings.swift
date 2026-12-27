@@ -17,6 +17,11 @@ enum TranslationEngine: String, CaseIterable, Identifiable {
     case anthropic
     case custom
 
+    static var availableCases: [TranslationEngine] {
+        if #available(iOS 18, *) { return allCases }
+        return allCases.filter { $0 != .apple }
+    }
+
     var id: String { rawValue }
 
     var title: String {
@@ -96,7 +101,14 @@ enum TranslationSettings {
     ]
 
     static var engine: TranslationEngine {
-        get { TranslationEngine(rawValue: UserDefaults.standard.string(forKey: engineKey) ?? "") ?? .apple }
+        get {
+            let stored = TranslationEngine(rawValue: UserDefaults.standard.string(forKey: engineKey) ?? "")
+            if #available(iOS 18, *) {
+                return stored ?? .apple
+            }
+            if let stored, stored != .apple { return stored }
+            return .openRouter
+        }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: engineKey) }
     }
 

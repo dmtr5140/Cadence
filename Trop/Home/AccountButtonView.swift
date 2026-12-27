@@ -19,7 +19,7 @@ struct AccountButtonView: View {
                 .frame(width: 28, height: 28)
                 .clipShape(Circle())
                 .frame(width: 36, height: 36)
-                .glassEffect(.regular.interactive(), in: .circle)
+                .appGlass(in: Circle(), interactive: true)
                 .contentShape(Circle())
                 .overlay(alignment: .topTrailing) {
                     if updater.hasUpdate {

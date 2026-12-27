@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Reject vertical motion before recognition so the player zoom can dismiss.
+@available(iOS 18, *)
 struct PlayerTrackSwipeGesture: UIGestureRecognizerRepresentable {
     var isEnabled: Bool
     var onChanged: (CGFloat) -> Void
@@ -50,6 +51,34 @@ struct PlayerTrackSwipeGesture: UIGestureRecognizerRepresentable {
             // Only a clearly sideways swipe changes track; anything steeper
             // than ~27° is left to the pull-down dismiss.
             return abs(velocity.x) > 2 * abs(velocity.y)
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func playerTrackSwipeGesture(
+        isEnabled: Bool,
+        onChanged: @escaping (CGFloat) -> Void,
+        onEnded: @escaping (_ predictedEnd: CGFloat) -> Void
+    ) -> some View {
+        if #available(iOS 18, *) {
+            gesture(PlayerTrackSwipeGesture(isEnabled: isEnabled, onChanged: onChanged, onEnded: onEnded))
+        } else {
+            gesture(
+                DragGesture(minimumDistance: 16, coordinateSpace: .global)
+                    .onChanged { value in
+                        guard isEnabled, abs(value.translation.width) > 2 * abs(value.translation.height) else { return }
+                        onChanged(value.translation.width)
+                    }
+                    .onEnded { value in
+                        guard isEnabled, abs(value.translation.width) > 2 * abs(value.translation.height) else {
+                            onEnded(0)
+                            return
+                        }
+                        onEnded(value.predictedEndTranslation.width)
+                    }
+            )
         }
     }
 }

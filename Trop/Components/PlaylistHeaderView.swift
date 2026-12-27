@@ -208,13 +208,17 @@ private struct DetailBarTitle: ViewModifier {
     @State private var isHeaderScrolledAway = false
 
     func body(content: Content) -> some View {
-        content
-            .onScrollGeometryChange(for: Bool.self) { geometry in
-                geometry.contentOffset.y + geometry.contentInsets.top > DesignTokens.artLarge
-            } action: { _, isScrolledAway in
-                isHeaderScrolledAway = isScrolledAway
-            }
-            .navigationTitle(pinnedTitle ?? (isHeaderScrolledAway ? title : ""))
+        if #available(iOS 18, *) {
+            content
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.contentInsets.top > DesignTokens.artLarge
+                } action: { _, isScrolledAway in
+                    isHeaderScrolledAway = isScrolledAway
+                }
+                .navigationTitle(pinnedTitle ?? (isHeaderScrolledAway ? title : ""))
+        } else {
+            content.navigationTitle(pinnedTitle ?? title)
+        }
     }
 }
 

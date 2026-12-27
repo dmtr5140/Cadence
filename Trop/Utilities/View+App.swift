@@ -47,6 +47,28 @@ extension View {
         presentationDetents(detents)
             .presentationDragIndicator(.visible)
     }
+
+    /// Uses Liquid Glass on iOS 26+ and falls back to frosted material on iOS 17-25.
+    @ViewBuilder
+    func appGlass<S: InsettableShape>(in shape: S, interactive: Bool = false) -> some View {
+        if #available(iOS 26, *) {
+            glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+        } else {
+            background(.ultraThinMaterial, in: shape)
+                .overlay {
+                    shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 0.75)
+                }
+        }
+    }
+
+    /// Tracks geometry values via `onGeometryChange` on iOS 18+ and `GeometryReader` on iOS 17.
+    func trackGeometry<Value: Equatable>(
+        for type: Value.Type,
+        of transform: @escaping @Sendable (GeometryProxy) -> Value,
+        action: @escaping (Value) -> Void
+    ) -> some View {
+        modifier(GeometryTrackerModifier(transform: transform, action: action))
+    }
 }
 
 extension EnvironmentValues {
@@ -84,7 +106,7 @@ private struct CoverZoomSource: ViewModifier {
     @Environment(\.coverZoomNamespace) private var namespace
 
     func body(content: Content) -> some View {
-        if let namespace, let route, route.zoomsFromCover {
+        if #available(iOS 18, *), let namespace, let route, route.zoomsFromCover {
             content.matchedTransitionSource(id: route, in: namespace)
         } else {
             content
@@ -97,10 +119,34 @@ private struct CoverZoomDestination: ViewModifier {
     @Environment(\.coverZoomNamespace) private var namespace
 
     func body(content: Content) -> some View {
-        if let namespace, route.zoomsFromCover {
+        if #available(iOS 18, *), let namespace, route.zoomsFromCover {
             content.navigationTransition(.zoom(sourceID: route, in: namespace))
         } else {
             content
+        }
+    }
+}
+
+private struct GeometryTrackerModifier<Value: Equatable>: ViewModifier {
+    let transform: @Sendable (GeometryProxy) -> Value
+    let action: (Value) -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.onGeometryChange(for: Value.self, of: transform) { _, newValue in
+                action(newValue)
+            }
+        } else {
+            content.background {
+                GeometryReader { proxy in
+                    let value = transform(proxy)
+                    Color.clear
+                        .onAppear { action(value) }
+                        .onChange(of: value) { _, newValue in
+                            action(newValue)
+                        }
+                }
+            }
         }
     }
 }

@@ -104,7 +104,7 @@ struct ShareCardContent {
     func palette(_ index: Int) -> [Color] {
         var base = colors.isEmpty ? [Color(red: 0.23, green: 0.16, blue: 0.42), Color(red: 1, green: 0.54, blue: 0.36)] : colors
         while base.count < 3 {
-            base.append(base[base.count - 1].mix(with: .white, by: 0.35))
+            base.append(base[base.count - 1].blended(with: .white, by: 0.35))
         }
         let three = Array(base.prefix(3))
         let shift = index % 3
@@ -507,7 +507,7 @@ private struct ShareCardFrameView: View {
                 Spacer(minLength: 0)
             }
             .padding(10)
-            .background(colors[2].mix(with: .white, by: 0.55), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(colors[2].blended(with: .white, by: 0.55), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
             HStack(spacing: 44) {
                 ForEach(0..<2, id: \.self) { _ in
@@ -682,7 +682,7 @@ private struct ShareCardLinesView: View {
                 .minimumScaleFactor(0.6)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
-                .background(isEven ? Color.white : colors[2].mix(with: .white, by: 0.6), in: shape)
+                .background(isEven ? Color.white : colors[2].blended(with: .white, by: 0.6), in: shape)
                 .frame(maxWidth: .infinity, alignment: isEven ? .leading : .trailing)
         }
     }

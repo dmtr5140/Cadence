@@ -111,7 +111,7 @@ struct FullscreenCoverOverlay<Cover: View>: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: Circle())
+            .appGlass(in: Circle(), interactive: true)
             .accessibilityLabel(np.isPlaying ? "Pause" : "Play")
             .padding(24)
             .opacity(hasLanded ? 1 : 0)

@@ -32,7 +32,7 @@ struct LyricsView: View {
     @State private var romanizedLines: [String?] = []
     /// On-device translations, per line, filled by the 文A button.
     @State private var aiTranslations: [UUID: String] = [:]
-    @State private var translationConfig: TranslationSession.Configuration?
+    @State private var appleTranslationTrigger = 0
     @State private var isTranslating = false
     @State private var translationFailed = false
     /// The search-for-lyrics sheet opened by the magnifier.
@@ -98,9 +98,14 @@ struct LyricsView: View {
             cascadeTrigger += 1
         }
         .task(id: np.videoId) { await loadLyrics() }
-        .translationTask(translationConfig) { session in
-            await translateAll(with: session)
-        }
+        .modifier(AppleTranslationSupport(
+            trigger: appleTranslationTrigger,
+            videoId: np.videoId ?? "",
+            lines: lines,
+            aiTranslations: $aiTranslations,
+            isTranslating: $isTranslating,
+            translationFailed: $translationFailed
+        ))
         .onChange(of: lines.count) { _, _ in
             // A cached translation costs nothing, so show it without a tap.
             if aiTranslations.isEmpty,
@@ -200,13 +205,14 @@ struct LyricsView: View {
             aiTranslations = cached
             return
         }
-        // Apple's engine is driven by the Translation framework, which needs a
-        // configuration and a session; every other engine is one HTTP call.
+        // Apple's engine is driven by the Translation framework (iOS 18+), which
+        // needs a configuration and a session; every other engine is one HTTP call.
         if TranslationSettings.engine == .apple {
-            translationConfig = TranslationSession.Configuration(
-                source: nil,
-                target: LyricsTranslation.targetLanguage
-            )
+            if #available(iOS 18, *) {
+                appleTranslationTrigger += 1
+            } else {
+                translationFailed = true
+            }
         } else {
             Task { await translateWithEngine() }
         }
@@ -238,47 +244,6 @@ struct LyricsView: View {
             guard !map.isEmpty else {
                 translationFailed = true
                 return
-            }
-            aiTranslations = map
-            LyricsTranslation.save(map, videoId: videoId, lines: lines)
-        } catch {
-            translationFailed = true
-        }
-    }
-
-    @MainActor
-    private func translateAll(with session: TranslationSession) async {
-        let videoId = np.videoId ?? ""
-        let pairs = lines.enumerated().compactMap { index, line -> (Int, String)? in
-            let text = line.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty else { return nil }
-            return (index, text)
-        }
-        guard !pairs.isEmpty else { return }
-
-        if let cached = LyricsTranslation.cached(videoId: videoId, lines: lines) {
-            aiTranslations = cached
-            return
-        }
-
-        isTranslating = true
-        translationFailed = false
-        defer { isTranslating = false }
-
-        let requests = pairs.map {
-            TranslationSession.Request(sourceText: $0.1, clientIdentifier: String($0.0))
-        }
-
-        do {
-            let responses = try await session.translations(from: requests)
-            var map: [UUID: String] = [:]
-            for response in responses {
-                guard let identifier = response.clientIdentifier,
-                      let index = Int(identifier),
-                      lines.indices.contains(index) else { continue }
-                let text = response.targetText.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !text.isEmpty else { continue }
-                map[lines[index].id] = text
             }
             aiTranslations = map
             LyricsTranslation.save(map, videoId: videoId, lines: lines)
@@ -401,12 +366,10 @@ struct LyricsView: View {
                                 .frame(height: 64)
                         }
                     }
-                    .onScrollPhaseChange { _, newPhase in
-                        if newPhase == .tracking || newPhase == .interacting {
-                            pauseAutoScroll()
-                            onControlsVisibilityChange?(false)
-                        }
-                    }
+                    .modifier(LyricsScrollDragTracker(onDrag: {
+                        pauseAutoScroll()
+                        onControlsVisibilityChange?(false)
+                    }))
                     .onTapGesture {
                         onControlsVisibilityChange?(true)
                     }
@@ -580,7 +543,7 @@ struct LyricsView: View {
         }()
         // From three lines above the current one down, about the visible window.
         let cascadeDelay = Double(min(max(index - activeIndex + 3, 0), 9)) * 0.08
-        let wag = index.isMultiple(of: 2) ? 3 : -3
+        let wag: Double = index.isMultiple(of: 2) ? 3 : -3
 
         return VStack(spacing: 0) {
             LyricsLineView(
@@ -784,7 +747,6 @@ struct LyricsView: View {
         romanizedLines = []
         aiTranslations = [:]
         translationFailed = false
-        translationConfig = nil
         activeIndex = 0
         hasPositionedInitialLyrics = false
         isAutoScrollEnabled = true
@@ -1079,5 +1041,115 @@ private struct LyricsLineView: View {
         )
         .shadow(color: .white.opacity(isActive ? 0.2 : 0), radius: 12)
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: isActive)
+    }
+}
+
+private struct AppleTranslationSupport: ViewModifier {
+    let trigger: Int
+    let videoId: String
+    let lines: [LyricLine]
+    @Binding var aiTranslations: [UUID: String]
+    @Binding var isTranslating: Bool
+    @Binding var translationFailed: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.modifier(AppleTranslationSessionModifier(
+                trigger: trigger,
+                videoId: videoId,
+                lines: lines,
+                aiTranslations: $aiTranslations,
+                isTranslating: $isTranslating,
+                translationFailed: $translationFailed
+            ))
+        } else {
+            content
+        }
+    }
+}
+
+@available(iOS 18, *)
+private struct AppleTranslationSessionModifier: ViewModifier {
+    let trigger: Int
+    let videoId: String
+    let lines: [LyricLine]
+    @Binding var aiTranslations: [UUID: String]
+    @Binding var isTranslating: Bool
+    @Binding var translationFailed: Bool
+
+    @State private var config: TranslationSession.Configuration?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: videoId) { _, _ in
+                config = nil
+            }
+            .onChange(of: trigger) { _, _ in
+                config = TranslationSession.Configuration(
+                    source: nil,
+                    target: LyricsTranslation.targetLanguage
+                )
+            }
+            .translationTask(config) { session in
+                await translateAll(with: session)
+            }
+    }
+
+    @MainActor
+    private func translateAll(with session: TranslationSession) async {
+        let pairs = lines.enumerated().compactMap { index, line -> (Int, String)? in
+            let text = line.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { return nil }
+            return (index, text)
+        }
+        guard !pairs.isEmpty else { return }
+
+        if let cached = LyricsTranslation.cached(videoId: videoId, lines: lines) {
+            aiTranslations = cached
+            return
+        }
+
+        isTranslating = true
+        translationFailed = false
+        defer { isTranslating = false }
+
+        let requests = pairs.map {
+            TranslationSession.Request(sourceText: $0.1, clientIdentifier: String($0.0))
+        }
+
+        do {
+            let responses = try await session.translations(from: requests)
+            var map: [UUID: String] = [:]
+            for response in responses {
+                guard let identifier = response.clientIdentifier,
+                      let index = Int(identifier),
+                      lines.indices.contains(index) else { continue }
+                let text = response.targetText.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !text.isEmpty else { continue }
+                map[lines[index].id] = text
+            }
+            aiTranslations = map
+            LyricsTranslation.save(map, videoId: videoId, lines: lines)
+        } catch {
+            translationFailed = true
+        }
+    }
+}
+
+private struct LyricsScrollDragTracker: ViewModifier {
+    let onDrag: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.onScrollPhaseChange { _, newPhase in
+                if newPhase == .tracking || newPhase == .interacting {
+                    onDrag()
+                }
+            }
+        } else {
+            content.simultaneousGesture(
+                DragGesture(minimumDistance: 10).onChanged { _ in onDrag() }
+            )
+        }
     }
 }

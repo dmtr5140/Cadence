@@ -1076,7 +1076,7 @@ private struct PlaylistPeopleChip: View {
         .padding(.leading, 4)
         .padding(.trailing, 10)
         .padding(.vertical, 4)
-        .glassEffect(.regular, in: Capsule())
+        .appGlass(in: Capsule())
     }
 
     /// The facepile URL for the person at `index` when the facepile lists

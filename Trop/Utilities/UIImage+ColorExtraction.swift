@@ -21,7 +21,33 @@ extension Color {
         let luminance = 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
         guard luminance > maxLuminance else { return self }
         // Mixing with black scales each channel, and luminance follows about the 2.2 power of that.
-        return mix(with: .black, by: 1 - pow(maxLuminance / luminance, 1 / 2.2))
+        return blended(with: .black, by: 1 - pow(maxLuminance / luminance, 1 / 2.2))
+    }
+
+    /// Cross-version color blend matching `Color.mix(with:by:)` on iOS 18+.
+    func blended(with other: Color, by fraction: Double) -> Color {
+        if #available(iOS 18, *) {
+            return mix(with: other, by: fraction)
+        }
+        let t = min(max(fraction, 0), 1)
+        var r1: CGFloat = 0
+        var g1: CGFloat = 0
+        var b1: CGFloat = 0
+        var a1: CGFloat = 0
+        var r2: CGFloat = 0
+        var g2: CGFloat = 0
+        var b2: CGFloat = 0
+        var a2: CGFloat = 0
+        guard UIColor(self).getRed(&r1, green: &g1, blue: &b1, alpha: &a1),
+              UIColor(other).getRed(&r2, green: &g2, blue: &b2, alpha: &a2) else {
+            return self
+        }
+        return Color(
+            red: r1 + (r2 - r1) * t,
+            green: g1 + (g2 - g1) * t,
+            blue: b1 + (b2 - b1) * t,
+            opacity: a1 + (a2 - a1) * t
+        )
     }
 }
 

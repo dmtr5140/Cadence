@@ -15,7 +15,7 @@ private struct OpensPageBadge: ViewModifier {
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(.primary)
                 .frame(width: 24, height: 24)
-                .glassEffect(.regular, in: Circle())
+                .appGlass(in: Circle())
                 .padding(6)
                 .accessibilityHidden(true)
         }

@@ -16,6 +16,28 @@ struct ContentView: View {
     @State private var scrollState = MiniPlayerScrollState()
 
     var body: some View {
+        rootTabs
+            .background { CanvasPreloadObserver() }
+            .onAppear { QuickAction.performPending() }
+            .onChange(of: router.playerCollapseToken) { collapsePlayer() }
+            .onChange(of: router.playerExpandToken) { expandPlayer() }
+            .onChange(of: nowPlaying.isBarPresented) { _, presented in
+                if !presented { collapsePlayer() }
+            }
+            .simultaneousGesture(backSwipeGesture)
+    }
+
+    @ViewBuilder
+    private var rootTabs: some View {
+        if #available(iOS 26.1, *) {
+            modernTabView
+        } else {
+            legacyTabView
+        }
+    }
+
+    @available(iOS 26.1, *)
+    private var modernTabView: some View {
         TabView(selection: tabSelection) {
             // Right-to-left puts the first tab on the right, so the left-handed layout
             // declares them in reverse: on screen they stay Home, Library, Explore.
@@ -40,52 +62,99 @@ struct ContentView: View {
         // Selecting the Search tab activates search (keyboard up); Cancel
         // deactivates it and goes back to the previously selected tab.
         .tabViewSearchActivation(.searchTabSelection)
-            .tabViewBottomAccessory(isEnabled: nowPlaying.isBarPresented) {
-                MiniPlayerBarView(onExpand: expandPlayer, isTransitioning: isExpanded)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .matchedTransitionSource(id: "nowPlaying", in: playerTransition) { source in
-                        source.clipShape(RoundedRectangle(cornerRadius: 24))
-                    }
-            }
-            .background {
-                backgroundLayer
-            }
-            .environment(scrollState)
-            .accessibilityHidden(isExpanded)
-            .fullScreenCover(isPresented: $isExpanded) {
-                GeometryReader { proxy in
-                    FullPlayerView(
-                        onCollapse: collapsePlayer,
-                        artworkTopInset: proxy.safeAreaInsets.top
-                    )
+        .tabViewBottomAccessory(isEnabled: nowPlaying.isBarPresented) {
+            MiniPlayerBarView(onExpand: expandPlayer, isTransitioning: isExpanded)
+                .environment(\.layoutDirection, .leftToRight)
+                .matchedTransitionSource(id: "nowPlaying", in: playerTransition) { source in
+                    source.clipShape(RoundedRectangle(cornerRadius: 24))
                 }
-                .navigationTransition(.zoom(sourceID: "nowPlaying", in: playerTransition))
-                .presentationBackground(.clear)
-                .environment(scrollState)
-                .accessibilityAction(.escape, collapsePlayer)
-            }
-        .background { CanvasPreloadObserver() }
-        .onAppear { QuickAction.performPending() }
-        .onChange(of: router.playerCollapseToken) { collapsePlayer() }
-        .onChange(of: router.playerExpandToken) { expandPlayer() }
-        .onChange(of: nowPlaying.isBarPresented) { _, presented in
-            if !presented { collapsePlayer() }
         }
-        .simultaneousGesture(backSwipeGesture)
+        .background {
+            backgroundLayer
+        }
+        .environment(scrollState)
+        .accessibilityHidden(isExpanded)
+        .fullScreenCover(isPresented: $isExpanded) {
+            GeometryReader { proxy in
+                FullPlayerView(
+                    onCollapse: collapsePlayer,
+                    artworkTopInset: proxy.safeAreaInsets.top
+                )
+            }
+            .navigationTransition(.zoom(sourceID: "nowPlaying", in: playerTransition))
+            .presentationBackground(.clear)
+            .environment(scrollState)
+            .accessibilityAction(.escape, collapsePlayer)
+        }
     }
 
+    private var legacyTabView: some View {
+        TabView(selection: tabSelection) {
+            if settings.leftHandedTabBar {
+                legacyTab(title: "Explore", icon: "flame", tag: 2) { ExploreView() }
+                legacyTab(title: "Library", icon: "music.note.square.stack", tag: 1) { LibraryView() }
+                legacyTab(title: "Home", icon: "house.fill", tag: 0) { HomeScreenView() }
+            } else {
+                legacyTab(title: "Home", icon: "house.fill", tag: 0) { HomeScreenView() }
+                legacyTab(title: "Library", icon: "music.note.square.stack", tag: 1) { LibraryView() }
+                legacyTab(title: "Explore", icon: "flame", tag: 2) { ExploreView() }
+            }
+
+            legacyTab(title: "Search", icon: "magnifyingglass", tag: 3) { SearchView() }
+        }
+        .environment(\.layoutDirection, settings.leftHandedTabBar ? .rightToLeft : .leftToRight)
+        .background { backgroundLayer }
+        .environment(scrollState)
+        .accessibilityHidden(isExpanded)
+        .fullScreenCover(isPresented: $isExpanded) {
+            GeometryReader { proxy in
+                FullPlayerView(
+                    onCollapse: collapsePlayer,
+                    artworkTopInset: proxy.safeAreaInsets.top
+                )
+            }
+            .presentationBackground(.clear)
+            .environment(scrollState)
+            .accessibilityAction(.escape, collapsePlayer)
+        }
+    }
+
+    private func legacyTab<Content: View>(
+        title: LocalizedStringKey,
+        icon: String,
+        tag: Int,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        content()
+            .environment(\.layoutDirection, .leftToRight)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if nowPlaying.isBarPresented {
+                    MiniPlayerBarView(onExpand: expandPlayer, isTransitioning: isExpanded)
+                        .environment(\.layoutDirection, .leftToRight)
+                        .appGlass(in: Capsule(), interactive: true)
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 8)
+                }
+            }
+            .tabItem { Label(title, systemImage: icon) }
+            .tag(tag)
+    }
+
+    @available(iOS 26.1, *)
     private var homeTab: some TabContent<Int> {
         Tab("Home", systemImage: "house.fill", value: 0) {
             HomeScreenView().environment(\.layoutDirection, .leftToRight)
         }
     }
 
+    @available(iOS 26.1, *)
     private var libraryTab: some TabContent<Int> {
         Tab("Library", systemImage: "music.note.square.stack", value: 1) {
             LibraryView().environment(\.layoutDirection, .leftToRight)
         }
     }
 
+    @available(iOS 26.1, *)
     private var exploreTab: some TabContent<Int> {
         Tab("Explore", systemImage: "flame", value: 2) {
             ExploreView().environment(\.layoutDirection, .leftToRight)

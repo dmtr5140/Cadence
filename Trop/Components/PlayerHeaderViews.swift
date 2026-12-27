@@ -189,7 +189,7 @@ struct PlayerLikeButton: View {
 
     @ViewBuilder
     private func animatedContent(_ run: LikeRun, time t: Double) -> some View {
-        let tint = run.tint.mix(with: activeColor, by: ease(clamp((t - (run.style.duration - 0.3)) / 0.3)))
+        let tint = run.tint.blended(with: activeColor, by: ease(clamp((t - (run.style.duration - 0.3)) / 0.3)))
         switch run.style {
         case .spin:
             let progress = clamp(t / 0.9)

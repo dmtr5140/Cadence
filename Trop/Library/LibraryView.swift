@@ -278,7 +278,7 @@ struct LibraryView: View {
             ZStack {
                 // A colour gradient and light from above.
                 LinearGradient(
-                    colors: [info.tint, info.tint.mix(with: .black, by: 0.3)],
+                    colors: [info.tint, info.tint.blended(with: .black, by: 0.3)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )

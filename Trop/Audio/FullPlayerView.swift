@@ -141,7 +141,11 @@ struct FullPlayerView: View {
     private func playerInteractive(_ geometry: GeometryProxy) -> some View {
         playerVisuals(geometry)
             .offset(y: pullDistance)
-            .gesture(pullToDismiss(height: geometry.size.height))
+            .playerDismissGesture(
+                isEnabled: !showQueue && !showsFullscreenCover,
+                onChanged: { distance in pullDistance = max(0, distance) },
+                onEnded: { distance, velocity in handlePullDismissEnded(distance: distance, velocity: velocity, height: geometry.size.height) }
+            )
             // Outside the pull offset; it is torn down with the player.
             .overlay { canvasStage(in: geometry.size) }
             .overlay { fullscreenCoverLayer }
@@ -174,7 +178,7 @@ struct FullPlayerView: View {
             reduceMotion ? .easeInOut(duration: 0.15) : .easeInOut(duration: 0.35),
             value: hasCanvas && canvasFrameReady
         )
-        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
+        .trackGeometry(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
         .overlay(alignment: .top) { sleepEndedOverlay(geometry) }
         .overlay { radioBloomLayer }
         .animation(
@@ -680,7 +684,7 @@ struct FullPlayerView: View {
                 replacesPlayButton: $karaokeReplacesPlay
             )
         }
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { controlsFrame.rect = $0 }
+        .trackGeometry(for: CGRect.self) { $0.frame(in: .global) } action: { controlsFrame.rect = $0 }
         .padding(.bottom, 8)
 
         PlayerVolumeSlider()
@@ -692,7 +696,7 @@ struct FullPlayerView: View {
             isRepeatOn: $np.isRepeatOn,
             showLyrics: $showLyrics
         )
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { secondaryFrame.rect = $0 }
+        .trackGeometry(for: CGRect.self) { $0.frame(in: .global) } action: { secondaryFrame.rect = $0 }
 
         Color.clear.frame(height: 8)
     }
@@ -720,7 +724,7 @@ struct FullPlayerView: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: 24))
-            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 24))
+            .appGlass(in: RoundedRectangle(cornerRadius: 24))
             .environment(\.colorScheme, .dark)
             .transition(reduceMotion ? .opacity : .scale(scale: 0.95).combined(with: .opacity))
             .accessibilityAction(.escape) { closePanelOrPlayer() }
@@ -893,25 +897,21 @@ struct FullPlayerView: View {
 
     // MARK: - Gestures
 
-    private func pullToDismiss(height: CGFloat) -> PlayerDismissGesture {
-        PlayerDismissGesture(isEnabled: !showQueue && !showsFullscreenCover) { distance in
-            pullDistance = max(0, distance)
-        } onEnded: { distance, velocity in
-            // In the lyrics a downward pull folds the words first, the way the
-            // player itself folds back into the library on the next one.
-            if showLyrics, distance > 60 || velocity > 700 {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
-                    pullDistance = 0
-                    showLyrics = false
-                }
-                return
+    private func handlePullDismissEnded(distance: CGFloat, velocity: CGFloat, height: CGFloat) {
+        // In the lyrics a downward pull folds the words first, the way the
+        // player itself folds back into the library on the next one.
+        if showLyrics, distance > 60 || velocity > 700 {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                pullDistance = 0
+                showLyrics = false
             }
-            // Far enough (a fifth of the screen) or a quick flick closes it.
-            if distance > height * 0.2 || (distance > 20 && velocity > 800) {
-                onCollapse()
-            } else {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { pullDistance = 0 }
-            }
+            return
+        }
+        // Far enough (a fifth of the screen) or a quick flick closes it.
+        if distance > height * 0.2 || (distance > 20 && velocity > 800) {
+            onCollapse()
+        } else {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { pullDistance = 0 }
         }
     }
 
@@ -926,26 +926,22 @@ struct FullPlayerView: View {
         TrackSwipe.commit(direction, pageWidth: width, offset: $artworkDragOffset, isCommitting: $isCommittingSwipe)
     }
 
-    /// The cover follows the finger, like the mini player's pages, and the
-    /// neighbour's cover slides in from the edge.
-    private func playerSwipe(pageWidth: CGFloat) -> PlayerTrackSwipeGesture {
-        PlayerTrackSwipeGesture(
-            isEnabled: !showQueue && !showLyrics && settings.artworkSwipeNavigation
-        ) { translation in
-            guard !isCommittingSwipe else { return }
-            // No song on that side: the cover stretches a little and springs back.
-            let hasNeighbour = translation < 0 ? np.hasNext : np.hasPrevious
-            artworkDragOffset = hasNeighbour ? translation : translation / 4
-        } onEnded: { predictedEnd in
-            guard !isCommittingSwipe else { return }
-            // Held past the threshold, or flicked hard enough to coast past it.
-            if predictedEnd <= -pageWidth * TrackSwipe.commitFraction, np.hasNext {
-                TrackSwipe.commit(.next, pageWidth: pageWidth, offset: $artworkDragOffset, isCommitting: $isCommittingSwipe)
-            } else if predictedEnd >= pageWidth * TrackSwipe.commitFraction, np.hasPrevious {
-                TrackSwipe.commit(.previous, pageWidth: pageWidth, offset: $artworkDragOffset, isCommitting: $isCommittingSwipe)
-            } else {
-                withAnimation(TrackSwipe.springBack) { artworkDragOffset = 0 }
-            }
+    private func handleTrackSwipeChanged(_ translation: CGFloat) {
+        guard !isCommittingSwipe else { return }
+        // No song on that side: the cover stretches a little and springs back.
+        let hasNeighbour = translation < 0 ? np.hasNext : np.hasPrevious
+        artworkDragOffset = hasNeighbour ? translation : translation / 4
+    }
+
+    private func handleTrackSwipeEnded(_ predictedEnd: CGFloat, pageWidth: CGFloat) {
+        guard !isCommittingSwipe else { return }
+        // Held past the threshold, or flicked hard enough to coast past it.
+        if predictedEnd <= -pageWidth * TrackSwipe.commitFraction, np.hasNext {
+            TrackSwipe.commit(.next, pageWidth: pageWidth, offset: $artworkDragOffset, isCommitting: $isCommittingSwipe)
+        } else if predictedEnd >= pageWidth * TrackSwipe.commitFraction, np.hasPrevious {
+            TrackSwipe.commit(.previous, pageWidth: pageWidth, offset: $artworkDragOffset, isCommitting: $isCommittingSwipe)
+        } else {
+            withAnimation(TrackSwipe.springBack) { artworkDragOffset = 0 }
         }
     }
 
@@ -1073,7 +1069,11 @@ struct FullPlayerView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
-        .gesture(playerSwipe(pageWidth: pageWidth))
+        .playerTrackSwipeGesture(
+            isEnabled: !showQueue && !showLyrics && settings.artworkSwipeNavigation,
+            onChanged: { handleTrackSwipeChanged($0) },
+            onEnded: { handleTrackSwipeEnded($0, pageWidth: pageWidth) }
+        )
         .simultaneousGesture(fullscreenCoverPinch)
         // A tap on the background closes the speed dial.
         .simultaneousGesture(TapGesture().onEnded {
@@ -1116,7 +1116,7 @@ struct FullPlayerView: View {
             }
         }
         .animation(np.coverDissolves ? .easeInOut(duration: 0.8) : nil, value: np.currentSong?.videoId)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page in
+        .trackGeometry(for: CGRect.self) { $0.frame(in: .global) } action: { page in
             pagerFrame.rect = page
             if showsCardCover {
                 let side = Self.cardCoverSide(in: page.size)

@@ -91,7 +91,7 @@ private struct YouTubeExploreView: View {
     private func pathChips(family: String, subgenre: MoodItem) -> some View {
         HStack(spacing: 8) {
             pathChip(family, fill: settings.accentColor) { viewModel.selectFamily(family) }
-            pathChip(subgenre.title, fill: settings.accentColor.mix(with: .black, by: 0.3), leading: "chevron.right", trailing: "xmark") {
+            pathChip(subgenre.title, fill: settings.accentColor.blended(with: .black, by: 0.3), leading: "chevron.right", trailing: "xmark") {
                 viewModel.selectFamily(family)
             }
             Spacer(minLength: 0)

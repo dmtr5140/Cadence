@@ -19,7 +19,7 @@ struct TranslationSettingsView: View {
         List {
             Section {
                 Picker("Engine", selection: $engine) {
-                    ForEach(TranslationEngine.allCases) { item in
+                    ForEach(TranslationEngine.availableCases) { item in
                         Text(item.title).tag(item)
                     }
                 }

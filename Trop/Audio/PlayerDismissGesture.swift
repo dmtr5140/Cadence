@@ -8,6 +8,7 @@ import UIKit
 /// claims the touch first, so it often lost to the buttons, sliders and track
 /// swipe. This recognizer goes first: every other gesture except taps and
 /// long presses waits until it has decided the touch isn't a downward pull.
+@available(iOS 18, *)
 struct PlayerDismissGesture: UIGestureRecognizerRepresentable {
     var isEnabled: Bool
     var onChanged: (CGFloat) -> Void
@@ -59,6 +60,42 @@ struct PlayerDismissGesture: UIGestureRecognizerRepresentable {
             // Taps and long presses stay instant; everything else (the zoom
             // dismiss, sliders, track swipe) waits for this one to fail.
             !(other is UITapGestureRecognizer || other is UILongPressGestureRecognizer)
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func playerDismissGesture(
+        isEnabled: Bool,
+        onChanged: @escaping (CGFloat) -> Void,
+        onEnded: @escaping (_ distance: CGFloat, _ velocity: CGFloat) -> Void
+    ) -> some View {
+        if #available(iOS 18, *) {
+            gesture(PlayerDismissGesture(isEnabled: isEnabled, onChanged: onChanged, onEnded: onEnded))
+        } else {
+            simultaneousGesture(
+                DragGesture(minimumDistance: 12, coordinateSpace: .global)
+                    .onChanged { value in
+                        guard isEnabled,
+                              value.translation.height > 0,
+                              value.translation.height > abs(value.translation.width) else { return }
+                        onChanged(value.translation.height)
+                    }
+                    .onEnded { value in
+                        guard isEnabled else {
+                            onEnded(0, 0)
+                            return
+                        }
+                        let isVertical = value.translation.height > 0 && value.translation.height > abs(value.translation.width)
+                        guard isVertical else {
+                            onEnded(0, 0)
+                            return
+                        }
+                        let extra = max(0, value.predictedEndTranslation.height - value.translation.height)
+                        onEnded(value.translation.height, extra * 4)
+                    }
+            )
         }
     }
 }
