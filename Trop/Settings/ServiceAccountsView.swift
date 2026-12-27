@@ -101,6 +101,9 @@ struct ServiceAccountsView: View {
                         }
                     }
             }
+            .onChange(of: AccountState.shared.isLoggedIn) { _, loggedIn in
+                if loggedIn { showsYouTubeLogin = false }
+            }
         }
         .navigationTitle("Service Accounts")
         .navigationBarTitleDisplayMode(.inline)
@@ -163,6 +166,11 @@ struct ServiceAccountsView: View {
 
     private func signIn(_ account: ServiceAccount) {
         message = nil
+        if account == .youtube {
+            AccountState.shared.loginModel.isAddingAccount = AccountState.shared.isLoggedIn
+            showsYouTubeLogin = true
+            return
+        }
         active = account
     }
 

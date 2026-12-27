@@ -13,21 +13,24 @@ struct ClassicCoverImage: View {
     @State private var image: UIImage?
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(Color(white: 0.16))
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-            } else {
-                Image(systemName: "music.note")
-                    .font(.system(size: 20, weight: .medium))
-                    .foregroundColor(.secondary)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .task(id: url?.absoluteString ?? "") {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill(Color(white: 0.16))
+            .overlay(
+                Group {
+                    if let image {
+                        Image(uiImage: image)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                    } else {
+                        Image(systemName: "music.note")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundColor(.secondary)
+                    }
+                }
+            )
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .task(id: url?.absoluteString ?? "") {
             image = nil
             guard let url else { return }
             let request = ImageRequest(url: url)
@@ -262,6 +265,7 @@ struct ClassicHomeView: View {
     @Binding var playlistTargetSong: ClassicSong?
 
     @ObservedObject private var account = ClassicAccount.shared
+    @ObservedObject private var library = ClassicLibraryStore.shared
     @State private var sections: [ClassicFeedSection] = []
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -270,6 +274,9 @@ struct ClassicHomeView: View {
         NavigationView {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 22) {
+                    if !library.history.isEmpty {
+                        quickMixBar
+                    }
                     if isLoading && sections.isEmpty {
                         ProgressView("Loading YouTube Music...")
                             .frame(maxWidth: .infinity)
@@ -295,6 +302,9 @@ struct ClassicHomeView: View {
                 }
                 .padding(.bottom, 82)
             }
+            .refreshable {
+                await loadFeed()
+            }
             .navigationTitle("Listen Now")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -313,6 +323,44 @@ struct ClassicHomeView: View {
             }
         }
         .navigationViewStyle(.stack)
+    }
+
+    private var quickMixBar: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Jump Back In")
+                .font(.title3.bold())
+                .padding(.horizontal, 16)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(Array(library.history.prefix(12))) { song in
+                        Button {
+                            ClassicPlayerEngine.shared.play(song, in: library.history)
+                        } label: {
+                            HStack(spacing: 10) {
+                                ClassicCoverImage(url: song.effectiveThumbnailURL, cornerRadius: 6)
+                                    .frame(width: 44, height: 44)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(song.title)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundColor(.primary)
+                                        .lineLimit(1)
+                                    Text(song.artist)
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                            .padding(.trailing, 10)
+                            .frame(width: 196, alignment: .leading)
+                            .background(Color(white: 0.14))
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+        }
     }
 
     @ViewBuilder

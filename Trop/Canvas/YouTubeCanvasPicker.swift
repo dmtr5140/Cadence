@@ -119,23 +119,27 @@ struct YouTubeCanvasPicker: View {
     @ViewBuilder
     private func previewSection(for clip: CanvasYouTube.Clip) -> some View {
         Section {
-            ZStack {
-                Color.black
-                AsyncImage(url: clip.thumbnail) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: { Color.clear }
-                if let player {
-                    CanvasVideoSurface(player: player) { ready in
-                        guard self.player === player, ready else { return }
-                        previewHasFrame = true
-                        isResolving = false
+            Color.clear
+                .frame(height: 180)
+                .overlay {
+                    ZStack {
+                        Color.black
+                        AsyncImage(url: clip.thumbnail) { image in
+                            image.resizable().scaledToFill()
+                        } placeholder: { Color.clear }
+                        if let player {
+                            CanvasVideoSurface(player: player) { ready in
+                                guard self.player === player, ready else { return }
+                                previewHasFrame = true
+                                isResolving = false
+                            }
+                        }
+                        if isResolving { ProgressView().tint(.white) }
                     }
                 }
-                if isResolving { ProgressView().tint(.white) }
-            }
-            .frame(height: 180)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .listRowInsets(EdgeInsets())
+                .clipped()
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .listRowInsets(EdgeInsets())
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Start at \(timecode(clampedStart))").font(.subheadline)

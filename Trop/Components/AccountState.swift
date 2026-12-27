@@ -164,13 +164,16 @@ final class AccountState {
     func importCookies(_ cookies: [String: String]) async {
         let keys = ["SAPISID", "__Secure-3PAPISID", "__Secure-1PAPISID"]
         guard let sapisid = keys.compactMap({ cookies[$0] }).first(where: { !$0.isEmpty }) else { return }
+        await prepareForNewSession()
         await cookieStore.save(
             cookies: cookies,
             sapisid: sapisid,
             visitorData: cookies["VISITOR_INFO1_LIVE"],
             dataSyncId: nil
         )
-        await InnerTubeClient.tropShared.loadState(from: cookieStore)
+        await loginModel.loadPersistedSession()
+        await openProfileOfNewSession()
+        loginModel.isLoggedIn = true
         await fetchAccountInfo()
     }
 

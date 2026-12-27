@@ -130,6 +130,7 @@ private struct CoverZoomDestination: ViewModifier {
 private struct GeometryTrackerModifier<Value: Equatable>: ViewModifier {
     let transform: @Sendable (GeometryProxy) -> Value
     let action: (Value) -> Void
+    @State private var lastDispatched: Value?
 
     func body(content: Content) -> some View {
         if #available(iOS 18, *) {
@@ -141,12 +142,19 @@ private struct GeometryTrackerModifier<Value: Equatable>: ViewModifier {
                 GeometryReader { proxy in
                     let value = transform(proxy)
                     Color.clear
-                        .onAppear { action(value) }
-                        .onChange(of: value) { _, newValue in
-                            action(newValue)
-                        }
+                        .onAppear { schedule(value) }
+                        .onChange(of: value) { _, newValue in schedule(newValue) }
                 }
             }
+        }
+    }
+
+    private func schedule(_ value: Value) {
+        guard lastDispatched != value else { return }
+        DispatchQueue.main.async {
+            guard lastDispatched != value else { return }
+            lastDispatched = value
+            action(value)
         }
     }
 }

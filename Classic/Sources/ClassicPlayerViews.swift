@@ -5,6 +5,7 @@
 
 import AVFoundation
 import AVKit
+import MediaPlayer
 import SwiftUI
 
 struct ClassicFullPlayerView: View {
@@ -32,6 +33,8 @@ struct ClassicFullPlayerView: View {
                 mainStage
                 scrubberSection
                 transportControls
+                ClassicVolumeBar()
+                    .frame(height: 28)
                 bottomBar
             }
             .padding(.horizontal, 20)
@@ -189,7 +192,9 @@ struct ClassicFullPlayerView: View {
                 Spacer(minLength: 4)
                 ClassicCoverImage(url: song.effectiveThumbnailURL, cornerRadius: 16)
                     .aspectRatio(1, contentMode: .fit)
-                    .frame(maxWidth: 320, maxHeight: 320)
+                    .frame(maxWidth: 310, maxHeight: 310)
+                    .scaleEffect(player.isPlaying ? 1 : 0.92)
+                    .animation(.spring(response: 0.35, dampingFraction: 0.78), value: player.isPlaying)
                     .shadow(color: .black.opacity(0.45), radius: 22, y: 12)
                     .opacity(canvasState != nil && settings.showCanvas ? 0.86 : 1)
                 Spacer(minLength: 4)
@@ -648,6 +653,17 @@ private struct ClassicAirPlayButton: UIViewRepresentable {
     func updateUIView(_ uiView: AVRoutePickerView, context: Context) {}
 }
 
+private struct ClassicVolumeBar: UIViewRepresentable {
+    func makeUIView(context: Context) -> MPVolumeView {
+        let view = MPVolumeView(frame: .zero)
+        view.showsRouteButton = false
+        view.tintColor = .white
+        return view
+    }
+
+    func updateUIView(_ uiView: MPVolumeView, context: Context) {}
+}
+
 struct ClassicEqualizerSheet: View {
     let isSheet: Bool
     @Environment(\.dismiss) private var dismiss
@@ -789,10 +805,13 @@ private struct ClassicCanvasPickerSheet: View {
         NavigationView {
             List {
                 Section {
-                    HStack {
+                    HStack(spacing: 10) {
                         TextField("Search YouTube clips", text: $query, onCommit: searchClips)
                             .autocapitalization(.none)
+                            .disableAutocorrection(true)
                         Button("Search", action: searchClips)
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.small)
                     }
                     Button("Reset Canvas Choice", role: .destructive) {
                         canvasStore.setPick(nil, for: song.videoId)

@@ -45,7 +45,12 @@ struct SearchView: View {
                     incognito: $settings.isIncognito
                 )
 
-                SearchResultsView(viewModel: searchModel, fieldFocused: $fieldFocused)
+                if #available(iOS 26.1, *) {
+                    SearchResultsView(viewModel: searchModel, fieldFocused: $fieldFocused)
+                } else {
+                    legacySearchField
+                    SearchResultsView(viewModel: searchModel, fieldFocused: $fieldFocused)
+                }
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .toolbar(.hidden, for: .navigationBar)
@@ -61,16 +66,45 @@ struct SearchView: View {
                 consumeSearchRequest()
             }
         }
-        .searchable(text: $searchModel.fieldText, isPresented: $isSearching, prompt: SearchViewModel.placeholder)
-        .modifier(SearchFocusedModifier(isFocused: $fieldFocused))
-        .autocorrectionDisabled()
-        .onSubmit(of: .search) { searchModel.submit() }
-        .onChange(of: isSearching) { _, searching in
-            // System Cancel (which also leaves the tab, see ContentView): drop
-            // the query and results, so the next visit opens on recent searches.
-            if !searching { searchModel.cancel() }
-        }
+        .modifier(LegacySearchableModifier(
+            text: $searchModel.fieldText,
+            isPresented: $isSearching,
+            fieldFocused: $fieldFocused,
+            onSubmit: { searchModel.submit() },
+            onCancel: { searchModel.cancel() }
+        ))
         .coverZoomNamespace(coverZoom)
+    }
+
+    private var legacySearchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            TextField(SearchViewModel.placeholder, text: $searchModel.fieldText)
+                .focused($fieldFocused)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .onSubmit {
+                    isSearching = true
+                    searchModel.submit()
+                }
+            if !searchModel.fieldText.isEmpty || fieldFocused {
+                Button {
+                    searchModel.cancel()
+                    fieldFocused = false
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.horizontal, DesignTokens.screenHPadding)
+        .padding(.bottom, 8)
     }
 
     /// The full player's cover takes about 0.4 s to close.
@@ -101,6 +135,29 @@ struct SearchView: View {
             try? await Task.sleep(for: Self.activationDelay)
             isSearching = true
             searchModel.submit(query)
+        }
+    }
+}
+
+private struct LegacySearchableModifier: ViewModifier {
+    @Binding var text: String
+    @Binding var isPresented: Bool
+    var fieldFocused: FocusState<Bool>.Binding
+    let onSubmit: () -> Void
+    let onCancel: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.1, *) {
+            content
+                .searchable(text: $text, isPresented: $isPresented, prompt: SearchViewModel.placeholder)
+                .modifier(SearchFocusedModifier(isFocused: fieldFocused))
+                .autocorrectionDisabled()
+                .onSubmit(of: .search, onSubmit)
+                .onChange(of: isPresented) { _, searching in
+                    if !searching { onCancel() }
+                }
+        } else {
+            content
         }
     }
 }
