@@ -16,8 +16,8 @@ env:
 jobs:
   build-ios:
     name: Build iOS IPA
-    # macos-26, not macos-latest: Xcode 26+ SDK is required for iOS 26+ APIs.
-    runs-on: macos-26
+    # macos-15 has Xcode 26.3.0 (latest-stable) and picks up immediately; macos-26 queues.
+    runs-on: macos-15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6.0.2
