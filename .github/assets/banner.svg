@@ -27,7 +27,7 @@
 <ellipse class="a1" cx="30" cy="530" rx="620" ry="450" fill="url(#auroraA)"/>
 <ellipse class="a2" cx="1270" cy="20" rx="600" ry="430" fill="url(#auroraB)"/>
 
-<g transform="translate(80 56)"><rect width="330" height="44" rx="22" fill="#ffffff0d" stroke="#ffffff1f"/><circle cx="26" cy="22" r="4.5" fill="#2fd8c8"/><text x="44" y="29" font-size="15.5" font-weight="600" fill="#dcdce4" letter-spacing="1.4">V2.0 · NATIVE ON IPHONE</text></g>
+<g transform="translate(80 56)"><rect width="330" height="44" rx="22" fill="#ffffff0d" stroke="#ffffff1f"/><circle cx="26" cy="22" r="4.5" fill="#2fd8c8"/><text x="44" y="29" font-size="15.5" font-weight="600" fill="#dcdce4" letter-spacing="1.4">V3.0 · NATIVE ON IPHONE</text></g>
 
 <text x="80" y="200" font-size="94" font-weight="800" fill="#fff" letter-spacing="-3.5">Cad<tspan fill="url(#title)">ence</tspan></text>
 <text x="82" y="256" font-size="30" font-weight="600" fill="#f2f2f6">YouTube Music, with the lyrics it deserved.</text>

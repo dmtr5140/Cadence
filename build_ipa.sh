@@ -119,7 +119,7 @@ DERIVED_DATA_PATH="$CASE_SENSITIVE_MOUNT/DerivedDataApp"
 STAGE_DIR="$CASE_SENSITIVE_MOUNT/stage"
 OUTPUT_APP_PATH="$STAGE_DIR/$APPLICATION_NAME.app"
 PAYLOAD_DIR="$STAGE_DIR/Payload"
-# Named after the app version, e.g. Cadence-2.0.ipa.
+# Named after the app version, e.g. Cadence-3.0.ipa.
 MARKETING_VERSION="${MARKETING_VERSION:-$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' "$WORKING_LOCATION/Trop.xcodeproj/project.pbxproj" | head -1)}"
 IPA_PATH="$BUILD_DIR/$IPA_PREFIX-$MARKETING_VERSION.ipa"
 FFMPEG_KIT_DIR="$BUILD_DIR/ffmpeg-kit-next"

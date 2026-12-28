@@ -17,7 +17,7 @@ workflows:
             bash build_ipa.sh
     - deploy-to-bitrise-io@2:
         inputs:
-        - deploy_path: build/Cadence-2.0.ipa
+        - deploy_path: build/Cadence-3.0.ipa
         - is_compress: "false"
 
   archive_and_export_app:

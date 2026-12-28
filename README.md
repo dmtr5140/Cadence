@@ -2,7 +2,7 @@
 
 <img src=".github/assets/banner.svg" width="100%" alt="Cadence: YouTube Music, with the lyrics it deserved" />
 
-**Version 2.0 · under active development — bugs may occur**
+**Version 3.0 · under active development — bugs may occur**
 
 [![iOS 26+](https://img.shields.io/badge/iOS-26%2B-black?logo=apple)](#install)
 [![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)](Trop)
