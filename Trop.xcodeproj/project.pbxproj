@@ -30,9 +30,6 @@
 		14B578F32FF21002006B3990 /* SwiftyTube in Frameworks */ = {isa = PBXBuildFile; productRef = 14B578F22FF21001006B3990 /* SwiftyTube */; };
 		3112BB2A415EE13CE091285B /* WoofWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B70244B26F0C866E3505D33A /* WoofWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5A11E0010000000000000001 /* WoofShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A11E0010000000000000003 /* WoofShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		6C1A00010000000000000011 /* MPVKit in Frameworks */ = {isa = PBXBuildFile; productRef = 14B578D82FF1AB43006B3990 /* MPVKit */; };
-		6C1A00010000000000000012 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = 14B578DE2FF20DCC006B3990 /* Nuke */; };
-		6C1A00010000000000000013 /* SwiftyTube in Frameworks */ = {isa = PBXBuildFile; productRef = 14B578F22FF21001006B3990 /* SwiftyTube */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -97,7 +94,6 @@
 		14B5762F2FF190EF006B3990 /* Cadence.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cadence.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B70244B26F0C866E3505D33A /* WoofWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WoofWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A11E0010000000000000003 /* WoofShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WoofShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		6C1A00010000000000000002 /* CadenceClassic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CadenceClassic.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -136,14 +132,6 @@
 			);
 			target = 5A11E0010000000000000007 /* WoofShare */;
 		};
-		6C1A00010000000000000004 /* Exceptions for "Classic" folder in "CadenceClassic" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Resources/Info.plist,
-				Resources/Classic.entitlements,
-			);
-			target = 6C1A00010000000000000001 /* CadenceClassic */;
-		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -174,14 +162,6 @@
 		7EC20224E35592083EF590B9 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Shared;
-			sourceTree = "<group>";
-		};
-		6C1A00010000000000000003 /* Classic */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				6C1A00010000000000000004 /* Exceptions for "Classic" folder in "CadenceClassic" target */,
-			);
-			path = Classic;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -221,16 +201,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		6C1A00010000000000000006 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				6C1A00010000000000000011 /* MPVKit in Frameworks */,
-				6C1A00010000000000000012 /* Nuke in Frameworks */,
-				6C1A00010000000000000013 /* SwiftyTube in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -253,7 +223,6 @@
 			isa = PBXGroup;
 			children = (
 				14B576312FF190EF006B3990 /* Trop */,
-				6C1A00010000000000000003 /* Classic */,
 				7EC20224E35592083EF590B9 /* Shared */,
 				418A763576E5C398554A52DE /* WoofWidgets */,
 				5A11E0010000000000000005 /* WoofShare */,
@@ -268,7 +237,6 @@
 				14B5762F2FF190EF006B3990 /* Cadence.app */,
 				B70244B26F0C866E3505D33A /* WoofWidgets.appex */,
 				5A11E0010000000000000003 /* WoofShare.appex */,
-				6C1A00010000000000000002 /* CadenceClassic.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -355,31 +323,6 @@
 			productReference = 5A11E0010000000000000003 /* WoofShare.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
-		6C1A00010000000000000001 /* CadenceClassic */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 6C1A00010000000000000008 /* Build configuration list for PBXNativeTarget "CadenceClassic" */;
-			buildPhases = (
-				6C1A00010000000000000005 /* Sources */,
-				6C1A00010000000000000006 /* Frameworks */,
-				6C1A00010000000000000007 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				6C1A00010000000000000003 /* Classic */,
-			);
-			name = CadenceClassic;
-			packageProductDependencies = (
-				14B578D82FF1AB43006B3990 /* MPVKit */,
-				14B578DE2FF20DCC006B3990 /* Nuke */,
-				14B578F22FF21001006B3990 /* SwiftyTube */,
-			);
-			productName = CadenceClassic;
-			productReference = 6C1A00010000000000000002 /* CadenceClassic.app */;
-			productType = "com.apple.product-type.application";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -397,9 +340,6 @@
 						CreatedOnToolsVersion = 26.3;
 					};
 					5A11E0010000000000000007 = {
-						CreatedOnToolsVersion = 26.3;
-					};
-					6C1A00010000000000000001 = {
 						CreatedOnToolsVersion = 26.3;
 					};
 				};
@@ -427,7 +367,6 @@
 			projectRoot = "";
 			targets = (
 				14B5762E2FF190EF006B3990 /* Trop */,
-				6C1A00010000000000000001 /* CadenceClassic */,
 				7E6B3BA40E2DAAFEEB1FCC15 /* WoofWidgets */,
 				5A11E0010000000000000007 /* WoofShare */,
 			);
@@ -450,13 +389,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		5A11E0010000000000000008 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		6C1A00010000000000000007 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -523,13 +455,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		5A11E0010000000000000009 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		6C1A00010000000000000005 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -857,68 +782,6 @@
 			};
 			name = Release;
 		};
-		6C1A00010000000000000009 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = NO;
-				CODE_SIGN_ENTITLEMENTS = Classic/Resources/Classic.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
-				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Classic/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Cadence Classic";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.cadence.classic;
-				PRODUCT_MODULE_NAME = CadenceClassic;
-				PRODUCT_NAME = CadenceClassic;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		6C1A0001000000000000000A /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = NO;
-				CODE_SIGN_ENTITLEMENTS = Classic/Resources/Classic.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
-				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Classic/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Cadence Classic";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dmtr5140.cadence.classic;
-				PRODUCT_MODULE_NAME = CadenceClassic;
-				PRODUCT_NAME = CadenceClassic;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -954,15 +817,6 @@
 			buildConfigurations = (
 				5A11E001000000000000000B /* Debug */,
 				5A11E001000000000000000C /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		6C1A00010000000000000008 /* Build configuration list for PBXNativeTarget "CadenceClassic" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				6C1A00010000000000000009 /* Debug */,
-				6C1A0001000000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -90,19 +90,11 @@ inject_plist_string() {
         || /usr/libexec/PlistBuddy -c "Set :$key string $value" "$plist" 2>/dev/null || true
 }
 
-APP_VARIANT="${APP_VARIANT:-modern}"
 PROJECT_NAME=Trop
-if [ "$APP_VARIANT" = "classic" ]; then
-    SCHEME_NAME=CadenceClassic
-    APPLICATION_NAME=CadenceClassic
-    ENTITLEMENTS_PATH="$WORKING_LOCATION/Classic/Resources/Classic.entitlements"
-    IPA_PREFIX="Cadence-Classic"
-else
-    SCHEME_NAME=Trop
-    APPLICATION_NAME=Cadence
-    ENTITLEMENTS_PATH="$WORKING_LOCATION/Trop/Trop.entitlements"
-    IPA_PREFIX="Cadence"
-fi
+SCHEME_NAME=Trop
+APPLICATION_NAME=Cadence
+ENTITLEMENTS_PATH="$WORKING_LOCATION/Trop/Trop.entitlements"
+IPA_PREFIX="Cadence"
 # MPVKit and FFmpegKit both ship ffmpeg libraries whose framework names differ
 # only by case (Libavcodec.framework vs libavcodec.framework). On the default
 # case-INSENSITIVE macOS volume those collapse into one directory and the wrong
