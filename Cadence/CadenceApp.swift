@@ -111,6 +111,8 @@ struct CadenceApp: App {
                     }
                 )) {
                     WelcomeOnboardingView()
+                        .environment(settings)
+                        .environment(SourceRegistry.shared)
                 }
         }
         .onChange(of: scenePhase) { _, phase in

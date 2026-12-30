@@ -73,6 +73,8 @@ struct SettingsView: View {
             WelcomeOnboardingView {
                 showsWelcome = false
             }
+            .environment(settings)
+            .environment(SourceRegistry.shared)
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
