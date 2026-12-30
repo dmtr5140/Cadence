@@ -12,7 +12,7 @@ struct SourceSelection: Equatable {
         self.base = base
         self.only = only
         self.onlyOne = onlyOne
-        if self.enabled.isEmpty { self.enabled = [base != .youtube ? base : .soundcloud] }
+        if self.enabled.isEmpty { self.enabled = [.youtube] }
         repair()
     }
 

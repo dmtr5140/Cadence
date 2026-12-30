@@ -54,11 +54,11 @@ final class SourceRegistry {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         let raw = defaults.stringArray(forKey: Self.enabledKey)
-        var enabled = Set((raw ?? [SourceID.soundcloud.rawValue]).compactMap(SourceID.init(rawValue:)))
+        var enabled = Set((raw ?? []).compactMap(SourceID.init(rawValue:)))
         enabled.remove(.youtube)
         if defaults.object(forKey: Self.youtubeKey) as? Bool ?? true { enabled.insert(.youtube) }
         let base = defaults.string(forKey: Self.baseKey).flatMap(SourceID.init(rawValue:)) ?? .youtube
-        let only = defaults.string(forKey: Self.onlyKey).flatMap(SourceID.init(rawValue:)) ?? .soundcloud
+        let only = defaults.string(forKey: Self.onlyKey).flatMap(SourceID.init(rawValue:)) ?? base
         selection = SourceSelection(enabled: enabled, base: base, only: only,
                                     onlyOne: defaults.string(forKey: Self.modeKey) == Mode.only.rawValue)
     }

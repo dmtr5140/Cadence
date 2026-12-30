@@ -124,8 +124,6 @@ struct SoundCloudSource: MusicSource {
 
     // MARK: - Client id
 
-    private static let fallbackClientID = "KKzJxmw11tYpCs6T24P4uUYhqmjalG6M"
-
     static func clientID() async throws -> String {
         if let stored = storedClientID { return stored }
         return try await refreshClientID()
@@ -133,13 +131,10 @@ struct SoundCloudSource: MusicSource {
 
     static func refreshClientID() async throws -> String {
         setClientID("")
-        if let scraped = try? await scrapeClientID(), !scraped.isEmpty {
-            setClientID(scraped)
-            return scraped
-        }
-        // Last resort: a known public web-player id. It rotates with their
-        // deploys, which is why the scrape above comes first.
-        return fallbackClientID
+        let scraped = try await scrapeClientID()
+        guard !scraped.isEmpty else { throw SourceError.badResponse }
+        setClientID(scraped)
+        return scraped
     }
 
     private static func scrapeClientID() async throws -> String {
