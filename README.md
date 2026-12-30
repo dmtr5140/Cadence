@@ -4,7 +4,7 @@
 
 **Version 3.0 · under active development — bugs may occur**
 
-[![iOS 17+](https://img.shields.io/badge/iOS-26%2B-black?logo=apple)](#install)
+[![iOS 17+](https://img.shields.io/badge/iOS-17%2B-black?logo=apple)](#install)
 [![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)](Trop)
 [![Player: mpv](https://img.shields.io/badge/player-mpv-691f69)](https://mpv.io)
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE.txt)
