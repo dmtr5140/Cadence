@@ -7,28 +7,28 @@ reviews:
       - main
     drafts: false
     path_instructions:
-      - path: "Trop/Audio/**"
+      - path: "Cadence/Audio/**"
         instructions: |
           Audio layer: PlayerController, NowPlaying, PlaybackManager, QueueView.
           Use Log.player for logging. Guard against retain cycles with [weak self].
           MPV callbacks run off-main — dispatch to @MainActor before UI updates.
-      - path: "Trop/Components/**"
+      - path: "Cadence/Components/**"
         instructions: |
           Reusable SwiftUI views. Use @Observable for state, not ObservableObject.
           Row views: .contentShape(Rectangle()) for tappable areas, .buttonStyle(.plain).
           Extract complex sections as private var computed properties.
-      - path: "Trop/Detail/**"
+      - path: "Cadence/Detail/**"
         instructions: |
           Detail views (Album, Playlist, Podcast, Song). Use .task { } for async loading.
           Duration resolution via DurationCache/InnerTube.shared.fetchDuration when song.duration == 0.
-      - path: "Trop/Services/**"
+      - path: "Cadence/Services/**"
         instructions: |
           Service layer: DownloadManager, InnerTube API calls.
           Use Log.<category> for error logging. try? for non-critical ops.
-      - path: "Trop/Settings/**"
+      - path: "Cadence/Settings/**"
         instructions: |
           Settings views. Use NavigationStack, .sheet for modals.
-      - path: "Trop/Home/**"
+      - path: "Cadence/Home/**"
         instructions: |
           Home screen grid items. YouTubeListItemView uses SongMenuSheet for context menu.
           Row views use .contentShape(Rectangle()) for tappable areas.
@@ -63,9 +63,9 @@ chat:
 finishing_touches:
   custom:
     - enabled: true
-      name: "trop style check"
+      name: "cadence style check"
       instructions: |
-        Review all changed Swift files against the Trop Code Style Guide:
+        Review all changed Swift files against the Cadence Code Style Guide:
         - Types: PascalCase, vars/funcs: camelCase, bools: is/has/show prefix
         - @Observable not ObservableObject for new code
         - .task { } not .onAppear for async loading

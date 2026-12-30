@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-models = root / "Trop/Sources"
+models = root / "Cadence/Sources"
 
 fixture = r'''
 #if os(Linux)

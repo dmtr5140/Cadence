@@ -13,7 +13,7 @@ swift = shutil.which("swift")
 if not swift:
     raise SystemExit("Swift is required to run the music link checks")
 
-source = "\n".join((root / f"Trop/Utilities/{name}.swift").read_text() for name in ("MusicLink", "ShazamLink"))
+source = "\n".join((root / f"Cadence/Utilities/{name}.swift").read_text() for name in ("MusicLink", "ShazamLink"))
 video = "dQw4w9WgXcQ"
 cases = [
     (f"https://music.youtube.com/watch?v={video}", f'.song(videoId: "{video}")'),
@@ -56,12 +56,12 @@ checks = [
     f'precondition(MusicLink(link: URL(string: "{link}")!) == {want}, "{link}")'
     for link, want in cases
 ]
-# woofmusic://open wraps a link, percent-encoded so its own query survives.
+# cadence://open wraps a link, percent-encoded so its own query survives.
 wrapped = f"https://music.youtube.com/watch?v={video}&list=PLabc"
 checks += [
-    f'precondition(MusicLink(openURL: URL(string: "woofmusic://open?url={quote(wrapped, safe="")}")!) == .song(videoId: "{video}"))',
-    'precondition(MusicLink(openURL: URL(string: "woofmusic://open")!) == nil)',
-    'precondition(MusicLink(openURL: URL(string: "woofmusic://open?url=")!) == nil)',
+    f'precondition(MusicLink(openURL: URL(string: "cadence://open?url={quote(wrapped, safe="")}")!) == .song(videoId: "{video}"))',
+    'precondition(MusicLink(openURL: URL(string: "cadence://open")!) == nil)',
+    'precondition(MusicLink(openURL: URL(string: "cadence://open?url=")!) == nil)',
 ]
 with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "main.swift"

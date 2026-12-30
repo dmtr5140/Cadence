@@ -115,14 +115,14 @@ print("PASS: audio duration boundaries, Keychain retry/logout and retired creden
 
 with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "main.swift"
-    canvas = (root / "Trop/Canvas/CanvasStore.swift").read_text()
+    canvas = (root / "Cadence/Canvas/CanvasStore.swift").read_text()
     location = "FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]"
     assert canvas.count(location) == 1
     components = [
         stubs,
         f"let testDirectory = URL(fileURLWithPath: {json.dumps(directory)}, isDirectory: true)",
-        (root / "Trop/Services/LocalAudioDuration.swift").read_text(),
-        (root / "Trop/Auth/ServiceSessionStore.swift").read_text(),
+        (root / "Cadence/Services/LocalAudioDuration.swift").read_text(),
+        (root / "Cadence/Auth/ServiceSessionStore.swift").read_text(),
         canvas.replace(location, "testDirectory"),
         checks,
     ]

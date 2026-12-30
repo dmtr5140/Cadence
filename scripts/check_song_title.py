@@ -12,7 +12,7 @@ swift = shutil.which("swift")
 if not swift:
     raise SystemExit("Swift is required to run the song title checks")
 
-source = (root / "Trop/Utilities/SongTitle.swift").read_text()
+source = (root / "Cadence/Utilities/SongTitle.swift").read_text()
 cases = [
     ("We Run", "We Run"),
     ("Song (feat. A & B)", "Song"),

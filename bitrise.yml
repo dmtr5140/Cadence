@@ -33,8 +33,8 @@ workflows:
             bash build_ipa.sh
     - xcode-archive@6:
         inputs:
-        - project_path: Trop.xcodeproj
-        - scheme: Trop
+        - project_path: Cadence.xcodeproj
+        - scheme: Cadence
         - distribution_method: ad-hoc
         - automatic_code_signing: api-key
     - deploy-to-bitrise-io@2: {}
@@ -52,10 +52,10 @@ meta:
 
 app:
   envs:
-  - BITRISE_PROJECT_PATH: Trop.xcodeproj
+  - BITRISE_PROJECT_PATH: Cadence.xcodeproj
     opts:
       is_expand: false
-  - BITRISE_SCHEME: Trop
+  - BITRISE_SCHEME: Cadence
     opts:
       is_expand: false
   - BITRISE_DISTRIBUTION_METHOD: ad-hoc

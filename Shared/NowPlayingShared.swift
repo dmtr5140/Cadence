@@ -57,7 +57,7 @@ struct QuickPicksSnapshot: Codable, Hashable {
     var isEnabled = true
 }
 
-/// The Woof Stats widget: this month so far, from the same data as Woof Recap.
+/// The Cadence Stats widget: this month so far, from the same data as Cadence Recap.
 struct StatsSnapshot: Codable, Hashable {
     struct Artist: Codable, Hashable {
         var name: String
@@ -90,15 +90,15 @@ struct StatsSnapshot: Codable, Hashable {
 enum WidgetKind {
     static let nowPlaying = "NowPlaying"
     static let quickPicks = "QuickPicks"
-    static let stats = "WoofStats"
+    static let stats = "CadenceStats"
 }
 
 /// Links the widgets open in the app.
 enum WidgetLink {
-    static let scheme = "woofmusic"
-    static let player = URL(string: "woofmusic://player")
-    static let home = URL(string: "woofmusic://home")
-    static let recap = URL(string: "woofmusic://recap")
+    static let scheme = "cadence"
+    static let player = URL(string: "cadence://player")
+    static let home = URL(string: "cadence://home")
+    static let recap = URL(string: "cadence://recap")
 }
 
 /// A "still here" note each side leaves for the other, so a widget can tell
@@ -133,7 +133,7 @@ enum WidgetStore {
         return .pasteboard
     }
 
-    private static let extensionSuffix = ".WoofWidgets"
+    private static let extensionSuffix = ".CadenceWidgets"
 
     /// The App Group in use: "group." + the app's bundle id (read at runtime, so it
     /// follows a renamed bundle id), else the first of the provisioning profile's
@@ -250,7 +250,7 @@ enum SharedPasteboard {
     }
 
     private static func pasteboard(_ name: String) -> UIPasteboard? {
-        UIPasteboard(name: UIPasteboard.Name("com.laskywolf.woofmusic.widgets." + name), create: true)
+        UIPasteboard(name: UIPasteboard.Name("com.dmtr5140.cadence.widgets." + name), create: true)
     }
 }
 
@@ -258,7 +258,7 @@ enum SharedPasteboard {
 /// shared certificate grants the Keychain groups "TEAMID.*" to the app and its
 /// extensions, so both reach this group without an App Group.
 enum SharedKeychain {
-    private static let service = "WoofWidgets"
+    private static let service = "CadenceWidgets"
 
     /// The team id from the default Keychain group, or nil.
     static let teamId: String? = findTeamId()
@@ -267,7 +267,7 @@ enum SharedKeychain {
     /// only way to learn whether the entitlements allow the group.
     static let probe: (group: String?, status: OSStatus) = {
         guard let teamId else { return (nil, errSecMissingEntitlement) }
-        let group = teamId + ".woofmusic.widgets"
+        let group = teamId + ".cadence.widgets"
         let status = upsert(Data(), account: "probe", group: group)
         return (status == errSecSuccess ? group : nil, status)
     }()

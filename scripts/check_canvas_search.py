@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-source = (root / "Trop/Canvas/CanvasYouTube.swift").read_text()
+source = (root / "Cadence/Canvas/CanvasYouTube.swift").read_text()
 network_start = source.index("    private static let videoSearchClient")
 network_end = source.index("    static func clips(in", network_start)
 stream_start = source.index("    // MARK: - Stream")

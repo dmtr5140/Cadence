@@ -22,7 +22,7 @@ def violations(source):
     return [pattern for pattern in patterns if re.search(pattern, source)]
 
 
-swift_files = list((ROOT / "Trop").rglob("*.swift"))
+swift_files = list((ROOT / "Cadence").rglob("*.swift"))
 failures = [(str(p.relative_to(ROOT)), violations(p.read_text())) for p in swift_files]
 failures = [(p, hits) for p, hits in failures if hits]
 assert not failures, failures
@@ -65,7 +65,7 @@ final class SecureStore {
     func delete(for key: String) throws { Self.values.removeValue(forKey: key) }
 }
 '''
-source = (ROOT / "Trop/LastFM/LastFMTokenStore.swift").read_text()
+source = (ROOT / "Cadence/LastFM/LastFMTokenStore.swift").read_text()
 # Only visibility changes: exercise the actual production implementation in isolation.
 source = source.replace("private init()", "init()")
 checks = r'''

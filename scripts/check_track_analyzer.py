@@ -13,7 +13,7 @@ swift = shutil.which("swift")
 if not swift:
     raise SystemExit("Swift is required to run the track analyzer checks")
 
-source = "\n".join((root / "Trop/Audio" / name).read_text() for name in ["TrackAnalyzer.swift", "MixPlanner.swift"])
+source = "\n".join((root / "Cadence/Audio" / name).read_text() for name in ["TrackAnalyzer.swift", "MixPlanner.swift"])
 checks = r'''
 let sr = TrackAnalyzer.sampleRate
 

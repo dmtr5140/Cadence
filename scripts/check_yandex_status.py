@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-source = root / "Trop/Sources/YandexAccountStatus.swift"
+source = root / "Cadence/Sources/YandexAccountStatus.swift"
 
 fixture = r'''
 import Foundation

@@ -12,7 +12,7 @@ swift = shutil.which("swift")
 if not swift:
     raise SystemExit("Swift is required to run the version checks")
 
-source = (root / "Trop/Settings/AppUpdater.swift").read_text()
+source = (root / "Cadence/Settings/AppUpdater.swift").read_text()
 start = source.index("    nonisolated static func isNewer")
 end = source.index("\n    }\n", start) + len("\n    }\n")
 function = source[start:end].replace("nonisolated ", "")

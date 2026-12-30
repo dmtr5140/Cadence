@@ -226,7 +226,7 @@ runtime = next(r["identifier"] for r in sorted(runtimes, key=lambda r: tuple(map
                if r["isAvailable"] and "iOS" in r["name"] and tuple(map(int, r["version"].split("."))) >= (26, 2))
 types = json.loads(run("xcrun", "simctl", "list", "devicetypes", "--json"))["devicetypes"]
 device_type = next(d["identifier"] for d in types if d["name"] == "iPhone 17 Pro")
-identifier = "com.laskywolf.Music.surfacecheck"
+identifier = "com.dmtr5140.cadence.surfacecheck"
 device = run("xcrun", "simctl", "create", "Player Surface Check", device_type, runtime)
 recording = None
 recording_log = None
@@ -244,12 +244,12 @@ try:
             "CFBundleVersion": "1", "CFBundleShortVersionString": "1.0",
             "MinimumOSVersion": "26.2", "UILaunchScreen": {},
         }))
-        host = (root / "Trop/ContentView.swift").read_text().split("#Preview")[0]
+        host = (root / "Cadence/ContentView.swift").read_text().split("#Preview")[0]
         (work / "ContentView.swift").write_text(host)
         (work / "Fixture.swift").write_text(fixture)
         sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-path")
-        sources = [work / "Fixture.swift", work / "ContentView.swift", root / "Trop/Components/PressFeedback.swift", root / "Trop/Components/GlyphMotion.swift"] + [
-            root / "Trop/Audio" / name for name in ["MiniPlayerScrollState.swift", "PlayerTrackSwipeGesture.swift", "PlayerComponents.swift", "AnimatedSkipLabel.swift"]
+        sources = [work / "Fixture.swift", work / "ContentView.swift", root / "Cadence/Components/PressFeedback.swift", root / "Cadence/Components/GlyphMotion.swift"] + [
+            root / "Cadence/Audio" / name for name in ["MiniPlayerScrollState.swift", "PlayerTrackSwipeGesture.swift", "PlayerComponents.swift", "AnimatedSkipLabel.swift"]
         ]
         run("xcrun", "--sdk", "iphonesimulator", "swiftc", "-parse-as-library", "-sdk", sdk,
             "-target", f"{platform.machine()}-apple-ios26.2-simulator", *sources, "-o", app / "SurfaceCheck")

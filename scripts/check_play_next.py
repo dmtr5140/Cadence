@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 swift = shutil.which("swift")
 if not swift:
     raise SystemExit("Swift is required to run the Play Next checks")
-source = (root / "Trop/Audio/NowPlaying.swift").read_text()
+source = (root / "Cadence/Audio/NowPlaying.swift").read_text()
 methods = source[source.index("    private func restoreQueueIfNeeded()"):source.index("    /// Ensures `queueIndex`")]
 keys = source[source.index("    private static let queueKey"):source.index("    private init()")]
 harness = r'''import Foundation

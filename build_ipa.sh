@@ -90,21 +90,21 @@ inject_plist_string() {
         || /usr/libexec/PlistBuddy -c "Set :$key string $value" "$plist" 2>/dev/null || true
 }
 
-PROJECT_NAME=Trop
-SCHEME_NAME=Trop
+PROJECT_NAME=Cadence
+SCHEME_NAME=Cadence
 APPLICATION_NAME=Cadence
-ENTITLEMENTS_PATH="$WORKING_LOCATION/Trop/Trop.entitlements"
+ENTITLEMENTS_PATH="$WORKING_LOCATION/Cadence/Cadence.entitlements"
 IPA_PREFIX="Cadence"
 # MPVKit and FFmpegKit both ship ffmpeg libraries whose framework names differ
 # only by case (Libavcodec.framework vs libavcodec.framework). On the default
 # case-INSENSITIVE macOS volume those collapse into one directory and the wrong
 # binary wins the merge, breaking the link. Build derived data on a case-SENSITIVE
 # volume so the two framework sets stay distinct
-CASE_SENSITIVE_VOL="$HOME/Library/Caches/TropBuild.sparseimage"
-CASE_SENSITIVE_MOUNT="/Volumes/TropBuild"
+CASE_SENSITIVE_VOL="$HOME/Library/Caches/CadenceBuild.sparseimage"
+CASE_SENSITIVE_MOUNT="/Volumes/CadenceBuild"
 if [ ! -f "$CASE_SENSITIVE_VOL" ]; then
     echo "Creating case-sensitive build volume at $CASE_SENSITIVE_VOL..."
-    hdiutil create -size 20g -type SPARSE -fs 'Case-sensitive APFS' -volname TropBuild "$CASE_SENSITIVE_VOL"
+    hdiutil create -size 20g -type SPARSE -fs 'Case-sensitive APFS' -volname CadenceBuild "$CASE_SENSITIVE_VOL"
 fi
 if ! mount | grep -q " $CASE_SENSITIVE_MOUNT "; then
     hdiutil attach "$CASE_SENSITIVE_VOL" -mountpoint "$CASE_SENSITIVE_MOUNT" -nobrowse >/dev/null 2>&1 \
@@ -120,7 +120,7 @@ STAGE_DIR="$CASE_SENSITIVE_MOUNT/stage"
 OUTPUT_APP_PATH="$STAGE_DIR/$APPLICATION_NAME.app"
 PAYLOAD_DIR="$STAGE_DIR/Payload"
 # Named after the app version, e.g. Cadence-3.0.ipa.
-MARKETING_VERSION="${MARKETING_VERSION:-$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' "$WORKING_LOCATION/Trop.xcodeproj/project.pbxproj" | head -1)}"
+MARKETING_VERSION="${MARKETING_VERSION:-$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' "$WORKING_LOCATION/Cadence.xcodeproj/project.pbxproj" | head -1)}"
 IPA_PATH="$BUILD_DIR/$IPA_PREFIX-$MARKETING_VERSION.ipa"
 FFMPEG_KIT_DIR="$BUILD_DIR/ffmpeg-kit-next"
 FFMPEG_KIT_XCF="$WORKING_LOCATION/Vendor/ffmpeg-kit-xcframeworks"
@@ -198,13 +198,13 @@ if [ "${GITHUB_ACTIONS:-}" = "true" ] || [ -n "$LASTFM_API_KEY_TRIMMED" ] || [ -
 
     if [ -n "$LASTFM_API_KEY_TRIMMED" ]; then
         echo "Injecting LASTFM_API_KEY (len=${#LASTFM_API_KEY_TRIMMED})"
-        inject_plist_string "LASTFM_API_KEY" "$LASTFM_API_KEY_TRIMMED" "$WORKING_LOCATION/Trop/Resources/Info.plist"
+        inject_plist_string "LASTFM_API_KEY" "$LASTFM_API_KEY_TRIMMED" "$WORKING_LOCATION/Cadence/Resources/Info.plist"
     else
         echo "Warning: LASTFM_API_KEY empty - Last.fm login will fail with error 6"
     fi
     if [ -n "$LASTFM_SECRET_TRIMMED" ]; then
         echo "Injecting LASTFM_SECRET (len=${#LASTFM_SECRET_TRIMMED})"
-        inject_plist_string "LASTFM_SECRET" "$LASTFM_SECRET_TRIMMED" "$WORKING_LOCATION/Trop/Resources/Info.plist"
+        inject_plist_string "LASTFM_SECRET" "$LASTFM_SECRET_TRIMMED" "$WORKING_LOCATION/Cadence/Resources/Info.plist"
     else
         echo "Warning: LASTFM_SECRET empty - Last.fm login will fail with error 6"
     fi
@@ -279,12 +279,12 @@ fi
 # so the widgets can read what the app writes. A failure only loses that.
 sign_with_entitlements() {
     local app="$PAYLOAD_DIR/$APPLICATION_NAME.app"
-    local widget="$app/PlugIns/WoofWidgets.appex"
-    local share="$app/PlugIns/WoofShare.appex"
+    local widget="$app/PlugIns/CadenceWidgets.appex"
+    local share="$app/PlugIns/CadenceShare.appex"
     find "$app/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) \
         -exec codesign -f -s - {} \; 2>/dev/null || true
     if [ -d "$widget" ]; then
-        codesign -f -s - --entitlements "$WORKING_LOCATION/WoofWidgets/WoofWidgets.entitlements" "$widget" || return 1
+        codesign -f -s - --entitlements "$WORKING_LOCATION/CadenceWidgets/CadenceWidgets.entitlements" "$widget" || return 1
     fi
     if [ -d "$share" ]; then
         codesign -f -s - "$share" || return 1
