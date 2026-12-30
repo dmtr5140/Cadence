@@ -133,7 +133,7 @@ enum WidgetStore {
         return .pasteboard
     }
 
-    private static let extensionSuffix = ".CadenceWidgets"
+    private static let extensionSuffixes = [".widgets", ".CadenceWidgets", ".WoofWidgets"]
 
     /// The App Group in use: "group." + the app's bundle id (read at runtime, so it
     /// follows a renamed bundle id), else the first of the provisioning profile's
@@ -142,7 +142,9 @@ enum WidgetStore {
     static let groupId: String? = {
         var candidates: [String] = []
         if var id = Bundle.main.bundleIdentifier {
-            if id.hasSuffix(extensionSuffix) { id.removeLast(extensionSuffix.count) }
+            if let suffix = extensionSuffixes.first(where: { id.hasSuffix($0) }) {
+                id.removeLast(suffix.count)
+            }
             candidates.append("group." + id)
         }
         // Sorted, so the app and the widgets settle on the same one.
