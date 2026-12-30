@@ -21,6 +21,8 @@ struct ArtistHeroHeader: View {
     /// page is tinted with. Nil for most artists, and the header is complete
     /// without it — the YouTube sleeve and a typed name are the fallback.
     var art: AppleArtistArt? = nil
+    /// Dominant artwork colour used when Apple Music art is unavailable.
+    var fallbackColor: Color? = nil
     /// "Artist", "Rapper", "Creator": the page decides, this only prints it.
     let kind: String
     let subscriberText: String?
@@ -40,24 +42,44 @@ struct ArtistHeroHeader: View {
     let onFollow: () -> Void
     let onPlay: () -> Void
 
-    private var photoHeight: CGFloat { compact ? 200 : 390 }
+    private var photoHeight: CGFloat { compact ? 200 : 520 }
     private var titleSize: CGFloat { compact ? 30 : 44 }
     private var playSize: CGFloat { compact ? 58 : 72 }
     private let sideCircle: CGFloat = 44
 
-    var body: some View {
-        VStack(spacing: 0) {
-            ZStack(alignment: .bottom) {
-                portrait
-                titleBlock
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 12)
-            }
-            .frame(height: photoHeight)
+    private var artistTint: Color {
+        art?.key ?? art?.accent ?? art?.background ?? fallbackColor ?? SettingsStore.shared.accentColor
+    }
 
-            actions
-                .padding(.top, 18)
-                .padding(.bottom, compact ? 14 : 22)
+    var body: some View {
+        Group {
+            if compact {
+                VStack(spacing: 0) {
+                    ZStack(alignment: .bottom) {
+                        portrait
+                        titleBlock
+                            .padding(.horizontal, 24)
+                            .padding(.bottom, 12)
+                    }
+                    .frame(height: photoHeight)
+
+                    actions
+                        .padding(.top, 18)
+                        .padding(.bottom, 14)
+                }
+            } else {
+                ZStack(alignment: .bottom) {
+                    portrait
+
+                    VStack(spacing: 16) {
+                        titleBlock
+                            .padding(.horizontal, 24)
+                        actions
+                    }
+                    .padding(.bottom, 18)
+                }
+                .frame(height: photoHeight)
+            }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
@@ -77,6 +99,10 @@ struct ArtistHeroHeader: View {
     /// A dark portrait would otherwise end on a hard line above the songs.
     private var portrait: some View {
         GeometryReader { geo in
+            let pull = compact ? 0 : max(0, geo.frame(in: .named("detailScroll")).minY)
+            let midGlow = artistTint.darkened(toLuminance: 0.16)
+            let lowGlow = artistTint.darkened(toLuminance: 0.08)
+
             ZStack {
                 // A profile with no picture still needs the same block of
                 // colour: an empty rectangle reads as a loading failure.
@@ -84,7 +110,7 @@ struct ArtistHeroHeader: View {
 
                 if thumbnailUrl != nil {
                     AsyncImageView(url: thumbnailUrl, contentMode: .fill)
-                        .frame(width: geo.size.width, height: geo.size.height)
+                        .frame(width: geo.size.width, height: geo.size.height + pull)
                         .clipped()
                 }
 
@@ -93,30 +119,46 @@ struct ArtistHeroHeader: View {
                 // side column is too short for motion to read as anything.
                 if !compact, let video = art?.videoURL {
                     ArtistHeroVideo(url: video)
-                        .frame(width: geo.size.width, height: geo.size.height)
+                        .frame(width: geo.size.width, height: geo.size.height + pull)
                         .clipped()
                 }
             }
             .overlay {
-                LinearGradient(
-                    stops: [
-                        .init(color: .clear, location: 0.34),
-                        .init(color: .black.opacity(0.5), location: 0.74),
-                        .init(color: .black.opacity(0.96), location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                if compact {
+                    LinearGradient(
+                        stops: [
+                            .init(color: .clear, location: 0.34),
+                            .init(color: .black.opacity(0.5), location: 0.74),
+                            .init(color: .black.opacity(0.96), location: 1)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                } else {
+                    LinearGradient(
+                        stops: [
+                            .init(color: .clear, location: 0.34),
+                            .init(color: midGlow.opacity(0.68), location: 0.6),
+                            .init(color: midGlow.opacity(0.92), location: 0.78),
+                            .init(color: lowGlow.opacity(0.96), location: 0.91),
+                            .init(color: Color(.systemBackground), location: 1)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                }
             }
             .overlay(alignment: .top) {
-                // Keeps the back button readable over a bright photograph.
+                // Keeps the back button and status bar readable over a bright photograph.
                 LinearGradient(
-                    colors: [.black.opacity(0.38), .clear],
+                    colors: [.black.opacity(0.42), .clear],
                     startPoint: .top,
                     endPoint: .bottom
                 )
                 .frame(height: 150)
             }
+            .frame(width: geo.size.width, height: geo.size.height + pull)
+            .offset(y: -pull)
         }
         .accessibilityHidden(true)
     }
@@ -209,9 +251,9 @@ struct ArtistHeroHeader: View {
     private func glyph(_ systemName: String) -> some View {
         Image(systemName: systemName)
             .font(.system(size: 18, weight: .semibold))
-            .foregroundStyle(.primary)
+            .foregroundStyle(compact ? Color.primary : .white)
             .frame(width: sideCircle, height: sideCircle)
-            .background(Circle().fill(.primary.opacity(0.1)))
+            .background(Circle().fill(compact ? Color.primary.opacity(0.1) : .white.opacity(0.16)))
             .contentShape(Circle())
     }
 }
@@ -227,6 +269,7 @@ struct ArtistInfoSheet: View {
     let subscriberText: String?
     let description: String?
     let crown: Bool
+    var isLoadingBio: Bool = false
 
     @Environment(\.dismiss) private var dismiss
 
@@ -253,6 +296,13 @@ struct ArtistInfoSheet: View {
                             .font(.body)
                             .foregroundStyle(.primary)
                             .fixedSize(horizontal: false, vertical: true)
+                    } else if isLoadingBio {
+                        HStack(spacing: 10) {
+                            ProgressView()
+                            Text("Loading bio…")
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                        }
                     } else {
                         Text("No profile text for this artist.")
                             .font(.body)

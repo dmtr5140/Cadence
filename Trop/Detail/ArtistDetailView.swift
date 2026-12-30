@@ -291,6 +291,11 @@ struct ArtistDetailView: View {
     /// Apple's header art when this artist has any: a clip, their title logo
     /// and the colour of the Play button. Nil is the normal case.
     @State private var appleArt: AppleArtistArt?
+    /// Dominant colour extracted from the artist's thumbnail when Apple art is nil.
+    @State private var fallbackAccentColor: Color?
+    /// Short summary fetched from Wikipedia for the About sheet & section.
+    @State private var wikiBio: String?
+    @State private var isLoadingBio = false
     /// "Top Songs ›": the five on the page, the rest in a sheet.
     @State private var showAllSongs = false
     /// "Rapper", "DJ"… from MusicBrainz; nil shows "Artist".
@@ -308,6 +313,12 @@ struct ArtistDetailView: View {
         _viewModel = State(initialValue: ArtistDetailViewModel(browseId: browseId))
     }
 
+    private var effectiveDescription: String? {
+        if let wikiBio, !wikiBio.isEmpty { return wikiBio }
+        guard let artist = viewModel.artist else { return nil }
+        return ArtistBioService.cleanYouTubeDescription(artist.descriptionText, artistName: artist.name)
+    }
+
     var body: some View {
         DetailStateContainer(
             isLoading: viewModel.isLoading,
@@ -315,6 +326,7 @@ struct ArtistDetailView: View {
             data: viewModel.artist,
             noun: "artist",
             emptyIcon: "music.mic",
+            ignoresTopSafeArea: verticalSizeClass != .compact,
             retry: { await viewModel.load() }
         ) { artist in
             artistContent(for: artist)
@@ -328,8 +340,9 @@ struct ArtistDetailView: View {
                 name: viewModel.artist?.name ?? "",
                 kind: viewModel.artist.map { kindLabel(for: $0) } ?? "",
                 subscriberText: viewModel.artist?.subscriberCountText.map(subscriberLabel(for:)),
-                description: viewModel.artist?.descriptionText,
-                crown: CrownStore.shared.isCrowned(viewModel.artist?.name ?? "", id: browseId)
+                description: effectiveDescription,
+                crown: CrownStore.shared.isCrowned(viewModel.artist?.name ?? "", id: browseId),
+                isLoadingBio: isLoadingBio
             )
         }
         .sheet(isPresented: $showAllSongs) {
@@ -438,7 +451,7 @@ struct ArtistDetailView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 24)
-            } else if let description = artist.descriptionText, !description.isEmpty {
+            } else if let description = effectiveDescription, !description.isEmpty {
                 aboutSection(description: description)
             }
 
@@ -504,6 +517,7 @@ struct ArtistDetailView: View {
             name: artist.name,
             thumbnailUrl: ArtworkURLs.sized(artist.thumbnailUrl, width: 1200, height: 1200),
             art: appleArt,
+            fallbackColor: fallbackAccentColor,
             kind: kindLabel(for: artist),
             subscriberText: artist.subscriberCountText.map(subscriberLabel(for:)),
             crown: CrownStore.shared.isCrowned(artist.name, id: browseId),
@@ -523,14 +537,40 @@ struct ArtistDetailView: View {
             appleArt = AppleArtistArtRepository.shared.cached(browseId)
             // A listener's name could match an unrelated MusicBrainz artist.
             guard artist.hasMusic else { return }
+            async let bioTask = loadBio(for: artist)
+            async let colorTask = loadFallbackColor(for: artist)
             artistKind = await ArtistKindService.shared.kind(for: artist.name)
-            guard appleArt == nil else { return }
-            appleArt = await AppleArtistArtRepository.shared.art(
-                browseId: browseId,
-                name: artist.name,
-                titles: artist.albums.map(\.title) + artist.singles.map(\.title) + artist.songs.map(\.title)
-            )
+            if appleArt == nil {
+                appleArt = await AppleArtistArtRepository.shared.art(
+                    browseId: browseId,
+                    name: artist.name,
+                    titles: artist.albums.map(\.title) + artist.singles.map(\.title) + artist.songs.map(\.title)
+                )
+            }
+            _ = await (bioTask, colorTask)
         }
+    }
+
+    private func loadBio(for artist: ArtistDetailInfo) async {
+        if let cached = await ArtistBioService.shared.cached(browseId) {
+            wikiBio = cached
+            return
+        }
+        isLoadingBio = true
+        defer { isLoadingBio = false }
+        if let fetched = await ArtistBioService.shared.bio(browseId: browseId, name: artist.name) {
+            wikiBio = fetched
+        }
+    }
+
+    private func loadFallbackColor(for artist: ArtistDetailInfo) async {
+        guard fallbackAccentColor == nil,
+              let sized = ArtworkURLs.sized(artist.thumbnailUrl, width: 300, height: 300),
+              let url = URL(string: sized),
+              let image = try? await ArtworkLoader.image(for: url) else {
+            return
+        }
+        fallbackAccentColor = image.extractDominantColors().first
     }
 
     /// "Artist" (or its MusicBrainz kind) for a channel with music; a channel

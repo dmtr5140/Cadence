@@ -56,6 +56,7 @@ struct DetailStateContainer<Data, Content: View>: View {
     var data: Data?
     var noun: String
     var emptyIcon: String
+    var ignoresTopSafeArea: Bool = false
     var retry: () async -> Void
     @ViewBuilder var content: (Data) -> Content
 
@@ -84,6 +85,8 @@ struct DetailStateContainer<Data, Content: View>: View {
                 .containerRelativeFrame(.vertical)
             }
         }
+        .coordinateSpace(name: "detailScroll")
+        .ignoresSafeArea(edges: ignoresTopSafeArea ? .top : [])
         .scrollDisabled(isLoading || error != nil || data == nil)
         .miniPlayerTracksScroll()
     }
