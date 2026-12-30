@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src=".github/assets/banner.svg" width="100%" alt="Cadence: YouTube Music, with the lyrics it deserved" />
+<img src=".github/assets/banner.svg" width="100%" alt="Cadence: YouTube Music, reimagined for iPhone" />
 
-**Version 3.0 · under active development — bugs may occur**
+**Version 3.0 · iOS 17.0+ · Native SwiftUI + mpv**
 
 [![iOS 17+](https://img.shields.io/badge/iOS-17%2B-black?logo=apple)](#install)
 [![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)](Trop)
@@ -10,160 +10,165 @@
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE.txt)
 [![Release](https://img.shields.io/github/v/release/dmtr5140/Cadence?include_prereleases&label=release)](https://github.com/dmtr5140/Cadence/releases)
 
-A YouTube Music client for iPhone. Ad-free playback, Apple-grade lyrics with syllable
-timing and karaoke, Canvas behind the player, and a search that reaches SoundCloud and
-Yandex Music as well.
+A native YouTube Music client for iPhone — ad-free playback powered by `mpv`, Apple Music–style syllable karaoke, full-screen Canvas, dynamic artist pages, and optional multi-source fallback.
 
-<img src=".github/assets/1.png" width="31%" alt="Home" />&nbsp;
-<img src=".github/assets/2.png" width="31%" alt="Player" />&nbsp;
-<img src=".github/assets/3.png" width="31%" alt="Queue" />
+<br />
 
-<sub>The app's screens, with music content replaced by placeholders.</sub>
+<table>
+  <tr>
+    <td align="center" width="33%"><img src=".github/assets/screenshots/player.jpg" width="100%" alt="Full Player" /></td>
+    <td align="center" width="33%"><img src=".github/assets/screenshots/lyrics.jpg" width="100%" alt="Syllable Karaoke" /></td>
+    <td align="center" width="33%"><img src=".github/assets/screenshots/artist.jpg" width="100%" alt="Artist Page" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Player &amp; Canvas</b></sub></td>
+    <td align="center"><sub><b>Syllable Karaoke</b></sub></td>
+    <td align="center"><sub><b>Edge-to-Edge Artist Hero</b></sub></td>
+  </tr>
+</table>
 
 </div>
+
+---
 
 ## Highlights
 
 | | |
 | --- | --- |
-| 🎤 **Lyrics like Apple Music** | Ten sources, Apple TTML with syllable timing, letter-by-letter karaoke, translations under each line, a per-track offset. |
-| 📺 **Canvas** | The track's looping video behind the player: Spotify Canvas, Apple's motion artwork, a clip you pick yourself, or your own video from Photos. |
-| 🌊 **Your Wave** | A station built from your likes: what you play most comes first, then familiar artists, then discoveries. Two songs by one artist never sit back to back. |
-| 🔁 **Source fallback** | When YouTube refuses a track — region, age, deleted — the same song is looked up on the services that stream it themselves. |
-| 🎧 **Three services, honestly counted** | YouTube Music, SoundCloud and Yandex Music in one search, as a mix or one at a time. |
-| 🧊 **Native iOS 26** | Liquid Glass controls, system menus, zoom transitions, and a player redrawn after Apple Music. (Works on iOS 17+) |
+| **Apple-Grade Lyrics & Karaoke** | 10 lyric providers, Apple TTML syllable timing, per-letter karaoke fallback, background vocals, per-track timing offset, and inline translations. |
+| **Full-Screen Canvas** | Looping motion visuals behind the player and lyrics — Spotify Canvas, Apple Music motion artwork, custom YouTube clip trimming, or your own video from Photos. |
+| **Dynamic Artist Pages** | Edge-to-edge artist video and photography, artist-tinted gradients, custom artist wordmarks, Latest Release card, and quick biographies from Wikipedia in **About**. |
+| **Your Wave** | Personal radio seeded from your liked tracks — weighted toward what you actually replay, balanced by artist, with covers/slowed/nightcore variants filtered out. |
+| **Multi-Source Search & Fallback** | YouTube Music out of the box, with optional **SoundCloud** and **Yandex Music** integration when you want alternative streams or cross-catalogue search. |
+| **iOS 17 to iOS 27** | Native **Liquid Glass** on iOS 26+ with tuned frosted-material layouts and smooth performance back to **iOS 17.0**. |
 
-## Where the music comes from
+---
 
-| Service | Search and catalogue | Its own audio | In this build |
+## Screenshots
+
+<details open>
+<summary><b>Browse, Canvas, Search &amp; Settings</b></summary>
+<br />
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src=".github/assets/screenshots/home.jpg" width="100%" alt="Home" /></td>
+    <td align="center" width="25%"><img src=".github/assets/screenshots/home-gradient.jpg" width="100%" alt="Home Gradient" /></td>
+    <td align="center" width="25%"><img src=".github/assets/screenshots/explore.jpg" width="100%" alt="Explore" /></td>
+    <td align="center" width="25%"><img src=".github/assets/screenshots/library.jpg" width="100%" alt="Library" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Home</sub></td>
+    <td align="center"><sub>Tinted Home</sub></td>
+    <td align="center"><sub>Explore</sub></td>
+    <td align="center"><sub>Library</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><img src=".github/assets/screenshots/search.jpg" width="100%" alt="Search" /></td>
+    <td align="center" width="25%"><img src=".github/assets/screenshots/canvas.jpg" width="100%" alt="Full-Screen Canvas" /></td>
+    <td align="center" width="25%"><img src=".github/assets/screenshots/settings.jpg" width="100%" alt="Settings" /></td>
+    <td align="center" width="25%"><img src=".github/assets/screenshots/accounts.jpg" width="100%" alt="Service Accounts" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Search</sub></td>
+    <td align="center"><sub>Full-Screen Canvas</sub></td>
+    <td align="center"><sub>Settings</sub></td>
+    <td align="center"><sub>Service Accounts</sub></td>
+  </tr>
+</table>
+
+</details>
+
+---
+
+## Music Sources
+
+YouTube Music is the only source enabled by default. Additional sources can be enabled anytime in **Settings → Integrations → Sources**.
+
+| Service | Default | Audio & Catalogue | Setup |
 | --- | --- | --- | --- |
-| **YouTube Music** | yes, the app's home | yes | search and playback |
-| **SoundCloud** | yes, no keys needed | yes, public tracks; Go+ is not unlocked | search and playback |
-| **Yandex Music** | yes, with an account token | yes, with Yandex Plus; without it the catalogue and previews only | search and playback |
+| **YouTube Music** | Enabled | Full search, library sync, radio, and ad-free playback | Built in; Google sign-in or `cookies.txt` import for personal library |
+| **SoundCloud** | Optional (off) | Public search and tracks (Go+ tracks remain restricted) | Enable in **Sources**; optional `client_id` or account sign-in |
+| **Yandex Music** | Optional (off) | Catalogue search + 30s previews (full audio requires Yandex Plus) | Enable in **Sources** and sign in with OAuth token |
+| **Spotify** *(visuals only)* | Optional (off) | Supplies Canvas video loops only — no audio or search | Sign in or paste `sp_dc` cookie in **Sources** |
 
-Nothing is substituted silently: a track that plays from another service says which one.
+Every track clearly displays its confirmed source badge (`YT`, `SC`, or `YM`), and fallback playback only activates for sources you enable.
 
-## Lyrics
+---
 
-- Ten sources, in this order by default: Unison, Better Lyrics, lrc.red (the Binimum backend), LyricsPlus and Paxsenix, then Musixmatch, Netease, Kugou, LRCLIB and Genius. Each one can be switched off and the order is editable.
-- Word- and syllable-level timing parsed from Apple's TTML, so a line lights up syllable by syllable.
-- Letter-by-letter karaoke: a word without syllable timing is split by letter, vowels hold longer than consonants, and scripts that change letter shapes when separated (Arabic, CJK, Hebrew, Thai) stay whole.
-- Translations that come with the lyrics, or written by AI: on-device Apple translation for free, or your own key for OpenAI, OpenRouter, Gemini, Claude and any OpenAI-compatible endpoint.
-- Background vocals dimmed and set apart from the lead line.
-- Full-screen lyrics over the cover's colours: one large size, dimmed neighbouring lines, a fade at both edges, a spring on every line change.
-- Offset per track, plus editing and search.
+## Lyrics & Translation
 
-## Canvas
+- **10 Lyric Providers (customizable priority):** Unison, Better Lyrics, lrc.red (Binimum), LyricsPlus, Paxsenix, Musixmatch, Netease, Kugou, LRCLIB, and Genius.
+- **Syllable & Karaoke Timing:** Native Apple TTML word/syllable sync, plus smart letter-level karaoke timing for plain synced lines (preserving connected scripts such as Arabic, CJK, Hebrew, and Thai).
+- **AI & On-Device Translation:** Embedded translations or automatic line-by-line translation using free on-device Apple Translation, OpenAI, OpenRouter, Gemini, Claude, or any OpenAI-compatible API.
+- **Customization:** Background vocals styling, per-track timing offset, inline search/editing, and shareable lyric cards.
 
-- Full screen: the clip runs behind, the cover and controls step aside, and the title, artist and like button stay on top. A tap brings the player back.
-- A clip you picked takes priority. Automatic sources are Spotify Canvas (optional, set up in **Settings → Appearance**) and Apple's motion artwork. Spotify supplies visuals only, not search or audio.
-- **Clip from YouTube**: search a music video, drag to the moment, loop it. For tracks that have no Canvas anywhere — Big Brother and friends — this is the fix.
-- **Your own video** from Photos, stored on the device and taking priority over every automatic source.
+---
 
-## Your Wave
+## Canvas & Artist Pages
 
-Likes are the seed. The order is built from play counts: what you actually listen to goes first, the rest of the likes keep their library order, then come recommendations. Familiar artists arrive before discoveries, variants are filtered out (karaoke, covers, slowed, nightcore, 8D), and the same artist never appears three times in a row.
+- **Player Canvas:** Full-screen looping video behind the player controls and lyrics. Tapping hides/shows the controls cleanly; falls back to an animated artwork blur mesh when no Canvas is present.
+- **Auto & Custom Sources:** Automatically resolves **Spotify Canvas** (when configured in **Settings → Integrations → Sources**) and **Apple Music motion artwork**, or lets you pick a **YouTube music video clip** (with loop start trimming) or a **local video from Photos**.
+- **Rich Artist Screens:** Edge-to-edge artist video/portrait with artist-tinted bottom gradient, Apple Music artist wordmarks, Latest Release spotlight, Top Songs, discography carousels, and **Wikipedia-backed biographies** in the **About** sheet.
 
-## Playback
+---
 
-- Songs and podcasts from YouTube Music, with no ads.
-- AutoMix follows phrases, keys and vocals, and picks a transition style for each pair of songs.
-- Equalizer presets with a curve preview, sleep timer, AirPlay, a system volume bar and lock screen controls.
-- Non-music parts skipped with SponsorBlock, which you can turn off.
-- Landscape layout, comments on the song, haptics on playback and queue actions.
-- Play Next queue, song radio and listening history, searchable and filterable by Local or YouTube Music.
+## Playback, Library & Integrations
 
-## Library
+- **Audio Engine:** Powered by `libmpv` with gapless transitions, AutoMix phrase/key matching, equalizer presets with curve preview, playback speed control, sleep timer, AirPlay, hardware volume bar, and Lock Screen / Dynamic Island controls.
+- **SponsorBlock:** Optional skipping of non-music segments inside tracks/music videos.
+- **Library & Offline Downloads:** Synced playlists, albums, artists, podcasts, liked songs, multi-select batch actions, and offline track downloads with artwork.
+- **Integrations & System Features:**
+  - **Siri & Shortcuts** intents (Your Wave, Shuffle Liked Songs, Search, Play Track/Artist)
+  - **Home Screen Widgets** (Now Playing Turntable, Quick Picks, Monthly Stats)
+  - **Last.fm** & **ListenBrainz** scrobbling
+  - **Listen Together** sessions (Metrolist metroserver compatible)
+  - **Share Extension & Deep Links** for YouTube, YouTube Music, and Shazam links
+  - **Custom App Icons & Themes** (11 color variants, light/dark modes, left-handed tab bar, VoiceOver & Reduce Motion)
 
-- Sync of playlists, albums, artists, podcasts and liked songs with your account.
-- Downloads with full-size cover art and progress on each row.
-- Select many songs to play, queue, like, download or add to a playlist.
-- Songs that cannot be played are shown in grey and left out of queues and download counts.
-
-## Sources and accounts
-
-- Each service signs in separately from **Settings → Integrations → Sources → Service Accounts**: Yandex Music through OAuth, SoundCloud through web sign-in and YouTube Music through the Google sign-in flow.
-- Google sometimes refuses sign-in inside embedded browsers, so the login screen offers three browser profiles and reloads itself when it is blocked; as a last resort a `cookies.txt` export can be imported.
-- Search runs over every enabled service at once, or over one of them.
-- **Listen Together** rooms work with Metrolist's metroserver.
-
-## Integrations
-
-- **Siri and Shortcuts:** shuffle liked songs, play/pause, next song, search and play a song or artist.
-- **Widgets:** now playing, Quick Picks and monthly stats.
-- **Last.fm** and **ListenBrainz** scrobbling.
-- **Discord Rich Presence**: the bridge is in the code, but the proprietary SDK is not linked in release builds (see [below](#discord-rich-presence-and-the-gpl)).
-- **Links:** share a YouTube, YouTube Music or Shazam link into Cadence from any app.
-- **Look:** custom icons and accent colours, left-handed tab bar, VoiceOver, Reduce Motion.
-
-## Speed
-
-- Home opens on the last saved page, or on the sections built from your library, before YouTube answers.
-- The next song's stream address is loaded while the current one plays, so skipping starts at once.
-- Covers of the neighbouring songs load ahead of a swipe.
-- Images are held in a memory-limited cache you can cap from 256 MB to 8 GB.
-
-## Privacy
-
-- The app has no analytics and no server of its own. It talks to YouTube Music directly.
-- SponsorBlock receives the ID of each song you play. Turn off the non-music skip in Settings to stop that.
-- Lyrics providers receive the title and artist of songs they look up.
-- If you configure Spotify Canvas, Spotify receives lookups for the songs it is asked about. The optional Spotify Canvas cookie is stored in Keychain.
-- YouTube Music receives each play while you are signed in, so it appears in your history.
-- Last.fm, ListenBrainz and Discord receive what you play only after you connect them.
-- The cache holds covers, clips, lyrics and translations; clearing it never touches your library.
+---
 
 ## Install
 
-You need iOS 17 or later and a YouTube Music/Spotify/Yandex with Plus account. Releases publish IPA files, but you can build your own.
+Requirements: **iOS 17.0 or later**.
 
-1. Fork this repository.
-2. Open the **Actions** tab and run the **iPhone Build** workflow.
-3. Download the `Cadence-iOS` artifact from the finished run. It contains `Cadence-<version>.ipa`.
-4. Sideload it with a tool that re-signs apps with your Apple ID: AltStore, SideStore, Feather or KravaSign. AltStore PAL is not supported.
-5. Open Cadence and sign in from the top of Settings.
+### Download IPA
 
-### Build on a Mac
+1. Grab `Cadence-3.0.ipa` from [Releases](https://github.com/dmtr5140/Cadence/releases) (or download the latest `Cadence-iOS` artifact from **Actions → iPhone Build** and extract the `.ipa` inside).
+2. Sideload it using **Feather**, **KravaSign**, **SideStore**, **AltStore**, or **Sideloadly** *(AltStore PAL is not supported)*.
+3. Open Cadence and optionally sign in under **Settings → Integrations → Sources → Service Accounts**.
 
-You need Xcode.
+### Build from Source (macOS + Xcode 26+)
+
+An Xcode 26+ toolchain (iOS 26 SDK) is required to compile the `@available(iOS 26, *)` Liquid Glass APIs, while `IPHONEOS_DEPLOYMENT_TARGET = 17.0` ensures the output `.ipa` runs on iOS 17.0 and newer:
 
 ```bash
 ./build_ipa.sh
 ```
 
-The IPA is written to `build/Cadence-<version>.ipa`. The version comes from `MARKETING_VERSION` in the Xcode project.
+The unsigned/ad-hoc signed package is written to `build/Cadence-3.0.ipa`.
 
-### Discord Rich Presence and the GPL
+### Discord Rich Presence & GPLv3
 
-Cadence is GPLv3, and that is not a formality: a binary built from this source may
-not embed a proprietary component. Discord's Social SDK is exactly that, so the
-release build does **not** link it. `build_ipa.sh` links nothing proprietary and
-the workflow downloads nothing of the sort; Discord presence compiles as a stub and
-stays off, and Discord login reports an error instead of pretending.
+Cadence is licensed under **GPLv3**. Because Discord's Social SDK is proprietary, public builds compile Discord presence as a stub (`build_ipa.sh` links no closed-source SDK). If you build privately for personal use only, you may place `discord_partner_sdk.xcframework` under `build/discord/` — do not redistribute binaries containing proprietary SDKs.
 
-If you build for yourself and accept the licence consequences of a local, private
-build, you can still place `discord_partner_sdk.xcframework` under `build/discord/`
-and link it by hand. Do not redistribute such a build: an IPA with the SDK inside
-is a GPL violation, and the licence also forbids adding a linking exception to
-cover it without the copyright holders' permission.
+---
 
-## Account risk
+## Privacy & Account Notice
 
-Google can challenge or restrict an account used in an unofficial app. Test with a second account.
+- **Direct connections only:** Cadence runs no backend server and collects no analytics.
+- **External requests:** Track IDs/titles are sent only to services you use (YouTube Music, enabled lyrics providers, SponsorBlock if enabled, Wikipedia for artist bios, and Spotify/Last.fm/ListenBrainz only when configured).
+- **Google account notice:** Unofficial YouTube clients can trigger Google security challenges or restrictions — consider testing with a secondary Google account.
 
-## Credits
+---
 
-Cadence is a fork of [Woof Music](https://github.com/LaskyWolf/WoofMusic), itself a fork of [Trop](https://github.com/686udjie/Trop) by 686udjie. Lyrics, Canvas, artwork lookup, source switching and the player redesign are Cadence's own.
+## Credits & License
 
-- [SwiftyTube](https://github.com/686udjie/SwiftyTube): Swift InnerTube client for YouTube Music requests, sign-in and session renewal
-- [InnerTubeX](https://github.com/MetrolistGroup/innertubex): extended InnerTube API library for Kotlin
-- [zemer-cipher](https://github.com/ZemerTeam/zemer-cipher): YouTube cipher deobfuscation and PoToken generation
-- [Metrolist](https://github.com/MetrolistGroup/Metrolist): YouTube Music client for Android
-- [mpv](https://mpv.io): audio playback
-- [SponsorBlock](https://sponsor.ajay.app): community data on non-music segments
+Forked from [Woof Music](https://github.com/LaskyWolf/WoofMusic) and [Trop](https://github.com/686udjie/Trop).
 
-## License
+- [SwiftyTube](https://github.com/686udjie/SwiftyTube) *(vendored in `Vendor/SwiftyTube` under GPL-3.0)* — InnerTube client and streaming resolution
+- [mpv](https://mpv.io) — audio playback engine
+- [GRDB](https://github.com/groue/GRDB.swift), [Nuke](https://github.com/kean/Nuke), [Marquee](https://github.com/SwiftUIKit/Marquee)
+- [SponsorBlock](https://sponsor.ajay.app) — non-music segment skip timestamps
 
-[GPLv3](LICENSE.txt), like Trop. Cadence is not affiliated with, endorsed or sponsored by Google, YouTube, SoundCloud, Spotify or Yandex.
-
-SwiftyTube is vendored in `Vendor/SwiftyTube` under GPL-3.0; see its license and `UPSTREAM_COMMIT`. This local package keeps builds independent of upstream repository availability.
+Licensed under **[GPLv3](LICENSE.txt)**. Not affiliated with or endorsed by Google, YouTube, SoundCloud, Spotify, Apple, or Yandex.
