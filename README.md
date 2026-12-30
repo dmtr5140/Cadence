@@ -134,7 +134,7 @@ Requirements: **iOS 17.0 or later**.
 
 ### Download IPA
 
-1. Grab `Cadence-3.0.ipa` from [Releases](https://github.com/dmtr5140/Cadence/releases) (or download the latest `Cadence-iOS` artifact from **Actions → iPhone Build** and extract the `.ipa` inside).
+1. Grab `Cadence-*.ipa` from [Releases](https://github.com/dmtr5140/Cadence/releases) (or download the latest `Cadence-iOS` artifact from **Actions → iPhone Build** and extract the `.ipa` inside).
 2. Sideload it using **Feather**, **KravaSign**, **SideStore**, **AltStore**, or **Sideloadly** *(AltStore PAL is not supported)*.
 3. Open Cadence and optionally sign in under **Settings → Integrations → Sources → Service Accounts**.
 
