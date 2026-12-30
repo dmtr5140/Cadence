@@ -4,7 +4,7 @@
 
 **Version 3.0 · under active development — bugs may occur**
 
-[![iOS 26+](https://img.shields.io/badge/iOS-26%2B-black?logo=apple)](#install)
+[![iOS 17+](https://img.shields.io/badge/iOS-17%2B-black?logo=apple)](#install)
 [![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)](Trop)
 [![Player: mpv](https://img.shields.io/badge/player-mpv-691f69)](https://mpv.io)
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE.txt)
@@ -31,7 +31,7 @@ Yandex Music as well.
 | 🌊 **Your Wave** | A station built from your likes: what you play most comes first, then familiar artists, then discoveries. Two songs by one artist never sit back to back. |
 | 🔁 **Source fallback** | When YouTube refuses a track — region, age, deleted — the same song is looked up on the services that stream it themselves. |
 | 🎧 **Three services, honestly counted** | YouTube Music, SoundCloud and Yandex Music in one search, as a mix or one at a time. |
-| 🧊 **Native iOS 26** | Liquid Glass controls, system menus, zoom transitions, and a player redrawn after Apple Music. |
+| 🧊 **Native iOS 26** | Liquid Glass controls, system menus, zoom transitions, and a player redrawn after Apple Music. (Works on iOS 17+) |
 
 ## Where the music comes from
 
@@ -115,7 +115,7 @@ Likes are the seed. The order is built from play counts: what you actually liste
 
 ## Install
 
-You need iOS 26 or later and a YouTube Music account. Releases publish IPA files, but you can build your own.
+You need iOS 17 or later and a YouTube Music/Spotify/Yandex with Plus account. Releases publish IPA files, but you can build your own.
 
 1. Fork this repository.
 2. Open the **Actions** tab and run the **iPhone Build** workflow.
