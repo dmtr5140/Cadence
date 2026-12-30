@@ -8937,6 +8937,352 @@
           }
         }
       }
+    },
+    "Welcome Setup": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экран приветствия"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить"
+          }
+        }
+      }
+    },
+    "Start Listening": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать слушать"
+          }
+        }
+      }
+    },
+    "Welcome to Cadence": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добро пожаловать в Cadence"
+          }
+        }
+      }
+    },
+    "Your music, your design. Choose your language, primary music catalogue, and theme in a few quick steps.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твоя музыка и твой стиль. Выбери язык, основной каталог и оформление за пару шагов."
+          }
+        }
+      }
+    },
+    "Interface Language": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Язык интерфейса"
+          }
+        }
+      }
+    },
+    "Follows your iPhone language automatically": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматически следует за языком iPhone"
+          }
+        }
+      }
+    },
+    "English interface across all tabs and player": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Английский интерфейс на всех экранах и в плеере"
+          }
+        }
+      }
+    },
+    "Русский интерфейс на всех экранах и в плеере": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Русский интерфейс на всех экранах и в плеере"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Russian interface across all tabs and player"
+          }
+        }
+      }
+    },
+    "Choose Your Main Source": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбери основной источник"
+          }
+        }
+      }
+    },
+    "Determines your Home feed, Explore and top search results. You can also connect your account right here.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Определяет ленту «Главная», «Обзор» и первые результаты поиска. Войти в аккаунт можно прямо здесь."
+          }
+        }
+      }
+    },
+    "Keep fallback sources in Search": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искать и в других источниках"
+          }
+        }
+      }
+    },
+    "Searches YouTube Music alongside your main catalogue when a track is unavailable.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключает YouTube Music в поиске вместе с основным каталогом, если трек недоступен."
+          }
+        }
+      }
+    },
+    "Full catalogue, mixes, Home & Explore right out of the box": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полный каталог, миксы, «Главная» и «Обзор» сразу после запуска"
+          }
+        }
+      }
+    },
+    "My Wave, recommendations & library (audio requires Plus)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Моя волна, рекомендации и медиатека (для звука нужен Плюс)"
+          }
+        }
+      }
+    },
+    "Indie releases, remixes, DJ sets & underground tracks": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Инди-релизы, ремиксы, DJ-сеты и андерграунд"
+          }
+        }
+      }
+    },
+    "Make It Yours": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настрой под себя"
+          }
+        }
+      }
+    },
+    "Pick your theme, accent color, and Home screen gradient with a live preview.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбери тему, акцентный цвет и градиент главного экрана с живым предпросмотром."
+          }
+        }
+      }
+    },
+    "Home Gradient": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Градиент Главной"
+          }
+        }
+      }
+    },
+    "Accent Glow": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Акцент"
+          }
+        }
+      }
+    },
+    "Midnight": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полночь"
+          }
+        }
+      }
+    },
+    "Emerald": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изумруд"
+          }
+        }
+      }
+    },
+    "Crimson": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кармин"
+          }
+        }
+      }
+    },
+    "Violet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фиолетовый"
+          }
+        }
+      }
+    },
+    "You’re All Set": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё готово"
+          }
+        }
+      }
+    },
+    "Cadence is ready with your preferences. You can fine-tune everything anytime in Settings.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence настроен по твоим предпочтениям. Любой параметр можно изменить позже в Настройках."
+          }
+        }
+      }
+    },
+    "Main Source": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Основной источник"
+          }
+        }
+      }
+    },
+    "Syllable Karaoke & Translations": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Караоке по слогам и перевод"
+          }
+        }
+      }
+    },
+    "Live time-synced lyrics with instant translation right behind the player.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизированный текст с пословным караоке и переводом прямо в плеере."
+          }
+        }
+      }
+    },
+    "Spotify & Apple Canvas": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify и Apple Canvas"
+          }
+        }
+      }
+    },
+    "Looping artwork visuals behind controls and lyrics, with Auto Canvas.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зацикленные видеофоны за кнопками и текстом, включая Auto Canvas."
+          }
+        }
+      }
+    },
+    "Ad-Free mpv Audio & Downloads": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аудио без рекламы и загрузки"
+          }
+        }
+      }
+    },
+    "Gapless playback, 10-band equalizer, and offline library support.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Воспроизведение без пауз, 10-полосный эквалайзер и офлайн-медиатека."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

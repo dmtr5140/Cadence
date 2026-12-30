@@ -75,6 +75,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         } else {
             defaults.removeObject(forKey: "AppleLanguages")
         }
+        SettingsStore.shared.appLanguage = language
     }
 }
 

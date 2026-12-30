@@ -2,10 +2,10 @@
 
 <img src=".github/assets/banner.svg" width="100%" alt="Cadence: YouTube Music, reimagined for iPhone" />
 
-**Version 3.0 · iOS 17.0+ · Native SwiftUI + mpv**
+**Version 3.1 · iOS 17.0+ · Native SwiftUI + mpv**
 
 [![iOS 17+](https://img.shields.io/badge/iOS-17%2B-black?logo=apple)](#install)
-[![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)](Trop)
+[![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)](Cadence)
 [![Player: mpv](https://img.shields.io/badge/player-mpv-691f69)](https://mpv.io)
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE.txt)
 [![Release](https://img.shields.io/github/v/release/dmtr5140/Cadence?include_prereleases&label=release)](https://github.com/dmtr5140/Cadence/releases)

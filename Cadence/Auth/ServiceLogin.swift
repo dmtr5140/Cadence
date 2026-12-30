@@ -221,3 +221,55 @@ private final class ServiceLoginDelegate: NSObject, WKNavigationDelegate, WKHTTP
         }
     }
 }
+
+extension ServiceAccount {
+    var loginRequest: ServiceLoginRequest {
+        switch self {
+        case .yandex:
+            // Implicit flow of the Yandex Music client: the token lands in the
+            // fragment, which the webview delegate catches before it vanishes.
+            let url = URL(string: "https://oauth.yandex.ru/authorize?response_type=token&client_id=23cabbbdc6cd418abb4b39c32c41195d")!
+            return ServiceLoginRequest(
+                title: "Yandex Music",
+                startURL: url,
+                tokenKeys: ["access_token"],
+                cookieHosts: ["yandex"]
+            )
+        case .soundcloud:
+            let url = URL(string: "https://soundcloud.com/signin")!
+            return ServiceLoginRequest(
+                title: "SoundCloud",
+                startURL: url,
+                finishHosts: ["soundcloud.com"],
+                finishPaths: ["/", "/discover", "/feed", "/you/library"],
+                cookieHosts: ["soundcloud.com"],
+                userAgent: ServiceUserAgents.desktop
+            )
+        case .youtube:
+            let url = URL(string: "https://music.youtube.com")!
+            return ServiceLoginRequest(title: title, startURL: url)
+        }
+    }
+
+    /// Saves cookies/token from a completed `ServiceLoginView` round-trip.
+    /// Returns an optional status message suitable for displaying to the user.
+    @discardableResult
+    func saveLoginOutcome(_ outcome: ServiceLoginOutcome) -> (success: Bool, message: String) {
+        if self == .soundcloud, !outcome.cookies.isEmpty {
+            var session = ServiceSession()
+            session.cookies = outcome.cookies
+            if let id = outcome.cookies["client_id"] { session.token = id }
+            guard ServiceSessionStore.save(session, for: self) else {
+                return (false, String(localized: "Could not save the session to Keychain."))
+            }
+            return (true, String(localized: "Done: SoundCloud connected"))
+        }
+        guard outcome.token != nil || !outcome.cookies.isEmpty else {
+            return (false, String(localized: "\(title): sign-in did not finish"))
+        }
+        guard ServiceSessionStore.adopt(outcome, for: self) else {
+            return (false, String(localized: "Could not save the session to Keychain."))
+        }
+        return (true, String(localized: "Done: \(title) connected"))
+    }
+}

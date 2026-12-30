@@ -98,9 +98,20 @@ struct CadenceApp: App {
                 .tint(settings.accentColor)
                 .environment(settings)
                 .environment(SourceRegistry.shared)
+                .environment(\.locale, settings.resolvedLocale)
                 .environment(\.downloadManager, DownloadManager.shared)
                 .recapStory(isPresented: $showsRecap, interval: RecapService.monthToDate())
                 .onOpenURL(perform: openWidgetLink)
+                .fullScreenCover(isPresented: Binding(
+                    get: { !settings.hasCompletedOnboarding },
+                    set: { isPresented in
+                        if !isPresented {
+                            settings.hasCompletedOnboarding = true
+                        }
+                    }
+                )) {
+                    WelcomeOnboardingView()
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {

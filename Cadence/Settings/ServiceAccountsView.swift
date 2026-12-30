@@ -120,8 +120,8 @@ struct ServiceAccountsView: View {
             }
         }
         .sheet(item: $active) { account in
-            ServiceLoginView(request: request(for: account)) { outcome in
-                handle(outcome, for: account)
+            ServiceLoginView(request: account.loginRequest) { outcome in
+                message = account.saveLoginOutcome(outcome).message
             }
         }
     }
@@ -172,59 +172,6 @@ struct ServiceAccountsView: View {
             return
         }
         active = account
-    }
-
-    // MARK: - Login
-
-    private func request(for account: ServiceAccount) -> ServiceLoginRequest {
-        switch account {
-        case .yandex:
-            // Implicit flow of the Yandex Music client: the token lands in the
-            // fragment, which the webview delegate catches before it vanishes.
-            let url = URL(string: "https://oauth.yandex.ru/authorize?response_type=token&client_id=23cabbbdc6cd418abb4b39c32c41195d")!
-            return ServiceLoginRequest(
-                title: "Yandex Music",
-                startURL: url,
-                tokenKeys: ["access_token"],
-                cookieHosts: ["yandex"]
-            )
-        case .soundcloud:
-            let url = URL(string: "https://soundcloud.com/signin")!
-            return ServiceLoginRequest(
-                title: "SoundCloud",
-                startURL: url,
-                finishHosts: ["soundcloud.com"],
-                finishPaths: ["/", "/discover", "/feed", "/you/library"],
-                cookieHosts: ["soundcloud.com"],
-                userAgent: ServiceUserAgents.desktop
-            )
-        case .youtube:
-            let url = URL(string: "https://music.youtube.com")!
-            return ServiceLoginRequest(title: account.title, startURL: url)
-        }
-    }
-
-    private func handle(_ outcome: ServiceLoginOutcome, for account: ServiceAccount) {
-        if account == .soundcloud, !outcome.cookies.isEmpty {
-            var session = ServiceSession()
-            session.cookies = outcome.cookies
-            if let id = outcome.cookies["client_id"] { session.token = id }
-            guard ServiceSessionStore.save(session, for: account) else {
-                message = String(localized: "Could not save the session to Keychain.")
-                return
-            }
-            message = String(localized: "Done: SoundCloud connected")
-            return
-        }
-        guard outcome.token != nil || !outcome.cookies.isEmpty else {
-            message = String(localized: "\(account.title): sign-in did not finish")
-            return
-        }
-        guard ServiceSessionStore.adopt(outcome, for: account) else {
-            message = String(localized: "Could not save the session to Keychain.")
-            return
-        }
-        message = String(localized: "Done: \(account.title) connected")
     }
 
     // MARK: - YouTube cookies

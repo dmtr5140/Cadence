@@ -11,6 +11,7 @@ struct SettingsView: View {
     private let account = AccountState.shared
     @Environment(SettingsStore.self) private var settings
     @State private var showsDiagnostics = false
+    @State private var showsWelcome = false
 
     var body: some View {
         List {
@@ -56,10 +57,23 @@ struct SettingsView: View {
             }
 
             LanguageSection()
+
+            Section {
+                Button {
+                    showsWelcome = true
+                } label: {
+                    Label("Welcome Setup", systemImage: "sparkles")
+                }
+            }
         }
         .listSectionSpacing(.compact)
         .scrollBounceBehavior(.basedOnSize)
         .navigationDestination(isPresented: $showsDiagnostics) { DiagnosticsView() }
+        .fullScreenCover(isPresented: $showsWelcome) {
+            WelcomeOnboardingView {
+                showsWelcome = false
+            }
+        }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .miniPlayerTracksScroll()

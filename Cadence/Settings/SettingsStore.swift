@@ -192,6 +192,34 @@ final class SettingsStore {
         }
     }
 
+    var hasCompletedOnboarding: Bool {
+        didSet { Self.defaults.set(hasCompletedOnboarding, forKey: Keys.hasCompletedOnboarding) }
+    }
+
+    var appLanguage: AppLanguage = .stored
+
+    var resolvedLocale: Locale {
+        if let code = appLanguage.code {
+            return Locale(identifier: code)
+        }
+        return .autoupdatingCurrent
+    }
+
+    @MainActor
+    func applyAccent(_ preset: AccentPreset) {
+        accentName = preset.name
+
+        guard UIApplication.shared.supportsAlternateIcons else { return }
+        let target = preset.alternateIconName
+        guard UIApplication.shared.alternateIconName != target else { return }
+
+        UIApplication.shared.setAlternateIconName(target) { error in
+            if let error {
+                Log.settings.error("Failed to set alternate icon '\(target ?? "nil")': \(error)")
+            }
+        }
+    }
+
     var defaultTab: Int {
         didSet { Self.defaults.set(defaultTab, forKey: Keys.defaultTab) }
     }
@@ -443,6 +471,7 @@ final class SettingsStore {
         static let accentName = "settings.accentName"
         static let playerBackgroundStyle = "settings.playerBackgroundStyle"
         static let playerStyle = "settings.playerStyle"
+        static let hasCompletedOnboarding = "settings.hasCompletedOnboarding"
         static let defaultTab = "settings.defaultTab"
         static let lyricsAlignment = "settings.lyricsAlignment"
         static let lyricsOffsetSeconds = "settings.lyricsOffsetSeconds"
@@ -516,6 +545,8 @@ final class SettingsStore {
         accentName = d.string(forKey: Keys.accentName) ?? AccentPreset.all[0].name
         playerBackgroundStyle = Self.loadEnum(Keys.playerBackgroundStyle, default: .dynamic)
         playerStyle = Self.loadEnum(Keys.playerStyle, default: .immersive)
+        hasCompletedOnboarding = Self.load(Keys.hasCompletedOnboarding, default: false)
+        appLanguage = AppLanguage.stored
         defaultTab = Self.load(Keys.defaultTab, default: 0)
         libraryLayout = Self.loadEnum(Keys.libraryLayout, default: .grid)
         lyricsAlignment = Self.loadEnum(Keys.lyricsAlignment, default: .left)
