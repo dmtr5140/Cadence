@@ -9283,6 +9283,39 @@
           }
         }
       }
+    },
+    "Lock Screen Canvas": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvas на экране блокировки"
+          }
+        }
+      }
+    },
+    "Lock Screen Lyrics": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст на экране блокировки"
+          }
+        }
+      }
+    },
+    "Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one. Preloading fetches the next track's clip while this one plays, so it opens at once; it waits for Wi-Fi and needs the cache on. Lock Screen Canvas animates the album cover on iOS 26+ Lock Screens. Lock Screen Lyrics replaces the title with live lyrics and shows the song title next to the artist (also affects CarPlay, Watch, and Bluetooth displays).": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immersive растягивает обложку за контролами. Card показывает её квадратом на одном цвете из обложки. Canvas проигрывает зацикленный клип альбома за плеером, когда он есть у трека. Предзагрузка качает клип следующего трека, пока играет этот, чтобы он открывался сразу; работает только по Wi-Fi и требует включённый кэш. Canvas на экране блокировки оживляет обложку на локскрине в iOS 26+. Текст на экране блокировки подставляет текущую строку текста вместо названия трека и переносит название к исполнителю (также влияет на CarPlay, Apple Watch и экраны Bluetooth)."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

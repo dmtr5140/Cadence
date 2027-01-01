@@ -165,8 +165,10 @@ struct CanvasBackdrop: View {
         if let item = player.currentItem {
             statusObservation = item.observe(\.status, options: [.initial, .new]) { observed, _ in
                 if observed.status == .failed {
-                    let reason = observed.error?.localizedDescription ?? "unknown"
-                    Log.player.warning("Canvas backdrop failed for \(pick.clipId): \(reason)")
+                    let nsError = observed.error as NSError?
+                    let detail = nsError.map { "\($0.domain)(\($0.code)): \($0.localizedDescription)" } ?? "unknown"
+                    let comment = observed.errorLog()?.events.last?.errorComment ?? ""
+                    Log.player.warning("Canvas backdrop failed for \(pick.clipId): \(detail) \(comment)")
                     Task { await CanvasYouTube.invalidateStream(for: pick.clipId) }
                     return
                 }

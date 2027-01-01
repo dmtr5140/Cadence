@@ -2,7 +2,7 @@
 
 <img src=".github/assets/banner.svg" width="100%" alt="Cadence: YouTube Music, reimagined for iPhone" />
 
-**Version 3.1 · iOS 17.0+ · Native SwiftUI + mpv**
+**Version 3.5 · iOS 17.0+ · Native SwiftUI + mpv**
 
 [![iOS 17+](https://img.shields.io/badge/iOS-17%2B-black?logo=apple)](#install)
 [![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)](Cadence)
@@ -36,7 +36,7 @@ A native YouTube Music client for iPhone — ad-free playback powered by `mpv`, 
 | | |
 | --- | --- |
 | **Apple-Grade Lyrics & Karaoke** | 10 lyric providers, Apple TTML syllable timing, per-letter karaoke fallback, background vocals, per-track timing offset, and inline translations. |
-| **Full-Screen Canvas** | Looping motion visuals behind the player and lyrics — Spotify Canvas, Apple Music motion artwork, custom YouTube clip trimming, or your own video from Photos. |
+| **Full-Screen & Lock Screen Canvas** | Looping motion visuals behind the player, lyrics, and **iOS 26+ Lock Screen** (`MPMediaItemAnimatedArtwork`) — Spotify Canvas, Apple Music motion artwork, custom YouTube clip trimming, or your own video from Photos, plus optional live **Lock Screen Lyrics**. |
 | **Dynamic Artist Pages** | Edge-to-edge artist video and photography, artist-tinted gradients, custom artist wordmarks, Latest Release card, and quick biographies from Wikipedia in **About**. |
 | **Your Wave** | Personal radio seeded from your liked tracks — weighted toward what you actually replay, balanced by artist, with covers/slowed/nightcore variants filtered out. |
 | **Multi-Source Search & Fallback** | YouTube Music out of the box, with optional **SoundCloud** and **Yandex Music** integration when you want alternative streams or cross-catalogue search. |

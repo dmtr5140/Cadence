@@ -24,11 +24,22 @@ protocol CanvasSource: Sendable {
 
 /// Apple Music's animated artwork: two HLS clips per album (square and 3:4).
 struct AppleMotionCanvas: CanvasSource {
+    struct MotionVariants: Sendable {
+        let tall3x4: URL?
+        let square1x1: URL?
+
+        var best: URL? { tall3x4 ?? square1x1 }
+    }
+
     let name = "Apple Music"
     /// Apple's catalogue is reachable from one storefront; art is the same.
     var storefront = "us"
 
     func canvasURL(title: String, artist: String, album: String?) async throws -> URL? {
+        try await motionVariants(title: title, artist: artist, album: album)?.best
+    }
+
+    func motionVariants(title: String, artist: String, album: String?) async throws -> MotionVariants? {
         guard !title.isEmpty, !artist.isEmpty else { return nil }
 
         var components = URLComponents(string: "https://amp-api.music.apple.com/v1/catalog/\(storefront)/search")!
@@ -53,10 +64,11 @@ struct AppleMotionCanvas: CanvasSource {
 
             let albums = search.results.albums?.data ?? []
             guard let best = bestAlbum(in: albums, title: title, artist: artist, album: album),
-                  let motion = best.attributes.editorialVideo?.bestURL else {
+                  let video = best.attributes.editorialVideo else {
                 return nil
             }
-            return URL(string: motion)
+            let variants = video.variants
+            return (variants.tall3x4 != nil || variants.square1x1 != nil) ? variants : nil
         }
         throw CanvasError.unavailable
     }
@@ -128,6 +140,18 @@ struct AppleMotionCanvas: CanvasSource {
                 }
                 return nil
             }
+
+            var variants: MotionVariants {
+                let tall = [motionTallVideo3x4, motionDetailTall]
+                    .compactMap { $0?.video }
+                    .first { !$0.isEmpty }
+                    .flatMap(URL.init(string:))
+                let square = [motionSquareVideo1x1, motionDetailSquare]
+                    .compactMap { $0?.video }
+                    .first { !$0.isEmpty }
+                    .flatMap(URL.init(string:))
+                return MotionVariants(tall3x4: tall, square1x1: square)
+            }
         }
 
         struct Clip: Decodable {
@@ -194,6 +218,7 @@ final class CanvasService {
             : [AppleMotionCanvas()]
     }
     private var hits: [String: URL] = [:]
+    private var motionHits: [String: AppleMotionCanvas.MotionVariants] = [:]
     /// Tracks without motion artwork: skip them for this session.
     private var misses: Set<String> = []
     private var running: [String: Task<URL?, Never>] = [:]
@@ -227,10 +252,27 @@ final class CanvasService {
         return found
     }
 
+    /// Returns Apple Music's 3:4 and 1:1 motion streams when available (used for
+    /// iOS 26+ Lock Screen animated artwork, which requires strict aspect ratios).
+    func appleMotionVariants(videoId: String, title: String, artist: String, album: String?) async -> AppleMotionCanvas.MotionVariants? {
+        guard !videoId.isEmpty, !title.isEmpty, !artist.isEmpty else { return nil }
+        if let cached = motionHits[videoId] { return cached }
+        guard let variants = (try? await AppleMotionCanvas().motionVariants(title: title, artist: artist, album: album)) ?? nil else {
+            return nil
+        }
+        if motionHits.count > 200 { motionHits.removeAll() }
+        motionHits[videoId] = variants
+        if hits[videoId] == nil, let best = variants.best {
+            hits[videoId] = best
+        }
+        return variants
+    }
+
     /// Drops every cached answer: after the Spotify cookie changes, tracks that
     /// read as "nothing found" deserve a second look.
     func forgetAll() {
         hits.removeAll()
+        motionHits.removeAll()
         misses.removeAll()
     }
 
@@ -238,6 +280,7 @@ final class CanvasService {
     func forget(videoId: String) {
         misses.remove(videoId)
         hits[videoId] = nil
+        motionHits[videoId] = nil
     }
 }
 

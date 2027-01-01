@@ -288,7 +288,7 @@ public enum StreamFallback: Sendable {
                     }
                 }
 
-                if let hlsURL, !hlsURL.isEmpty {
+                if let hlsURL, !hlsURL.isEmpty, await isReachable(hlsURL) {
                     return .hls(hlsURL)
                 }
                 lastError = StreamError.validationFailed(entry.client.clientName)

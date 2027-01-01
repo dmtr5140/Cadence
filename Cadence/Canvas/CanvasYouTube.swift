@@ -137,9 +137,12 @@ enum CanvasYouTube {
         let auth = await InnerTubeClient.cadenceShared.currentAuth()
         await videoSearchClient.updateAuth(auth)
 
+        let validatedYouTube = ClientFallbackChain.youtube.map {
+            FallbackClient(client: $0.client, skipValidation: false)
+        }
         let youtubeRequest = StreamResolveRequest(
             videoId: videoId,
-            chain: ClientFallbackChain.youtube,
+            chain: validatedYouTube,
             options: StreamResolveOptions(videoQuality: .p720)
         )
         do {

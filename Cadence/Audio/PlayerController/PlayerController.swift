@@ -62,6 +62,15 @@ final class PlayerController {
 
     let playState = CurrentValueSubject<State, Never>(.stopped)
     var nowPlayingInfo = [String: Any]()
+    private var lockScreenAnimatedVideoId: String?
+    private var lockScreenTallArtwork: Any?
+    private var lockScreenSquareArtwork: Any?
+    private var lockScreenLyricsVideoId: String?
+    private var lockScreenSyncedLines: [LyricLine] = []
+    private var lockScreenLyricsTask: Task<Void, Never>?
+    private var lockScreenLyricsRefreshToken = -1
+    private var lockScreenPublishedTitle = ""
+    private var lockScreenPublishedArtist = ""
     /// mpv applies a seek asynchronously, so `time-pos` keeps the old value
     /// for a moment. Until it catches up, progress reports the seek target
     /// instead, so the timeline doesn't jump back and forth.
@@ -845,6 +854,14 @@ extension PlayerController {
 extension PlayerController {
     func clearNowPlayingMetadata() {
         nowPlayingInfo.removeAll()
+        lockScreenPublishedTitle = ""
+        lockScreenPublishedArtist = ""
+        clearLockScreenAnimatedArtwork()
+        if #available(iOS 26.0, *) { LockScreenCanvasCoordinator.shared.cancel() }
+        lockScreenLyricsTask?.cancel()
+        lockScreenLyricsTask = nil
+        lockScreenLyricsVideoId = nil
+        lockScreenSyncedLines = []
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }
 
@@ -861,8 +878,13 @@ extension PlayerController {
         let livePos = self.currentTime
         let elapsed = livePos > 0 ? livePos : np.currentTime
 
-        nowPlayingInfo[MPMediaItemPropertyTitle] = np.title
-        nowPlayingInfo[MPMediaItemPropertyArtist] = np.artist
+        loadLockScreenLyricsIfNeeded(for: np.videoId)
+        let display = resolvedNowPlayingDisplay(at: elapsed)
+        lockScreenPublishedTitle = display.title
+        lockScreenPublishedArtist = display.artist
+
+        nowPlayingInfo[MPMediaItemPropertyTitle] = display.title
+        nowPlayingInfo[MPMediaItemPropertyArtist] = display.artist
         nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = np.albumTitle
         nowPlayingInfo[MPNowPlayingInfoPropertyPlaybackRate] = np.isPlaying ? PlaybackSpeed.shared.rate : 0
         nowPlayingInfo[MPNowPlayingInfoPropertyMediaType] = MPNowPlayingInfoMediaType.audio.rawValue
@@ -874,6 +896,11 @@ extension PlayerController {
         if let image = np.thumbnailUIImage {
             nowPlayingInfo[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
         }
+        if lockScreenAnimatedVideoId != np.videoId {
+            clearLockScreenAnimatedArtwork()
+        }
+        attachLockScreenArtwork(to: &nowPlayingInfo, videoId: np.videoId)
+
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
         MPNowPlayingInfoCenter.default().playbackState = np.isPlaying ? .playing : .paused
         lastProgressPush = (elapsed, Date(), np.queueSongs.count)
@@ -883,6 +910,9 @@ extension PlayerController {
             "artwork=\(np.thumbnailUIImage != nil) keys=\(nowPlayingInfo.keys.count)"
         )
         WidgetSync.shared.refresh()
+        if #available(iOS 26.0, *) {
+            LockScreenCanvasCoordinator.shared.refreshIfNeeded()
+        }
     }
 
     func updateNowPlayingArtwork() {
@@ -890,6 +920,7 @@ extension PlayerController {
         if let image = np.thumbnailUIImage {
             nowPlayingInfo[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
         }
+        attachLockScreenArtwork(to: &nowPlayingInfo, videoId: np.videoId)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
         WidgetSync.shared.refresh()
     }
@@ -908,11 +939,21 @@ extension PlayerController {
             return (dur, pos)
         }
         let np = NowPlaying.shared
+        if SettingsStore.shared.lockScreenLyrics,
+           LyricsState.shared.refreshToken != lockScreenLyricsRefreshToken {
+            loadLockScreenLyricsIfNeeded(for: np.videoId, force: true)
+        }
         guard var props, props.dur > 0 else {
             // Nothing is loaded after the last song, and the lock screen must stop counting.
             if !onlyIfDrifted, !nowPlayingInfo.isEmpty {
+                let display = resolvedNowPlayingDisplay(at: np.currentTime)
+                lockScreenPublishedTitle = display.title
+                lockScreenPublishedArtist = display.artist
+                nowPlayingInfo[MPMediaItemPropertyTitle] = display.title
+                nowPlayingInfo[MPMediaItemPropertyArtist] = display.artist
                 nowPlayingInfo[MPNowPlayingInfoPropertyPlaybackRate] = np.isPlaying ? PlaybackSpeed.shared.rate : 0
                 nowPlayingInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] = np.currentTime
+                attachLockScreenArtwork(to: &nowPlayingInfo, videoId: np.videoId)
                 MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
                 MPNowPlayingInfoCenter.default().playbackState = np.isPlaying ? .playing : .paused
             }
@@ -927,7 +968,12 @@ extension PlayerController {
             }
         }
 
+        let display = resolvedNowPlayingDisplay(at: props.pos)
+        let textChanged = display.title != lockScreenPublishedTitle || display.artist != lockScreenPublishedArtist
+
         var info = nowPlayingInfo
+        info[MPMediaItemPropertyTitle] = display.title
+        info[MPMediaItemPropertyArtist] = display.artist
         info[MPMediaItemPropertyPlaybackDuration] = props.dur
         // Observation notifies on every write, even of an equal value.
         if np.duration != props.dur { np.duration = props.dur }
@@ -937,15 +983,153 @@ extension PlayerController {
         info[MPNowPlayingInfoPropertyPlaybackRate] = np.isPlaying ? PlaybackSpeed.shared.rate : 0
         info[MPNowPlayingInfoPropertyPlaybackQueueIndex] = np.queueIndex
         info[MPNowPlayingInfoPropertyPlaybackQueueCount] = np.queueSongs.count
+        attachLockScreenArtwork(to: &info, videoId: np.videoId)
         nowPlayingInfo = info
         let now = Date()
-        if onlyIfDrifted, np.isPlaying, let last = lastProgressPush, last.queueCount == np.queueSongs.count,
+        if onlyIfDrifted, !textChanged, np.isPlaying, let last = lastProgressPush, last.queueCount == np.queueSongs.count,
            abs(props.pos - last.position - now.timeIntervalSince(last.at) * PlaybackSpeed.shared.rate) < 1 {
             return
         }
+        lockScreenPublishedTitle = display.title
+        lockScreenPublishedArtist = display.artist
         lastProgressPush = (props.pos, now, np.queueSongs.count)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
         MPNowPlayingInfoCenter.default().playbackState = np.isPlaying ? .playing : .paused
+    }
+
+    // MARK: - Lock Screen Canvas & Lyrics
+
+    func refreshLockScreenCanvas() {
+        guard !nowPlayingInfo.isEmpty else { return }
+        if #available(iOS 26.0, *) {
+            if SettingsStore.shared.showCanvas, SettingsStore.shared.lockScreenCanvas {
+                LockScreenCanvasCoordinator.shared.invalidateAndRefresh()
+            } else {
+                LockScreenCanvasCoordinator.shared.cancel()
+                clearLockScreenAnimatedArtwork()
+                MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
+            }
+        }
+    }
+
+    func refreshLockScreenLyrics() {
+        guard !nowPlayingInfo.isEmpty else { return }
+        let np = NowPlaying.shared
+        if SettingsStore.shared.lockScreenLyrics {
+            loadLockScreenLyricsIfNeeded(for: np.videoId, force: true)
+        }
+        let pos = currentTime > 0 ? currentTime : np.currentTime
+        let display = resolvedNowPlayingDisplay(at: pos)
+        lockScreenPublishedTitle = display.title
+        lockScreenPublishedArtist = display.artist
+        nowPlayingInfo[MPMediaItemPropertyTitle] = display.title
+        nowPlayingInfo[MPMediaItemPropertyArtist] = display.artist
+        attachLockScreenArtwork(to: &nowPlayingInfo, videoId: np.videoId)
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
+    }
+
+    @available(iOS 26.0, *)
+    func applyLockScreenAnimatedArtwork(_ bundle: LockScreenCanvasCoordinator.ArtworkBundle) {
+        guard NowPlaying.shared.videoId == bundle.videoId else { return }
+        lockScreenAnimatedVideoId = bundle.videoId
+        lockScreenTallArtwork = bundle.tall3x4
+        lockScreenSquareArtwork = bundle.square1x1
+        guard !nowPlayingInfo.isEmpty else { return }
+        attachLockScreenArtwork(to: &nowPlayingInfo, videoId: bundle.videoId)
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
+    }
+
+    func clearLockScreenAnimatedArtwork(for videoId: String? = nil) {
+        if let videoId, lockScreenAnimatedVideoId != videoId { return }
+        lockScreenAnimatedVideoId = nil
+        lockScreenTallArtwork = nil
+        lockScreenSquareArtwork = nil
+        if #available(iOS 26.0, *) {
+            nowPlayingInfo.removeValue(forKey: MPNowPlayingInfoProperty3x4AnimatedArtwork)
+            nowPlayingInfo.removeValue(forKey: MPNowPlayingInfoProperty1x1AnimatedArtwork)
+        }
+    }
+
+    private func attachLockScreenArtwork(to info: inout [String: Any], videoId: String?) {
+        guard #available(iOS 26.0, *) else { return }
+        guard SettingsStore.shared.showCanvas,
+              SettingsStore.shared.lockScreenCanvas,
+              let videoId,
+              lockScreenAnimatedVideoId == videoId else {
+            info.removeValue(forKey: MPNowPlayingInfoProperty3x4AnimatedArtwork)
+            info.removeValue(forKey: MPNowPlayingInfoProperty1x1AnimatedArtwork)
+            return
+        }
+        if let tall = lockScreenTallArtwork as? MPMediaItemAnimatedArtwork {
+            info[MPNowPlayingInfoProperty3x4AnimatedArtwork] = tall
+        } else {
+            info.removeValue(forKey: MPNowPlayingInfoProperty3x4AnimatedArtwork)
+        }
+        if let square = lockScreenSquareArtwork as? MPMediaItemAnimatedArtwork {
+            info[MPNowPlayingInfoProperty1x1AnimatedArtwork] = square
+        } else {
+            info.removeValue(forKey: MPNowPlayingInfoProperty1x1AnimatedArtwork)
+        }
+    }
+
+    private func loadLockScreenLyricsIfNeeded(for videoId: String?, force: Bool = false) {
+        guard SettingsStore.shared.lockScreenLyrics,
+              let videoId, !videoId.isEmpty else {
+            lockScreenLyricsTask?.cancel()
+            lockScreenLyricsTask = nil
+            lockScreenLyricsVideoId = nil
+            lockScreenSyncedLines = []
+            return
+        }
+        let token = LyricsState.shared.refreshToken
+        if !force, lockScreenLyricsVideoId == videoId, lockScreenLyricsRefreshToken == token {
+            return
+        }
+        lockScreenLyricsTask?.cancel()
+        lockScreenLyricsVideoId = videoId
+        lockScreenLyricsRefreshToken = token
+        if !force {
+            lockScreenSyncedLines = []
+        }
+
+        lockScreenLyricsTask = Task { [weak self] in
+            let fetched = (try? await LyricsService.shared.fetchLyrics(videoId: videoId)) ?? []
+            guard let self, !Task.isCancelled else { return }
+            guard NowPlaying.shared.videoId == videoId else { return }
+            let synced = fetched.filter { $0.startTime != nil }
+            self.lockScreenSyncedLines = synced
+            self.updateNowPlayingProgress()
+        }
+    }
+
+    private func resolvedNowPlayingDisplay(at position: TimeInterval) -> (title: String, artist: String) {
+        let np = NowPlaying.shared
+        guard SettingsStore.shared.lockScreenLyrics,
+              np.videoId == lockScreenLyricsVideoId,
+              !lockScreenSyncedLines.isEmpty else {
+            return (np.title, np.artist)
+        }
+
+        let target = position + LyricsOffset.effective(for: np.videoId)
+        var currentLine: LyricLine?
+        for line in lockScreenSyncedLines {
+            guard let start = line.startTime else { continue }
+            if start <= target {
+                currentLine = line
+            } else {
+                break
+            }
+        }
+
+        guard let line = currentLine else { return (np.title, np.artist) }
+        let lyricText = line.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !lyricText.isEmpty, lyricText != LyricLine.placeholder.text else {
+            return (np.title, np.artist)
+        }
+
+        let baseArtist = np.displayArtist.isEmpty ? np.artist : np.displayArtist
+        let combinedArtist = baseArtist.isEmpty ? np.title : "\(np.title) • \(baseArtist)"
+        return (lyricText, combinedArtist)
     }
 }
 

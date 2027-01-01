@@ -34,6 +34,7 @@ struct YouTubeCanvasPicker: View {
     @State private var isResolving = false
     @State private var previewFailed = false
     @State private var previewHasFrame = false
+    @State private var tempPreviewFile: URL?
 
     var body: some View {
         List {
@@ -292,9 +293,37 @@ struct YouTubeCanvasPicker: View {
         if await playPreview(url: url, clip: clip, request: request) {
             return
         }
+        if url.scheme == "https", url.pathExtension.lowercased() != "m3u8",
+           let local = await downloadPreviewFile(from: url, clipId: clip.id),
+           !Task.isCancelled, previewRequest == request {
+            tempPreviewFile = local
+            if await playPreview(url: local, clip: clip, request: request) {
+                return
+            }
+        }
         await CanvasYouTube.invalidateStream(for: clip.id)
         if !Task.isCancelled, previewRequest == request {
             finishPreview(failed: true)
+        }
+    }
+
+    private func downloadPreviewFile(from url: URL, clipId: String) async -> URL? {
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        request.setValue(CanvasHTTP.userAgent, forHTTPHeaderField: "User-Agent")
+        do {
+            let (temp, response) = try await URLSession.shared.download(for: request)
+            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+                try? FileManager.default.removeItem(at: temp)
+                return nil
+            }
+            let target = FileManager.default.temporaryDirectory
+                .appendingPathComponent("yt-preview-\(clipId)-\(UUID().uuidString).mp4")
+            try? FileManager.default.removeItem(at: target)
+            try FileManager.default.moveItem(at: temp, to: target)
+            return target
+        } catch {
+            Log.player.warning("Canvas preview download failed for \(clipId): \(error.localizedDescription)")
+            return nil
         }
     }
 
@@ -312,8 +341,10 @@ struct YouTubeCanvasPicker: View {
         for _ in 0..<48 {
             guard !Task.isCancelled, previewRequest == request else { return false }
             if item.status == .failed {
-                let reason = item.error?.localizedDescription ?? "unknown"
-                Log.player.warning("Canvas preview failed for \(clip.id): \(reason)")
+                let nsError = item.error as NSError?
+                let detail = nsError.map { "\($0.domain)(\($0.code)): \($0.localizedDescription)" } ?? "unknown"
+                let comment = item.errorLog()?.events.last?.errorComment ?? ""
+                Log.player.warning("Canvas preview failed for \(clip.id): \(detail) \(comment)")
                 detach()
                 return false
             }
@@ -387,6 +418,10 @@ struct YouTubeCanvasPicker: View {
         player?.pause()
         player?.replaceCurrentItem(with: nil)
         player = nil
+        if let tempPreviewFile {
+            try? FileManager.default.removeItem(at: tempPreviewFile)
+            self.tempPreviewFile = nil
+        }
     }
 
     private func timecode(_ seconds: Double) -> String {

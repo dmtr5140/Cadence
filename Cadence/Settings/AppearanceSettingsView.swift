@@ -138,10 +138,33 @@ struct AppearanceSettingsView: View {
                     Label("Canvas Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
                 }
                 .disabled(!settings.showCanvas)
+
+                if #available(iOS 26.0, *) {
+                    Toggle(isOn: $settings.lockScreenCanvas) {
+                        Label("Lock Screen Canvas", systemImage: "lock.rectangle.on.rectangle")
+                    }
+                    .disabled(!settings.showCanvas)
+                }
+
+                Toggle(isOn: $settings.lockScreenLyrics) {
+                    Label("Lock Screen Lyrics", systemImage: "quote.bubble")
+                }
             } header: {
                 Text("Player")
             } footer: {
-                Text("Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one. Preloading fetches the next track's clip while this one plays, so it opens at once; it waits for Wi-Fi and needs the cache on.")
+                Text("Immersive spreads the cover behind the controls. Card shows it as a square on one colour from the cover. Canvas plays the album's looping clip behind the player when the track has one. Preloading fetches the next track's clip while this one plays, so it opens at once; it waits for Wi-Fi and needs the cache on. Lock Screen Canvas animates the album cover on iOS 26+ Lock Screens. Lock Screen Lyrics replaces the title with live lyrics and shows the song title next to the artist (also affects CarPlay, Watch, and Bluetooth displays).")
+            }
+            .onChange(of: settings.showCanvas) { _, _ in
+                PlayerController.shared.refreshLockScreenCanvas()
+            }
+            .onChange(of: settings.autoCanvas) { _, _ in
+                PlayerController.shared.refreshLockScreenCanvas()
+            }
+            .onChange(of: settings.lockScreenCanvas) { _, _ in
+                PlayerController.shared.refreshLockScreenCanvas()
+            }
+            .onChange(of: settings.lockScreenLyrics) { _, _ in
+                PlayerController.shared.refreshLockScreenLyrics()
             }
 
             Section {

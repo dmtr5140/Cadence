@@ -281,6 +281,17 @@ final class SettingsStore {
         didSet { Self.defaults.set(canvasAutoFullscreen, forKey: Keys.canvasAutoFullscreen) }
     }
 
+    /// Supplies looping 3:4 / 1:1 Canvas video to the iOS 26+ Lock Screen.
+    var lockScreenCanvas: Bool {
+        didSet { Self.defaults.set(lockScreenCanvas, forKey: Keys.lockScreenCanvas) }
+    }
+
+    /// Shows the active synced lyric line in place of the Lock Screen title
+    /// and moves "Title • Artist" into the artist line.
+    var lockScreenLyrics: Bool {
+        didSet { Self.defaults.set(lockScreenLyrics, forKey: Keys.lockScreenLyrics) }
+    }
+
     // MARK: - Playback
 
     var equalizerEnabled: Bool {
@@ -481,6 +492,8 @@ final class SettingsStore {
         static let showCanvas = "settings.showCanvas"
         static let autoCanvas = "settings.autoCanvas"
         static let canvasAutoFullscreen = "settings.canvasAutoFullscreen"
+        static let lockScreenCanvas = "settings.lockScreenCanvas"
+        static let lockScreenLyrics = "settings.lockScreenLyrics"
         static let equalizerEnabled = "settings.equalizerEnabled"
         static let equalizerPresetID = "settings.equalizerPresetID"
         static let equalizerGains = "settings.equalizerGains"
@@ -557,6 +570,8 @@ final class SettingsStore {
         showCanvas = Self.load(Keys.showCanvas, default: true)
         autoCanvas = Self.load(Keys.autoCanvas, default: true)
         canvasAutoFullscreen = Self.load(Keys.canvasAutoFullscreen, default: true)
+        lockScreenCanvas = Self.load(Keys.lockScreenCanvas, default: true)
+        lockScreenLyrics = Self.load(Keys.lockScreenLyrics, default: false)
         equalizerEnabled = Self.load(Keys.equalizerEnabled, default: false)
         equalizerPresetID = Self.loadString(Keys.equalizerPresetID, default: "flat")
         if let saved = d.array(forKey: Keys.equalizerGains) as? [Double], saved.count == equalizerFrequencies.count {
